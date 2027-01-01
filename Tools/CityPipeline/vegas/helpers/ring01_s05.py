@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import io
 import json
 import math
@@ -340,7 +341,9 @@ _SIGN_CACHE: dict[str, tuple[str, int, int]] = {}
 def street_sign_prefab(label: str) -> tuple[str, int, int]:
     if label in _SIGN_CACHE:
         return _SIGN_CACHE[label]
-    safe = "".join(ch if ch.isalnum() else "_" for ch in label)[:48]
+    safe = "".join(ch if ch.isalnum() else "_" for ch in label)[:40]
+    digest = hashlib.md5(label.encode()).hexdigest()[:8]
+    safe = f"{safe}_{digest}"
     yaml, go, tr = build_simple_wrapper(
         f"Dress_StreetNameSign_{safe}",
         [
@@ -921,6 +924,18 @@ def validate() -> str:
     for kind in ("street_sign", "street_light", "hydrant", "bench", "trash", "newspaper"):
         check(kind in kinds or not buildings, f"dressing includes {kind}")
     check(any(d.get("kind") == "street_sign" and d.get("label") for d in dressing) or not dressing, "street signs carry OSM names")
+    sign_labels = sorted({d.get("label") for d in dressing if d.get("kind") == "street_sign" and d.get("label")})
+    missing_signs = []
+    for label in sign_labels:
+        found = False
+        if SIGN_DIR.exists():
+            for prefab in SIGN_DIR.glob("Dress_StreetNameSign_*.prefab"):
+                if f'm_Text: "{label}"' in prefab.read_text():
+                    found = True
+                    break
+        if not found:
+            missing_signs.append(label)
+    check(not missing_signs, f"unique labeled street-sign prefabs ({len(sign_labels) - len(missing_signs)}/{len(sign_labels)})")
     estimated = sum(1 for b in buildings if b.get("heightEstimated"))
     check(True, f"estimated heights flagged ({estimated}/{len(buildings)})")
 
