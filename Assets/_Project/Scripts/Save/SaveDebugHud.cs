@@ -12,6 +12,9 @@ namespace Gabagool.Save
 
         private void OnGUI()
         {
+            if (!Gabagool.Phone.PhoneHudGate.ShouldDrawLegacyPersistentHud)
+                return;
+
             var manager = SaveManager.Instance;
             if (manager == null)
                 return;

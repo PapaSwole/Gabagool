@@ -73,13 +73,17 @@ namespace Gabagool.UI
         {
             var kb = Keyboard.current;
             if (kb != null && kb.f1Key.wasPressedThisFrame)
-                _visible = !_visible;
+            {
+                var netForToggle = GabagoolNetworkController.Instance;
+                if (Gabagool.Phone.PhoneHudGate.Installed && netForToggle != null && netForToggle.IsSessionActive)
+                    Gabagool.Phone.PhoneHudGate.ToggleLegacyHud();
+                else
+                    _visible = !_visible;
+            }
         }
 
         private void OnGUI()
         {
-            if (!_visible) return;
-
             var net = GabagoolNetworkController.Instance;
             if (net == null) return;
 
@@ -87,14 +91,18 @@ namespace Gabagool.UI
 
             if (!net.IsSessionActive)
             {
-                DrawLobbyPanel(net);
+                if (_visible)
+                    DrawLobbyPanel(net);
+                return;
             }
-            else
+
+            if (_visible && Gabagool.Phone.PhoneHudGate.ShouldDrawLegacyPersistentHud)
             {
                 DrawInGameHud(net);
                 DrawBusinessesPanel();
-                DrawInteractionPrompt();
             }
+
+            DrawInteractionPrompt();
         }
 
         private void DrawLobbyPanel(GabagoolNetworkController net)

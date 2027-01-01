@@ -13,6 +13,9 @@ namespace Gabagool.Casino
     {
         public static SlotMachineHud Instance { get; private set; }
 
+        public string CurrentStatus =>
+            !string.IsNullOrEmpty(_status) && Time.unscaledTime <= _statusUntil ? _status : string.Empty;
+
         private GUIStyle _boxStyle;
         private GUIStyle _labelStyle;
         private GUIStyle _promptStyle;
@@ -55,7 +58,8 @@ namespace Gabagool.Casino
         private void OnGUI()
         {
             EnsureStyles();
-            DrawCashChip();
+            if (Gabagool.Phone.PhoneHudGate.ShouldDrawLegacyPersistentHud)
+                DrawCashChip();
 
             SlotMachine nearby = FindNearestMachineInRange();
             if (nearby != null)
