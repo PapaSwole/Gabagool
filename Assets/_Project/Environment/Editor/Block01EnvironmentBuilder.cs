@@ -33,6 +33,24 @@ public static class Block01EnvironmentBuilder
     const float CounterDepth = 0.7f;
     const float BuildingGap = 1f;
     const float InteriorWallHeight = BuildingHeight - RoofThickness;
+    const int NavigationStaticBit = (int)StaticEditorFlags.NavigationStatic;
+
+    static readonly StaticEditorFlags WalkableStaticFlags =
+        StaticEditorFlags.ContributeGI |
+        StaticEditorFlags.OccluderStatic |
+        StaticEditorFlags.BatchingStatic |
+        StaticEditorFlags.NavigationStatic |
+        StaticEditorFlags.OccludeeStatic |
+        StaticEditorFlags.OffMeshLinkGeneration |
+        StaticEditorFlags.ReflectionProbeStatic;
+
+    static readonly StaticEditorFlags ObstacleStaticFlags =
+        StaticEditorFlags.ContributeGI |
+        StaticEditorFlags.OccluderStatic |
+        StaticEditorFlags.BatchingStatic |
+        StaticEditorFlags.OccludeeStatic |
+        StaticEditorFlags.OffMeshLinkGeneration |
+        StaticEditorFlags.ReflectionProbeStatic;
 
     struct BuildingSpec
     {
@@ -106,17 +124,135 @@ public static class Block01EnvironmentBuilder
             if (prefab == null) continue;
 
             Transform doorway = prefab.transform.Find("Doorway");
+            Transform floor = prefab.transform.Find("Floor");
+            Transform counter = prefab.transform.Find("Counter");
             Check(doorway != null, Buildings[i].Name + " has Doorway marker");
-            Check(prefab.transform.Find("Floor") != null, Buildings[i].Name + " has Floor");
+            Check(floor != null, Buildings[i].Name + " has Floor");
             Check(prefab.transform.Find("Roof") != null, Buildings[i].Name + " has Roof");
-            Check(prefab.transform.Find("Counter") != null, Buildings[i].Name + " has Counter");
+            Check(counter != null, Buildings[i].Name + " has Counter");
             Check(Buildings[i].Width >= 10f && Buildings[i].Width <= 14f, Buildings[i].Name + " width 10-14 m");
             Check(DoorWidth >= 2f && DoorHeight >= 2.5f, Buildings[i].Name + " doorway at least 2 x 2.5 m");
             Check(DoorWidth > 1.05f && DoorHeight > 2.05f, Buildings[i].Name + " doorway clears a 1x2x1 m cube");
+            Check(floor != null && IsNavigationStatic(floor.gameObject), Buildings[i].Name + " Floor is Navigation Static");
+            CheckRegisterPoint(Check, prefab.transform, Buildings[i].Name);
         }
+
+        ValidateSceneWalkablesAndRegisters(Check);
 
         sb.AppendLine(fail == 0 ? "All checks passed (" + pass + ")." : fail + " check(s) failed, " + pass + " passed.");
         return sb.ToString();
+    }
+
+    static void ValidateSceneWalkablesAndRegisters(System.Action<bool, string> check)
+    {
+        var sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+        check(sceneAsset != null, "Scene asset loads");
+        if (sceneAsset == null) return;
+
+        Scene scene = SceneManager.GetSceneByPath(ScenePath);
+        bool openedHere = false;
+        if (!scene.IsValid() || !scene.isLoaded)
+        {
+            scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            openedHere = true;
+        }
+
+        try
+        {
+            CheckNamedNavigationStatic(check, scene, "Street");
+            CheckNamedNavigationStatic(check, scene, "Sidewalk_North");
+            CheckNamedNavigationStatic(check, scene, "Sidewalk_South");
+
+            for (int i = 0; i < Buildings.Length; i++)
+            {
+                GameObject building = FindInScene(scene, Buildings[i].Name);
+                check(building != null, "Scene instance " + Buildings[i].Name);
+                if (building == null) continue;
+
+                Transform floor = building.transform.Find("Floor");
+                check(floor != null && IsNavigationStatic(floor.gameObject), "Scene " + Buildings[i].Name + " Floor is Navigation Static");
+                CheckRegisterPoint(check, building.transform, "Scene " + Buildings[i].Name);
+            }
+        }
+        finally
+        {
+            if (openedHere && scene.IsValid())
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+    }
+
+    static void CheckNamedNavigationStatic(System.Action<bool, string> check, Scene scene, string name)
+    {
+        GameObject go = FindInScene(scene, name);
+        check(go != null, "Scene has " + name);
+        check(go != null && IsNavigationStatic(go), name + " is Navigation Static");
+    }
+
+    static void CheckRegisterPoint(System.Action<bool, string> check, Transform building, string label)
+    {
+        Transform[] registers = FindNamedChildren(building, "RegisterPoint");
+        check(registers.Length == 1, label + " has exactly one RegisterPoint");
+        if (registers.Length != 1) return;
+
+        Transform register = registers[0];
+        Transform counter = building.Find("Counter");
+        Transform doorway = building.Find("Doorway");
+        check(counter != null, label + " Counter exists for RegisterPoint");
+        if (counter == null) return;
+
+        float counterTop = counter.localPosition.y + counter.localScale.y * 0.5f;
+        bool aboveCounter =
+            Mathf.Abs(register.localPosition.x - counter.localPosition.x) < 0.05f &&
+            Mathf.Abs(register.localPosition.z - counter.localPosition.z) < 0.05f &&
+            Mathf.Abs(register.localPosition.y - counterTop) < 0.05f;
+        check(aboveCounter, label + " RegisterPoint sits on top of the Counter");
+
+        Vector3 toCustomer = doorway != null
+            ? (doorway.position - register.position)
+            : building.TransformDirection(Vector3.back);
+        toCustomer.y = 0f;
+        bool facesCustomer = toCustomer.sqrMagnitude > 0.0001f &&
+            Vector3.Dot(register.forward, toCustomer.normalized) > 0.9f;
+        check(facesCustomer, label + " RegisterPoint forward faces the doorway/customer side");
+    }
+
+    static Transform[] FindNamedChildren(Transform root, string name)
+    {
+        var found = new System.Collections.Generic.List<Transform>();
+        foreach (Transform child in root)
+        {
+            if (child.name == name) found.Add(child);
+        }
+        return found.ToArray();
+    }
+
+    static GameObject FindInScene(Scene scene, string name)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            Transform match = FindDeep(root.transform, name);
+            if (match != null) return match.gameObject;
+        }
+        return null;
+    }
+
+    static Transform FindDeep(Transform root, string name)
+    {
+        if (root.name == name) return root;
+        foreach (Transform child in root)
+        {
+            Transform match = FindDeep(child, name);
+            if (match != null) return match;
+        }
+        return null;
+    }
+
+    static bool IsNavigationStatic(GameObject go)
+    {
+        StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(go);
+        return ((int)flags & NavigationStaticBit) != 0;
     }
 
     struct MaterialSet
@@ -207,30 +343,35 @@ public static class Block01EnvironmentBuilder
         float halfD = d * 0.5f;
         float wallY = InteriorWallHeight * 0.5f;
 
-        CreateBox("Floor", root.transform, new Vector3(0f, -FloorThickness * 0.5f, 0f), new Vector3(w, FloorThickness, d), mats.Interior);
-        CreateBox("Roof", root.transform, new Vector3(0f, InteriorWallHeight + RoofThickness * 0.5f, 0f), new Vector3(w, RoofThickness, d), mats.Roof);
-        CreateBox("Wall_Back", root.transform, new Vector3(0f, wallY, halfD - WallThickness * 0.5f), new Vector3(w, InteriorWallHeight, WallThickness), mats.Building);
-        CreateBox("Wall_Left", root.transform, new Vector3(-halfW + WallThickness * 0.5f, wallY, 0f), new Vector3(WallThickness, InteriorWallHeight, d - WallThickness * 2f), mats.Building);
-        CreateBox("Wall_Right", root.transform, new Vector3(halfW - WallThickness * 0.5f, wallY, 0f), new Vector3(WallThickness, InteriorWallHeight, d - WallThickness * 2f), mats.Building);
+        CreateBox("Floor", root.transform, new Vector3(0f, -FloorThickness * 0.5f, 0f), new Vector3(w, FloorThickness, d), mats.Interior, WalkableStaticFlags);
+        CreateBox("Roof", root.transform, new Vector3(0f, InteriorWallHeight + RoofThickness * 0.5f, 0f), new Vector3(w, RoofThickness, d), mats.Roof, ObstacleStaticFlags);
+        CreateBox("Wall_Back", root.transform, new Vector3(0f, wallY, halfD - WallThickness * 0.5f), new Vector3(w, InteriorWallHeight, WallThickness), mats.Building, ObstacleStaticFlags);
+        CreateBox("Wall_Left", root.transform, new Vector3(-halfW + WallThickness * 0.5f, wallY, 0f), new Vector3(WallThickness, InteriorWallHeight, d - WallThickness * 2f), mats.Building, ObstacleStaticFlags);
+        CreateBox("Wall_Right", root.transform, new Vector3(halfW - WallThickness * 0.5f, wallY, 0f), new Vector3(WallThickness, InteriorWallHeight, d - WallThickness * 2f), mats.Building, ObstacleStaticFlags);
 
         float sideWidth = halfW - DoorWidth * 0.5f;
         float leftCenterX = -halfW + sideWidth * 0.5f;
         float rightCenterX = halfW - sideWidth * 0.5f;
         float frontZ = -halfD + WallThickness * 0.5f;
-        CreateBox("Wall_Front_Left", root.transform, new Vector3(leftCenterX, wallY, frontZ), new Vector3(sideWidth, InteriorWallHeight, WallThickness), mats.Building);
-        CreateBox("Wall_Front_Right", root.transform, new Vector3(rightCenterX, wallY, frontZ), new Vector3(sideWidth, InteriorWallHeight, WallThickness), mats.Building);
+        CreateBox("Wall_Front_Left", root.transform, new Vector3(leftCenterX, wallY, frontZ), new Vector3(sideWidth, InteriorWallHeight, WallThickness), mats.Building, ObstacleStaticFlags);
+        CreateBox("Wall_Front_Right", root.transform, new Vector3(rightCenterX, wallY, frontZ), new Vector3(sideWidth, InteriorWallHeight, WallThickness), mats.Building, ObstacleStaticFlags);
 
         float headerHeight = InteriorWallHeight - DoorHeight;
-        CreateBox("Wall_Front_Header", root.transform, new Vector3(0f, DoorHeight + headerHeight * 0.5f, frontZ), new Vector3(DoorWidth, headerHeight, WallThickness), mats.Building);
+        CreateBox("Wall_Front_Header", root.transform, new Vector3(0f, DoorHeight + headerHeight * 0.5f, frontZ), new Vector3(DoorWidth, headerHeight, WallThickness), mats.Building, ObstacleStaticFlags);
 
         float counterZ = halfD - WallThickness - 0.45f - CounterDepth * 0.5f;
-        CreateBox("Counter", root.transform, new Vector3(0f, CounterHeight * 0.5f, counterZ), new Vector3(CounterWidth, CounterHeight, CounterDepth), mats.Counter);
+        CreateBox("Counter", root.transform, new Vector3(0f, CounterHeight * 0.5f, counterZ), new Vector3(CounterWidth, CounterHeight, CounterDepth), mats.Counter, ObstacleStaticFlags);
+
+        var register = new GameObject("RegisterPoint");
+        register.transform.SetParent(root.transform, false);
+        register.transform.localPosition = new Vector3(0f, CounterHeight, counterZ);
+        register.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
         var doorway = new GameObject("Doorway");
         doorway.transform.SetParent(root.transform, false);
         doorway.transform.localPosition = new Vector3(0f, DoorHeight * 0.5f, -halfD);
 
-        MarkStaticRecursive(root);
+        GameObjectUtility.SetStaticEditorFlags(root, ObstacleStaticFlags);
         return root;
     }
 
@@ -249,12 +390,12 @@ public static class Block01EnvironmentBuilder
         var lighting = new GameObject("Lighting");
         lighting.transform.SetParent(environment.transform, false);
 
-        CreateBox("Ground", environment.transform, new Vector3(0f, -0.35f, 0f), new Vector3(180f, 0.4f, 90f), mats.Ground);
-        CreateBox("Street", environment.transform, new Vector3(0f, -0.1f, 0f), new Vector3(StreetLength, 0.2f, StreetWidth), mats.Street);
+        CreateBox("Ground", environment.transform, new Vector3(0f, -0.35f, 0f), new Vector3(180f, 0.4f, 90f), mats.Ground, ObstacleStaticFlags);
+        CreateBox("Street", environment.transform, new Vector3(0f, -0.1f, 0f), new Vector3(StreetLength, 0.2f, StreetWidth), mats.Street, WalkableStaticFlags);
 
         float sidewalkCenterZ = StreetWidth * 0.5f + SidewalkWidth * 0.5f;
-        CreateBox("Sidewalk_North", environment.transform, new Vector3(0f, SidewalkHeight * 0.5f, sidewalkCenterZ), new Vector3(StreetLength, SidewalkHeight, SidewalkWidth), mats.Sidewalk);
-        CreateBox("Sidewalk_South", environment.transform, new Vector3(0f, SidewalkHeight * 0.5f, -sidewalkCenterZ), new Vector3(StreetLength, SidewalkHeight, SidewalkWidth), mats.Sidewalk);
+        CreateBox("Sidewalk_North", environment.transform, new Vector3(0f, SidewalkHeight * 0.5f, sidewalkCenterZ), new Vector3(StreetLength, SidewalkHeight, SidewalkWidth), mats.Sidewalk, WalkableStaticFlags);
+        CreateBox("Sidewalk_South", environment.transform, new Vector3(0f, SidewalkHeight * 0.5f, -sidewalkCenterZ), new Vector3(StreetLength, SidewalkHeight, SidewalkWidth), mats.Sidewalk, WalkableStaticFlags);
 
         var buildingsRoot = new GameObject("Buildings");
         buildingsRoot.transform.SetParent(environment.transform, false);
@@ -287,8 +428,7 @@ public static class Block01EnvironmentBuilder
             cursor += Buildings[i].Width + BuildingGap;
         }
 
-        var scale = CreateBox("ScaleCheck_1x2x1", environment.transform, new Vector3(-22f, SidewalkHeight + 1f, 7.6f), new Vector3(1f, 2f, 1f), mats.ScaleCheck);
-        scale.isStatic = false;
+        CreateBox("ScaleCheck_1x2x1", environment.transform, new Vector3(-22f, SidewalkHeight + 1f, 7.6f), new Vector3(1f, 2f, 1f), mats.ScaleCheck, 0);
 
         CreateCamera();
         CreateSun(lighting.transform);
@@ -297,7 +437,7 @@ public static class Block01EnvironmentBuilder
         EditorSceneManager.SaveScene(scene, ScenePath);
     }
 
-    static GameObject CreateBox(string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material)
+    static GameObject CreateBox(string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material, StaticEditorFlags staticFlags)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
@@ -307,7 +447,7 @@ public static class Block01EnvironmentBuilder
         go.transform.localScale = scale;
         var renderer = go.GetComponent<MeshRenderer>();
         renderer.sharedMaterial = material;
-        go.isStatic = true;
+        GameObjectUtility.SetStaticEditorFlags(go, staticFlags);
         return go;
     }
 
@@ -364,14 +504,5 @@ public static class Block01EnvironmentBuilder
         if (type != null && lightGo.GetComponent(type) == null) lightGo.AddComponent(type);
     }
 
-    static void MarkStaticRecursive(GameObject go)
-    {
-        go.isStatic = true;
-        foreach (Transform child in go.transform)
-        {
-            if (child.name == "Doorway") continue;
-            MarkStaticRecursive(child.gameObject);
-        }
-    }
 }
 #endif
