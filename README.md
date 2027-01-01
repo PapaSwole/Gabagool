@@ -1,5 +1,7 @@
 # Project Plan: Las Vegas 4-Player City-Scale Business Tycoon
 
+Cloud agents and CI can run Unity **6000.7.1f1** headlessly. See [Docs/UNITY_HEADLESS.md](Docs/UNITY_HEADLESS.md) for install, batch commands, and the license secrets the owner must add.
+
 ## 1. High-Level Concept
 A 3D downloadable PC/Steam multiplayer business tycoon set across the entire city of Las Vegas—plus purchasable Mojave Desert endgame plots outside city limits. Up to 4 players can team up or compete to build business empires in an endless, leaderboard-driven sandbox where **every building is an enterable, operable structure**.
 

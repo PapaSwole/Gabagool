@@ -79,6 +79,9 @@ namespace Gabagool.Editor
             SceneManager.MoveGameObjectToScene(monitor, play);
             monitor.AddComponent<Block01PlayMonitor>();
 
+            GabagoolPedestrianBuilder.EnsurePlaySceneSetup(play);
+            TimeOfDaySceneBuilder.EnsureRigInOpenScene();
+
             EditorSceneManager.SaveScene(play, Block01PlayPath);
             SetGameBuildSettings();
             AssetDatabase.SaveAssets();
@@ -143,7 +146,12 @@ namespace Gabagool.Editor
 
         private static void SetGameBuildSettings()
         {
-            var ordered = new List<string> { Block01PlayPath, SandboxScenePath };
+            var ordered = new List<string>();
+            const string mainMenuPath = "Assets/_Project/Scenes/MainMenu.unity";
+            if (File.Exists(mainMenuPath))
+                ordered.Add(mainMenuPath);
+            ordered.Add(Block01PlayPath);
+            ordered.Add(SandboxScenePath);
             var scenes = new List<EditorBuildSettingsScene>();
             foreach (var p in ordered)
             {
