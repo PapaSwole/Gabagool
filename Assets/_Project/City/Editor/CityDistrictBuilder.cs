@@ -152,7 +152,7 @@ public static class CityDistrictBuilder
         GameObject root = BuildBuilding(spec, layout, mats);
         root.name = name;
         PrefabUtility.SaveAsPrefabAsset(root, WrapperFolder + "/" + name + ".prefab");
-        Object.DestroyImmediate(root);
+        UnityEngine.Object.DestroyImmediate(root);
     }
 
     static GameObject BuildAndSaveBuilding(CityBuilding building, CityLayout layout, MaterialSet mats, string folder)
@@ -160,7 +160,7 @@ public static class CityDistrictBuilder
         GameObject root = BuildBuilding(building, layout, mats);
         string path = folder + "/Bld_" + building.id + ".prefab";
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
-        Object.DestroyImmediate(root);
+        UnityEngine.Object.DestroyImmediate(root);
         return prefab;
     }
 
@@ -265,7 +265,7 @@ public static class CityDistrictBuilder
         swap.transform.SetParent(root.transform, false);
         GameObjectUtility.SetStaticEditorFlags(root, ObstacleStaticFlags);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, WrapperFolder + "/FastTravel_Marker.prefab");
-        Object.DestroyImmediate(root);
+        UnityEngine.Object.DestroyImmediate(root);
         return prefab;
     }
 

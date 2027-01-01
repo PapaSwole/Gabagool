@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Gabagool.Audio;
 using Gabagool.Core;
+using Gabagool.Economy;
 using Gabagool.Networking;
 
 namespace Gabagool.Player
@@ -77,7 +78,7 @@ namespace Gabagool.Player
             // back at that recorded origin. Cycling the controller off and on makes it record
             // the current (spawn) position instead. The host creates its player straight at the
             // spawn point, which is why only joining clients were affected.
-            if (IsOwner && !IsServer && _cc != null)
+            if (IsOwner && _cc != null)
             {
                 bool controllerWasEnabled = _cc.enabled;
                 _cc.enabled = false;
@@ -112,6 +113,9 @@ namespace Gabagool.Player
 
                 Renderer[] ownRenderers = GetComponentsInChildren<Renderer>(true);
                 _cameraController.BindToLocalPlayer(transform, cameraPivot, ownRenderers);
+
+                if (gameObject.GetComponent<BusinessInteractor>() == null)
+                    gameObject.AddComponent<BusinessInteractor>();
             }
 
             Debug.Log($"[Gabagool] PlayerSpawned clientId={OwnerClientId} isOwner={IsOwner} companyId={CompanyId.Value} pos={transform.position}");

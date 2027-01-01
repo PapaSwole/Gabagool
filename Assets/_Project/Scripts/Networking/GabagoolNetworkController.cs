@@ -257,6 +257,7 @@ namespace Gabagool.Networking
             ConfigureUnityTransport("127.0.0.1", port, "0.0.0.0");
             _clientSlotMap.Clear();
 
+            CacheSpawnPoints(); // host-spawn-fix
             bool started = nm.StartHost();
             StatusMessage = started ? $"Hosting Direct IP on port {port}" : "Failed to start host";
             Debug.Log($"[Gabagool] StartHost (Direct IP) result={started} port={port} maxPlayers={GameConfig.MaxPlayers}");
@@ -284,6 +285,7 @@ namespace Gabagool.Networking
             nm.NetworkConfig.NetworkTransport = steamTransport;
             _clientSlotMap.Clear();
 
+            CacheSpawnPoints(); // host-spawn-fix
             bool started = nm.StartHost();
             if (started)
             {
@@ -472,6 +474,7 @@ namespace Gabagool.Networking
                 ConnectedPlayerCount = nm.ConnectedClientsIds.Count;
                 StatusMessage = $"Hosting ({ConnectedPlayerCount}/{GameConfig.MaxPlayers})";
                 Debug.Log($"[Gabagool] Host saw ClientConnected clientId={clientId} playerCount={ConnectedPlayerCount}");
+                if (clientId == nm.LocalClientId && _spawnPoints.Length > 0) PlaceConnectedPlayersAtSpawns();
             }
             else if (clientId == nm.LocalClientId)
             {
