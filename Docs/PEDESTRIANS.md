@@ -1,6 +1,6 @@
 # Ambient Pedestrians (Block 01)
 
-Block 01 gets a cheap ambient crowd so the sidewalk feels occupied. Walkers are muted capsules with a simple bob. They wander sidewalks, sometimes enter a shop, pause at the counter, and leave.
+Block 01 gets a cheap ambient crowd so the sidewalk feels occupied. Walkers still simulate as capsules, and `PedestrianCharacterDresser` replaces the capsule mesh with a roster-driven person. They wander sidewalks, sometimes enter a shop, pause at the counter, and leave. See `Docs/CHARACTERS.md`.
 
 Partner environment files are not edited. `PedestrianBootstrap` creates `PedestrianSystems` at runtime when a scene has `Sidewalk_North` / `Sidewalk_South` and at least one `RegisterPoint`. **Gabagool > Build Block01 Play Scene** and **Gabagool > Setup Block01 Pedestrians** also add that object to `Block01_Play`.
 
