@@ -125,6 +125,8 @@ namespace Gabagool.Editor
 
             nm.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = playerPrefab });
 
+            netObj.AddComponent<SteamBootstrap>();
+            netObj.AddComponent<SteamNetworkingSocketsTransport>();
             netObj.AddComponent<GabagoolNetworkController>();
             netObj.AddComponent<LobbyOverlayUI>();
 

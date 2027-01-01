@@ -9,6 +9,7 @@ namespace Gabagool.UI
     public class LobbyOverlayUI : MonoBehaviour
     {
         private string _ipInput = GameConfig.DefaultAddress;
+        private string _lobbyIdInput = string.Empty;
         private GUIStyle _boxStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _labelStyle;
@@ -53,29 +54,63 @@ namespace Gabagool.UI
 
         private void DrawLobbyPanel(GabagoolNetworkController net)
         {
-            GUILayout.BeginArea(new Rect(16, 16, 330, 225), _boxStyle);
+            bool steamReady = net.IsSteamAvailable;
+            string steamInfo = SteamBootstrap.Instance != null
+                ? SteamBootstrap.Instance.LastSteamStatus
+                : "Steam component not found";
+
+            GUILayout.BeginArea(new Rect(16, 16, 360, 295), _boxStyle);
             GUILayout.Label("GABAGOOL — Core Prototype", _headerStyle);
+            GUILayout.Space(4);
+
+            GUI.enabled = steamReady;
+            net.useSteam = GUILayout.Toggle(net.useSteam && steamReady, $" Use Steam (App ID {GameConfig.SteamAppId}, Friends Lobby)");
+            GUI.enabled = true;
+
+            GUILayout.Label($"Steam: {steamInfo}", _labelStyle);
             GUILayout.Space(6);
 
-            if (GUILayout.Button("Host Game (Up to 4 Players)", GUILayout.Height(34)))
+            if (net.useSteam && steamReady)
             {
-                net.StartHostSession();
+                if (GUILayout.Button("Host Steam Lobby (Friends-Only, Max 4)", GUILayout.Height(34)))
+                {
+                    net.StartSteamHostSession();
+                }
+
+                GUILayout.Space(8);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Lobby ID:", _labelStyle, GUILayout.Width(68));
+                _lobbyIdInput = GUILayout.TextField(_lobbyIdInput, GUILayout.Height(24));
+                GUILayout.EndHorizontal();
+
+                if (GUILayout.Button("Join Steam Lobby by ID", GUILayout.Height(30)))
+                {
+                    net.JoinSteamLobby(_lobbyIdInput);
+                }
+
+                GUILayout.Label("Tip: Friends can also join via Steam Overlay invite.", _labelStyle);
+            }
+            else
+            {
+                if (GUILayout.Button("Host Game — Direct IP (Max 4 Players)", GUILayout.Height(34)))
+                {
+                    net.StartHostSession();
+                }
+
+                GUILayout.Space(8);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Host IP:", _labelStyle, GUILayout.Width(60));
+                _ipInput = GUILayout.TextField(_ipInput, GUILayout.Height(24));
+                GUILayout.EndHorizontal();
+
+                if (GUILayout.Button("Join Game — Direct IP", GUILayout.Height(32)))
+                {
+                    net.StartClientSession(_ipInput);
+                }
             }
 
-            GUILayout.Space(8);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Host IP:", _labelStyle, GUILayout.Width(60));
-            _ipInput = GUILayout.TextField(_ipInput, GUILayout.Height(24));
-            GUILayout.EndHorizontal();
-
-            if (GUILayout.Button("Join Game", GUILayout.Height(32)))
-            {
-                net.StartClientSession(_ipInput);
-            }
-
-            GUILayout.Space(8);
+            GUILayout.Space(6);
             GUILayout.Label($"Status: {net.StatusMessage}", _labelStyle);
-            GUILayout.Label("Transport: Unity Transport (Direct IP)", _labelStyle);
             GUILayout.EndArea();
         }
 
@@ -95,14 +130,27 @@ namespace Gabagool.UI
                 ? PlayerCameraController.LocalInstance.CurrentModeLabel
                 : "Third-Person";
 
-            GUILayout.BeginArea(new Rect(16, 16, 360, 175), _boxStyle);
+            bool isSteamSession = net.ActiveTransportMode == TransportMode.Steam && SteamBootstrap.Instance != null && SteamBootstrap.Instance.CurrentLobbyId != 0;
+            float height = isSteamSession ? 235f : 185f;
+
+            GUILayout.BeginArea(new Rect(16, 16, 380, height), _boxStyle);
             GUILayout.Label($"GABAGOOL [{role}]  |  Players: {playerCount} / {GameConfig.MaxPlayers}", _headerStyle);
-            GUILayout.Label($"Company: {companyText}", _labelStyle);
+            GUILayout.Label($"Transport: {net.ActiveTransportMode}  |  Company: {companyText}", _labelStyle);
             GUILayout.Label($"Camera: {camMode}  (Press V to toggle)", _labelStyle);
             GUILayout.Label("Move: WASD | Sprint: Shift | Jump: Space", _labelStyle);
             GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor", _labelStyle);
-            GUILayout.Space(4);
 
+            if (isSteamSession)
+            {
+                GUILayout.Space(4);
+                GUILayout.Label($"Steam Lobby ID: {SteamBootstrap.Instance.CurrentLobbyId}", _labelStyle);
+                if (GUILayout.Button("Invite Friends (Steam Overlay)", GUILayout.Height(26)))
+                {
+                    SteamBootstrap.Instance.OpenInviteOverlay();
+                }
+            }
+
+            GUILayout.Space(4);
             if (GUILayout.Button("Disconnect", GUILayout.Height(26)))
             {
                 net.DisconnectSession();

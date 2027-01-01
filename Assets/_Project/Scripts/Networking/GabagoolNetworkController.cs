@@ -14,12 +14,16 @@ namespace Gabagool.Networking
         [Header("Connection Settings")]
         public string defaultAddress = GameConfig.DefaultAddress;
         public ushort port = GameConfig.DefaultPort;
+        public bool useSteam = true;
 
         public string StatusMessage { get; private set; } = "Ready";
         public int ConnectedPlayerCount { get; private set; }
+        public TransportMode ActiveTransportMode { get; private set; } = TransportMode.UnityTransport;
 
         private readonly Dictionary<ulong, int> _clientSlotMap = new Dictionary<ulong, int>();
         private SpawnPoint[] _spawnPoints = Array.Empty<SpawnPoint>();
+
+        public bool IsSteamAvailable => SteamBootstrap.Instance != null && SteamBootstrap.Instance.IsInitialized;
 
         public bool IsSessionActive =>
             NetworkManager.Singleton != null &&
@@ -39,12 +43,16 @@ namespace Gabagool.Networking
         {
             CacheSpawnPoints();
             HookNetworkManager();
-            ProcessCommandLineArgs();
+            ProcessCommandLineAndInitSteam();
         }
 
         private void OnDestroy()
         {
             UnhookNetworkManager();
+            if (SteamBootstrap.Instance != null)
+            {
+                SteamBootstrap.Instance.OnClientReadyToConnectHostSteamId -= HandleSteamLobbyClientConnect;
+            }
             if (Instance == this)
                 Instance = null;
         }
@@ -82,17 +90,22 @@ namespace Gabagool.Networking
             nm.OnServerStarted -= OnServerStarted;
         }
 
-        private void ProcessCommandLineArgs()
+        private void ProcessCommandLineAndInitSteam()
         {
             string[] args = Environment.GetCommandLineArgs();
             bool autoHost = false;
             bool autoClient = false;
+            bool forceDirect = false;
             string clientIp = defaultAddress;
 
             for (int i = 0; i < args.Length; i++)
             {
                 string arg = args[i];
-                if (string.Equals(arg, "-host", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(arg, "-direct", StringComparison.OrdinalIgnoreCase))
+                {
+                    forceDirect = true;
+                }
+                else if (string.Equals(arg, "-host", StringComparison.OrdinalIgnoreCase))
                 {
                     autoHost = true;
                 }
@@ -115,20 +128,58 @@ namespace Gabagool.Networking
                 }
             }
 
+            // Always try to initialize Steam unless -direct is explicitly requested
+            if (forceDirect)
+            {
+                useSteam = false;
+                Debug.Log("[Gabagool] -direct flag detected; using Unity Transport (Direct IP).");
+            }
+            else if (SteamBootstrap.Instance != null)
+            {
+                bool steamOk = SteamBootstrap.Instance.TryInitialize();
+                if (steamOk)
+                {
+                    SteamBootstrap.Instance.OnClientReadyToConnectHostSteamId += HandleSteamLobbyClientConnect;
+                    useSteam = true;
+                }
+                else
+                {
+                    useSteam = false;
+                }
+            }
+            else
+            {
+                useSteam = false;
+            }
+
             if (autoHost)
             {
-                Debug.Log($"[Gabagool] Auto-starting HOST from command line on port {port}");
-                StartHostSession();
+                // CLI -host defaults to direct IP unless Steam is active and -direct wasn't passed
+                if (forceDirect || !IsSteamAvailable)
+                {
+                    useSteam = false;
+                    Debug.Log($"[Gabagool] Auto-starting HOST (Direct IP) from command line on port {port}");
+                    StartHostSession();
+                }
+                else
+                {
+                    Debug.Log("[Gabagool] Auto-starting HOST (Steam) from command line");
+                    StartSteamHostSession();
+                }
             }
             else if (autoClient)
             {
-                Debug.Log($"[Gabagool] Auto-starting CLIENT from command line connecting to {clientIp}:{port}");
+                useSteam = false;
+                Debug.Log($"[Gabagool] Auto-starting CLIENT (Direct IP) from command line connecting to {clientIp}:{port}");
                 StartClientSession(clientIp);
             }
         }
 
         public bool StartHostSession()
         {
+            if (useSteam && IsSteamAvailable)
+                return StartSteamHostSession();
+
             var nm = NetworkManager.Singleton;
             if (nm == null)
             {
@@ -136,12 +187,49 @@ namespace Gabagool.Networking
                 return false;
             }
 
+            ActiveTransportMode = TransportMode.UnityTransport;
             ConfigureUnityTransport("127.0.0.1", port, "0.0.0.0");
             _clientSlotMap.Clear();
 
             bool started = nm.StartHost();
-            StatusMessage = started ? $"Hosting on port {port}" : "Failed to start host";
-            Debug.Log($"[Gabagool] StartHost result={started} port={port} maxPlayers={GameConfig.MaxPlayers}");
+            StatusMessage = started ? $"Hosting Direct IP on port {port}" : "Failed to start host";
+            Debug.Log($"[Gabagool] StartHost (Direct IP) result={started} port={port} maxPlayers={GameConfig.MaxPlayers}");
+            return started;
+        }
+
+        public bool StartSteamHostSession()
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || !IsSteamAvailable)
+            {
+                StatusMessage = "Steam unavailable — switch off Use Steam for Direct IP";
+                return false;
+            }
+
+            var steamTransport = nm.GetComponent<SteamNetworkingSocketsTransport>();
+            if (steamTransport == null)
+            {
+                StatusMessage = "SteamNetworkingSocketsTransport missing";
+                Debug.LogError("[Gabagool] SteamNetworkingSocketsTransport component missing on NetworkManager!");
+                return false;
+            }
+
+            ActiveTransportMode = TransportMode.Steam;
+            nm.NetworkConfig.NetworkTransport = steamTransport;
+            _clientSlotMap.Clear();
+
+            bool started = nm.StartHost();
+            if (started)
+            {
+                SteamBootstrap.Instance.CreateFriendsLobby(GameConfig.MaxPlayers);
+                StatusMessage = "Hosting Steam Friends Lobby...";
+            }
+            else
+            {
+                StatusMessage = "Failed to start Steam host";
+            }
+
+            Debug.Log($"[Gabagool] StartHost (Steam) result={started} maxPlayers={GameConfig.MaxPlayers}");
             return started;
         }
 
@@ -154,21 +242,64 @@ namespace Gabagool.Networking
                 return false;
             }
 
+            ActiveTransportMode = TransportMode.UnityTransport;
             string targetIp = string.IsNullOrWhiteSpace(ipAddress) ? defaultAddress : ipAddress.Trim();
             ConfigureUnityTransport(targetIp, port, null);
 
             bool started = nm.StartClient();
             StatusMessage = started ? $"Connecting to {targetIp}:{port}..." : "Failed to start client";
-            Debug.Log($"[Gabagool] StartClient result={started} target={targetIp}:{port}");
+            Debug.Log($"[Gabagool] StartClient (Direct IP) result={started} target={targetIp}:{port}");
             return started;
+        }
+
+        public void JoinSteamLobby(string lobbyIdText)
+        {
+            if (!IsSteamAvailable)
+            {
+                StatusMessage = "Steam not running";
+                return;
+            }
+
+            if (ulong.TryParse(lobbyIdText?.Trim(), out ulong lobbyId) && lobbyId != 0)
+            {
+                StatusMessage = $"Joining Steam Lobby {lobbyId}...";
+                SteamBootstrap.Instance.JoinLobbyById(lobbyId);
+            }
+            else
+            {
+                StatusMessage = "Invalid Steam Lobby ID";
+            }
+        }
+
+        private void HandleSteamLobbyClientConnect(ulong hostSteamId)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null) return;
+
+            var steamTransport = nm.GetComponent<SteamNetworkingSocketsTransport>();
+            if (steamTransport == null)
+            {
+                Debug.LogError("[Gabagool] SteamNetworkingSocketsTransport missing on NetworkManager!");
+                return;
+            }
+
+            ActiveTransportMode = TransportMode.Steam;
+            steamTransport.targetHostSteamId = hostSteamId;
+            nm.NetworkConfig.NetworkTransport = steamTransport;
+
+            bool started = nm.StartClient();
+            StatusMessage = started ? $"Connecting to Steam Host {hostSteamId}..." : "Failed to start Steam client";
+            Debug.Log($"[Gabagool] StartClient (Steam) result={started} hostSteamId={hostSteamId}");
         }
 
         public void DisconnectSession()
         {
             var nm = NetworkManager.Singleton;
-            if (nm == null) return;
+            if (nm != null) nm.Shutdown();
 
-            nm.Shutdown();
+            if (SteamBootstrap.Instance != null)
+                SteamBootstrap.Instance.LeaveLobby();
+
             _clientSlotMap.Clear();
             ConnectedPlayerCount = 0;
             StatusMessage = "Disconnected";
@@ -262,7 +393,7 @@ namespace Gabagool.Networking
         {
             ConnectedPlayerCount = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClientsIds.Count : 1;
             StatusMessage = $"Hosting ({ConnectedPlayerCount}/{GameConfig.MaxPlayers})";
-            Debug.Log($"[Gabagool] ServerStarted connectedPlayers={ConnectedPlayerCount}");
+            Debug.Log($"[Gabagool] ServerStarted transport={ActiveTransportMode} connectedPlayers={ConnectedPlayerCount}");
         }
 
         private void OnClientConnected(ulong clientId)

@@ -4,11 +4,17 @@ namespace Gabagool.Core
 {
     public enum TransportMode
     {
-        UnityTransport = 0
+        UnityTransport = 0,
+        Steam = 1
     }
 
     public static class GameConfig
     {
+        // Single config place for Steam App ID.
+        // 480 is Valve's free Spacewar test App ID. Swap to your real Steam Direct App ID before release
+        // and update steam_appid.txt at the project root to match.
+        public const uint SteamAppId = 480u;
+
         public const int MaxPlayers = 4;
         public const ushort DefaultPort = 7777;
         public const string DefaultAddress = "127.0.0.1";
