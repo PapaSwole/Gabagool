@@ -313,6 +313,8 @@ namespace Gabagool.UI
                 GUILayout.Label(feedback, _smallStyle);
             }
             GUILayout.EndArea();
+        }
+
         private void DrawPlayerList(PlayerController[] players)
         {
             GUILayout.Space(4);
