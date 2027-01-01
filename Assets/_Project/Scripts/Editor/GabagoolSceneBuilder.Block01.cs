@@ -7,6 +7,8 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Gabagool.Core;
+using Gabagool.Economy;
 using Gabagool.Networking;
 using System.IO;
 using System.Collections.Generic;
@@ -17,6 +19,30 @@ namespace Gabagool.Editor
     {
         private const string Block01PlayPath = "Assets/_Project/Scenes/Block01_Play.unity";
         private const string Block01EnvironmentPath = "Assets/_Project/Environment/Block01_Environment.unity";
+
+        private readonly struct BusinessSeed
+        {
+            public readonly string BuildingName;
+            public readonly string DisplayName;
+            public readonly int Price;
+            public readonly int IncomePerTick;
+
+            public BusinessSeed(string buildingName, string displayName, int price, int incomePerTick)
+            {
+                BuildingName = buildingName;
+                DisplayName = displayName;
+                Price = price;
+                IncomePerTick = incomePerTick;
+            }
+        }
+
+        private static readonly BusinessSeed[] Block01BusinessSeeds =
+        {
+            new BusinessSeed("Building_01", "Lucky 7 Diner", 2500, 250),
+            new BusinessSeed("Building_02", "Neon Lounge", 4000, 450),
+            new BusinessSeed("Building_03", "High Roller Pawn", 6000, 700),
+            new BusinessSeed("Building_04", "Golden Gabagool Club", 8000, 1000),
+        };
 
         // Copies the partner's complete layout, lighting and linked prefab instances into our own scene.
         // The partner's scene is only read.
@@ -67,6 +93,53 @@ namespace Gabagool.Editor
                     ", prefab=" + PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(building.gameObject));
             }
 
+            // Server-authoritative economy manager (root scene NetworkObject)
+            var economyObj = new GameObject("CompanyEconomyManager");
+            SceneManager.MoveGameObjectToScene(economyObj, play);
+            economyObj.AddComponent<NetworkObject>();
+            var economy = economyObj.AddComponent<CompanyEconomyManager>();
+            economy.startingCash = GameConfig.StartingCash;
+            economy.incomeTickInterval = GameConfig.IncomeTickIntervalSeconds;
+
+            // Business properties placed at each building's RegisterPoint as root scene NetworkObjects
+            // (keeps partner's Building_01..04 prefabs completely untouched).
+            for (int i = 0; i < Block01BusinessSeeds.Length; i++)
+            {
+                BusinessSeed seed = Block01BusinessSeeds[i];
+                Transform building = FindInRoots(roots, seed.BuildingName);
+                if (building == null)
+                    throw new Exception(seed.BuildingName + " not found in partner environment");
+
+                Transform registerPoint = FindChildNamed(building, "RegisterPoint");
+                if (registerPoint == null)
+                    throw new Exception("RegisterPoint not found under " + seed.BuildingName);
+
+                var bizObj = new GameObject("Business_0" + (i + 1));
+                SceneManager.MoveGameObjectToScene(bizObj, play);
+                bizObj.transform.position = registerPoint.position;
+                bizObj.transform.rotation = registerPoint.rotation;
+                bizObj.AddComponent<NetworkObject>();
+
+                var prop = bizObj.AddComponent<BusinessProperty>();
+                prop.businessIndex = i;
+                prop.businessName = seed.DisplayName;
+                prop.purchasePrice = seed.Price;
+                prop.incomePerTick = seed.IncomePerTick;
+                prop.interactRange = GameConfig.BusinessInteractRange;
+
+                // Small primitive owner color indicator hovering above the register
+                var beacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                beacon.name = "OwnerBeacon";
+                var beaconCollider = beacon.GetComponent<Collider>();
+                if (beaconCollider != null) UnityEngine.Object.DestroyImmediate(beaconCollider);
+                beacon.transform.SetParent(bizObj.transform, false);
+                beacon.transform.localPosition = new Vector3(0f, 0.65f, 0f);
+                beacon.transform.localScale = new Vector3(0.35f, 0.35f, 0.35f);
+                prop.ownerBeaconRenderer = beacon.GetComponent<Renderer>();
+
+                Debug.Log($"[Gabagool] Block01_Play business {i}: \"{seed.DisplayName}\" price=${seed.Price} income=${seed.IncomePerTick}/5s at {registerPoint.position}");
+            }
+
             Camera camera = roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).FirstOrDefault(c => c.CompareTag("MainCamera"));
             if (camera == null)
                 throw new Exception("Main Camera not found in partner environment");
@@ -79,6 +152,9 @@ namespace Gabagool.Editor
             SceneManager.MoveGameObjectToScene(monitor, play);
             monitor.AddComponent<Block01PlayMonitor>();
 
+            GabagoolPedestrianBuilder.EnsurePlaySceneSetup(play);
+            TimeOfDaySceneBuilder.EnsureRigInOpenScene();
+
             EditorSceneManager.SaveScene(play, Block01PlayPath);
             SetGameBuildSettings();
             AssetDatabase.SaveAssets();
@@ -90,6 +166,44 @@ namespace Gabagool.Editor
         {
             BuildBlock01Play();
 
+            string buildDir = GetCommandLineArgValue("-buildDir", "C:/Dev/GabagoolBuilds");
+            Directory.CreateDirectory(buildDir);
+            string exePath = Path.Combine(buildDir, "Gabagool.exe");
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.Development
+            };
+            foreach (var s in options.scenes)
+                Debug.Log("[Gabagool] Build scene: " + s);
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError("[Gabagool] Windows Development Build FAILED: " + report.summary.result + " (errors=" + report.summary.totalErrors + ")");
+                EditorApplication.Exit(1);
+                return;
+            }
+            Debug.Log("[Gabagool] Windows Development Build SUCCEEDED: " + exePath + " (" + report.summary.totalSize + " bytes)");
+        }
+
+        private static string GetCommandLineArgValue(string flag, string defaultValue)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], flag, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(args[i + 1]))
+                    return args[i + 1];
+            }
+            return defaultValue;
+        }
+
+        // Builds the Windows player from the scenes already in Build Settings, without regenerating any scene.
+        public static void BuildWindowsPlayerOnlyBatch()
+        {
             string buildDir = "C:/Dev/GabagoolBuilds";
             Directory.CreateDirectory(buildDir);
             string exePath = Path.Combine(buildDir, "Gabagool.exe");
@@ -116,7 +230,12 @@ namespace Gabagool.Editor
 
         private static void SetGameBuildSettings()
         {
-            var ordered = new List<string> { Block01PlayPath, SandboxScenePath };
+            var ordered = new List<string>();
+            const string mainMenuPath = "Assets/_Project/Scenes/MainMenu.unity";
+            if (File.Exists(mainMenuPath))
+                ordered.Add(mainMenuPath);
+            ordered.Add(Block01PlayPath);
+            ordered.Add(SandboxScenePath);
             var scenes = new List<EditorBuildSettingsScene>();
             foreach (var p in ordered)
             {
@@ -140,5 +259,12 @@ namespace Gabagool.Editor
             return null;
         }
 
+        private static Transform FindChildNamed(Transform parent, string name)
+        {
+            foreach (var t in parent.GetComponentsInChildren<Transform>(true))
+                if (t.name == name)
+                    return t;
+            return null;
+        }
     }
 }
