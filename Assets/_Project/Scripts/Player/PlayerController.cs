@@ -1,0 +1,256 @@
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Gabagool.Core;
+using Gabagool.Networking;
+
+namespace Gabagool.Player
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerController : NetworkBehaviour
+    {
+        public static PlayerController LocalPlayer { get; private set; }
+
+        [Header("Movement")]
+        public float walkSpeed = 6.0f;
+        public float sprintSpeed = 10.5f;
+        public float jumpHeight = 1.6f;
+        public float gravity = -22.0f;
+
+        [Header("Look")]
+        public float mouseSensitivity = 0.18f;
+        public float gamepadLookSensitivity = 140f;
+        public float minPitch = -65f;
+        public float maxPitch = 75f;
+
+        [Header("References")]
+        public Transform cameraPivot;
+        public Renderer bodyRenderer;
+
+        public NetworkVariable<int> CompanyId = new NetworkVariable<int>(
+            0,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
+        private CharacterController _cc;
+        private PlayerCameraController _cameraController;
+        private float _verticalVelocity;
+        private float _yaw;
+        private float _pitch = 0f;
+        private Material _runtimeMaterial;
+
+        private void Awake()
+        {
+            _cc = GetComponent<CharacterController>();
+            if (cameraPivot == null)
+            {
+                Transform found = transform.Find("CameraPivot");
+                if (found != null) cameraPivot = found;
+            }
+            if (bodyRenderer == null)
+            {
+                Transform visual = transform.Find("Visual");
+                if (visual != null) bodyRenderer = visual.GetComponent<Renderer>();
+            }
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            base.OnNetworkSpawn();
+
+            CompanyId.OnValueChanged += OnCompanyIdChanged;
+
+            if (IsServer)
+            {
+                int slot = GabagoolNetworkController.Instance != null
+                    ? GabagoolNetworkController.Instance.GetAssignedSlot(OwnerClientId)
+                    : (int)(OwnerClientId % (ulong)GameConfig.MaxPlayers);
+
+                CompanyId.Value = slot % GameConfig.MaxPlayers;
+            }
+
+            ApplyCompanyColor(CompanyId.Value);
+
+            if (IsOwner)
+            {
+                LocalPlayer = this;
+                _yaw = transform.eulerAngles.y;
+
+                _cameraController = gameObject.GetComponent<PlayerCameraController>();
+                if (_cameraController == null)
+                    _cameraController = gameObject.AddComponent<PlayerCameraController>();
+
+                Renderer[] ownRenderers = GetComponentsInChildren<Renderer>(true);
+                _cameraController.BindToLocalPlayer(transform, cameraPivot, ownRenderers);
+            }
+
+            Debug.Log($"[Gabagool] PlayerSpawned clientId={OwnerClientId} isOwner={IsOwner} companyId={CompanyId.Value} pos={transform.position}");
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            CompanyId.OnValueChanged -= OnCompanyIdChanged;
+
+            if (LocalPlayer == this)
+                LocalPlayer = null;
+
+            if (_cameraController != null)
+                _cameraController.UnbindLocalPlayer();
+
+            if (_runtimeMaterial != null)
+                Destroy(_runtimeMaterial);
+
+            base.OnNetworkDespawn();
+        }
+
+        private void OnCompanyIdChanged(int previousValue, int newValue)
+        {
+            ApplyCompanyColor(newValue);
+        }
+
+        private void ApplyCompanyColor(int companyId)
+        {
+            if (bodyRenderer == null) return;
+
+            Color tint = GameConfig.GetCompanyColor(companyId);
+            if (_runtimeMaterial == null)
+            {
+                _runtimeMaterial = new Material(bodyRenderer.sharedMaterial);
+                bodyRenderer.material = _runtimeMaterial;
+            }
+
+            if (_runtimeMaterial.HasProperty("_BaseColor"))
+                _runtimeMaterial.SetColor("_BaseColor", tint);
+            else if (_runtimeMaterial.HasProperty("_Color"))
+                _runtimeMaterial.SetColor("_Color", tint);
+        }
+
+        private void Update()
+        {
+            if (!IsOwner || !IsSpawned) return;
+
+            HandleCursorToggle();
+            HandleCameraToggleInput();
+            HandleLook();
+            HandleMovement();
+        }
+
+        private void HandleCursorToggle()
+        {
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else if (mouse != null && mouse.rightButton.wasPressedThisFrame)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
+
+        private void HandleCameraToggleInput()
+        {
+            bool togglePressed = false;
+
+            var kb = Keyboard.current;
+            if (kb != null && kb.vKey.wasPressedThisFrame)
+                togglePressed = true;
+
+            var pad = Gamepad.current;
+            if (pad != null && pad.buttonNorth.wasPressedThisFrame)
+                togglePressed = true;
+
+            if (togglePressed && _cameraController != null)
+                _cameraController.ToggleCameraMode();
+        }
+
+        private void HandleLook()
+        {
+            float lookX = 0f;
+            float lookY = 0f;
+
+            var mouse = Mouse.current;
+            if (mouse != null && (Cursor.lockState == CursorLockMode.Locked || mouse.rightButton.isPressed))
+            {
+                Vector2 delta = mouse.delta.ReadValue();
+                lookX += delta.x * mouseSensitivity;
+                lookY += delta.y * mouseSensitivity;
+            }
+
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                Vector2 rightStick = pad.rightStick.ReadValue();
+                if (rightStick.sqrMagnitude > 0.02f)
+                {
+                    lookX += rightStick.x * gamepadLookSensitivity * Time.deltaTime;
+                    lookY += rightStick.y * gamepadLookSensitivity * Time.deltaTime;
+                }
+            }
+
+            if (Mathf.Abs(lookX) > 0.0001f || Mathf.Abs(lookY) > 0.0001f)
+            {
+                _yaw += lookX;
+                _pitch = Mathf.Clamp(_pitch - lookY, minPitch, maxPitch);
+
+                transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
+                if (cameraPivot != null)
+                    cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+        }
+
+        private void HandleMovement()
+        {
+            Vector2 moveInput = Vector2.zero;
+            bool sprint = false;
+            bool jumpPressed = false;
+
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) moveInput.y += 1f;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) moveInput.y -= 1f;
+                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) moveInput.x += 1f;
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) moveInput.x -= 1f;
+
+                sprint = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+                jumpPressed = kb.spaceKey.wasPressedThisFrame;
+            }
+
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                Vector2 stick = pad.leftStick.ReadValue();
+                if (stick.sqrMagnitude > 0.02f)
+                    moveInput += stick;
+
+                if (pad.leftStickButton.isPressed) sprint = true;
+                if (pad.buttonSouth.wasPressedThisFrame) jumpPressed = true;
+            }
+
+            if (moveInput.sqrMagnitude > 1f)
+                moveInput.Normalize();
+
+            Vector3 moveDir = transform.forward * moveInput.y + transform.right * moveInput.x;
+            moveDir.y = 0f;
+
+            float speed = sprint ? sprintSpeed : walkSpeed;
+
+            if (_cc.isGrounded && _verticalVelocity < 0f)
+                _verticalVelocity = -2f;
+
+            if (jumpPressed && _cc.isGrounded)
+                _verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+
+            _verticalVelocity += gravity * Time.deltaTime;
+
+            Vector3 velocity = moveDir * speed + Vector3.up * _verticalVelocity;
+            _cc.Move(velocity * Time.deltaTime);
+        }
+    }
+}
