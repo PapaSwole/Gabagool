@@ -30,6 +30,9 @@ namespace Gabagool.Characters
 
         public static void EnsureSystems()
         {
+            if (ShouldDeferForMenu())
+                return;
+
             NpcRoster.EnsureLoaded();
 
             if (Object.FindAnyObjectByType<PedestrianCharacterDresser>() == null)
@@ -41,6 +44,16 @@ namespace Gabagool.Characters
             }
 
             AttachPlayers();
+        }
+
+        private static bool ShouldDeferForMenu()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid() || scene.name != "MainMenu")
+                return false;
+
+            var network = Unity.Netcode.NetworkManager.Singleton;
+            return network == null || !network.IsListening;
         }
 
         public static void AttachPlayers()

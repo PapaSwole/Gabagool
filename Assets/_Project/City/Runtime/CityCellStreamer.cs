@@ -26,6 +26,14 @@ namespace Gabagool.City
         [Min(0f)] public float hysteresisMeters = 64f;
         [Min(0.05f)] public float refreshIntervalSeconds = 0.2f;
 
+        [Header("View")]
+        public bool viewAwareStreaming = true;
+        [Min(32f)] public float alwaysOnRadiusMeters = 160f;
+        [Min(0f)] public float frustumMarginMeters = 24f;
+        [Min(0f)] public float unloadDelaySeconds = 1.5f;
+        public float cellBoundsMinY = -20f;
+        public float cellBoundsMaxY = 120f;
+
         [Header("Budget")]
         [Min(1)] public int maxLoadStartsPerFrame = 1;
         [Min(1)] public int maxConcurrentLoads = 2;
@@ -62,6 +70,8 @@ namespace Gabagool.City
         private readonly List<Transform> _registeredAnchors = new List<Transform>();
         private readonly List<Vector3> _focusPoints = new List<Vector3>();
         private readonly List<Candidate> _candidates = new List<Candidate>(256);
+        private readonly Dictionary<string, float> _unwantedSince = new Dictionary<string, float>();
+        private readonly Plane[] _frustumPlanes = new Plane[6];
 
         private CityStreamingCatalogData _catalog;
         private float _refreshTimer;
@@ -252,6 +262,16 @@ namespace Gabagool.City
 
             float loadSq = loadRadiusMeters * loadRadiusMeters;
             float unloadSq = UnloadRadiusMeters * UnloadRadiusMeters;
+            float alwaysOn = Mathf.Max(32f, alwaysOnRadiusMeters);
+            float alwaysOnSq = alwaysOn * alwaysOn;
+            float alwaysOnUnloadSq = (alwaysOn + Mathf.Max(0f, hysteresisMeters)) * (alwaysOn + Mathf.Max(0f, hysteresisMeters));
+            Camera viewCamera = viewAwareStreaming ? FindViewCamera() : null;
+            bool haveFrustum = false;
+            if (viewCamera != null)
+            {
+                GeometryUtility.CalculateFrustumPlanes(viewCamera, _frustumPlanes);
+                haveFrustum = true;
+            }
 
             for (int i = 0; i < _cells.Count; i++)
             {
@@ -265,15 +285,27 @@ namespace Gabagool.City
                 }
 
                 bool loaded = _loadedCells.Contains(cell.sceneName);
-                bool wanted = _focusPoints.Count > 0 && (loaded ? bestSq <= unloadSq : bestSq <= loadSq);
+                bool nearPlayer = _focusPoints.Count > 0 && (loaded ? bestSq <= alwaysOnUnloadSq : bestSq <= alwaysOnSq);
+                bool inView = false;
+                if (haveFrustum && _focusPoints.Count > 0 && (loaded ? bestSq <= unloadSq : bestSq <= loadSq))
+                    inView = CellIntersectsFrustum(cell, frustumMarginMeters);
+
+                bool wanted;
+                if (!viewAwareStreaming || !haveFrustum)
+                    wanted = _focusPoints.Count > 0 && (loaded ? bestSq <= unloadSq : bestSq <= loadSq);
+                else
+                    wanted = nearPlayer || inView;
+
                 if (!wanted)
                     continue;
 
                 _wantedCells.Add(cell.sceneName);
                 _wantedShells.Add(cell.districtId);
+                _unwantedSince.Remove(cell.sceneName);
                 if (!loaded && !_inFlightLoads.ContainsKey(cell.sceneName))
                 {
-                    _candidates.Add(new Candidate { SceneName = cell.sceneName, DistanceSq = bestSq });
+                    float priority = inView ? bestSq : bestSq + 1000000f;
+                    _candidates.Add(new Candidate { SceneName = cell.sceneName, DistanceSq = priority });
                 }
             }
 
@@ -304,11 +336,19 @@ namespace Gabagool.City
             if (!unloadCellsOutsideRadius)
                 return;
 
+            float now = Time.unscaledTime;
             foreach (string loaded in _loadedCells)
             {
                 if (_wantedCells.Contains(loaded))
+                {
+                    _unwantedSince.Remove(loaded);
                     continue;
+                }
                 if (_inFlightUnloads.ContainsKey(loaded) || _inFlightLoads.ContainsKey(loaded))
+                    continue;
+                if (!_unwantedSince.ContainsKey(loaded))
+                    _unwantedSince[loaded] = now;
+                if (now - _unwantedSince[loaded] < unloadDelaySeconds)
                     continue;
                 _unloadQueue.Add(loaded);
             }
@@ -327,6 +367,38 @@ namespace Gabagool.City
                     _unloadQueue.Add(shell);
                 }
             }
+        }
+
+        public void ApplyViewSettings(float alwaysOnRadius, float frustumMargin, float unloadDelay)
+        {
+            alwaysOnRadiusMeters = Mathf.Max(32f, alwaysOnRadius);
+            frustumMarginMeters = Mathf.Max(0f, frustumMargin);
+            unloadDelaySeconds = Mathf.Max(0f, unloadDelay);
+            ForceRefresh();
+        }
+
+        private Camera FindViewCamera()
+        {
+            if (Camera.main != null && Camera.main.enabled)
+                return Camera.main;
+
+            Camera[] cameras = Camera.allCameras;
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                Camera camera = cameras[i];
+                if (camera != null && camera.enabled && camera.targetTexture == null)
+                    return camera;
+            }
+            return null;
+        }
+
+        private bool CellIntersectsFrustum(CityStreamingCell cell, float margin)
+        {
+            var bounds = new Bounds();
+            bounds.SetMinMax(
+                new Vector3(cell.minX - margin, cellBoundsMinY, cell.minZ - margin),
+                new Vector3(cell.maxX + margin, cellBoundsMaxY, cell.maxZ + margin));
+            return GeometryUtility.TestPlanesAABB(_frustumPlanes, bounds);
         }
 
         private string DistrictIdForShell(string sceneName)

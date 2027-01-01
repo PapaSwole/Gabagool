@@ -66,17 +66,33 @@ namespace Gabagool.City
             if (budget != null)
                 budget.ApplyTier(tier);
 
+            CityCellViewCuller culler = Object.FindAnyObjectByType<CityCellViewCuller>();
+            if (culler != null)
+                culler.ApplyTier(tier);
+
             CityCellStreamer streamer = CityCellStreamer.Instance;
             if (streamer != null)
             {
                 if (tier == CityQualityTier.Potato)
+                {
                     streamer.SetLoadRadius(224f);
+                    streamer.ApplyViewSettings(128f, 8f, 0.6f);
+                }
                 else if (tier == CityQualityTier.Low)
+                {
                     streamer.SetLoadRadius(256f);
+                    streamer.ApplyViewSettings(144f, 12f, 1f);
+                }
                 else if (tier == CityQualityTier.Medium)
+                {
                     streamer.SetLoadRadius(320f);
+                    streamer.ApplyViewSettings(160f, 16f, 1.5f);
+                }
                 else
+                {
                     streamer.SetLoadRadius(384f);
+                    streamer.ApplyViewSettings(160f, 24f, 2f);
+                }
             }
 
             Changed?.Invoke(tier);
