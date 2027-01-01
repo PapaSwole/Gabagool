@@ -157,6 +157,50 @@ These are design budgets, not Profiler captures. The cloud VM could not enter Pl
 5. Stats overlay: batches and tris should stay in a similar band while walking, instead of climbing as more of the city is opened.
 6. After **Apply All Performance Settings**, confirm Console has no missing Build Settings scenes.
 
+## View-aware streaming and rendering
+
+`CityCellStreamer` now keeps:
+- cells inside the local camera frustum, expanded by a quality-tier margin, out to the load radius
+- a small always-on ring around every streamed player so turning around does not show empty ground
+
+Host still loads cells around remote players. View tests use the local camera only. Out-of-view cells unload after a delay with the existing radius hysteresis.
+
+`CityCellViewCuller` uses `CullingGroup` bounding spheres for loaded `_Cell_` scenes. Renderers outside the local frustum are disabled; colliders stay on. GPU Resident Drawer occlusion culling remains enabled on the PC URP asset. Cell scenes are separate additive scenes, so frustum culling is not defeated by one city-wide combined mesh.
+
+Quality tiers:
+- Potato: always-on 128 m, frustum margin 8 m, unload delay 0.6 s
+- Low: 144 m / 12 m / 1.0 s
+- Medium: 160 m / 16 m / 1.5 s
+- High: 160 m / 24 m / 2.0 s
+
+## Start screen boot
+
+Read of the boot path:
+- Build index 0 is already `MainMenu`.
+- `MainMenu` is a small scene: camera, light, EventSystem, NetworkManager, menu floor.
+- Startup `Resources` loads still happen in Kota's audio bootstrap (`SoundLibrary`) and, until this change, in `CharacterRuntimeBootstrap` (`NpcRoster`, `CharacterCatalog`).
+- `CityPerformanceBootstrap` and the graphics picker install on load, but city catalog I/O waits until a city scene is present.
+- `CityStartLoader` loads Ring 0 only for city preview.
+- Unity splash was left enabled because Personal licenses cannot hide it. Splash animation is now static/shorter.
+- `GameFlow` still loads the play scene with synchronous `SceneManager.LoadScene`. That script is owned by Kota.
+
+This pass defers character catalog/roster work until the active scene is not `MainMenu`, or until Netcode is listening.
+
+## For Kota
+
+`GameFlow.LoadPlaySceneFromMenu` can stop hitching the menu by loading asynchronously:
+
+```csharp
+// Assets/_Project/Scripts/Core/GameFlow.cs
+SceneManager.LoadSceneAsync(PlaySceneName, LoadSceneMode.Single);
+// If NGO scene management is active:
+// nm.SceneManager.LoadScene(PlaySceneName, LoadSceneMode.Single);
+```
+
+`AudioBootstrap` / `SoundLibrary` still `Resources.Load` every clip path at startup. A later change in `Assets/_Project/Scripts/Audio/` can load the library on first play sound instead of `RuntimeInitializeOnLoadMethod`.
+
+Steam and Netcode init stay in Kota's networking scripts. Keep `NetworkManager` on `MainMenu`, but avoid extra `FindObjectsByType` scans before Host/Join.
+
 ## Manual Editor steps
 
 1. Open the project in Unity 6000.7.1f1 and let it import.
@@ -168,6 +212,8 @@ These are design budgets, not Profiler captures. The cloud VM could not enter Pl
 7. Kota: install the streamer on the real play scene and, if wanted, add a quality row that calls `CityQualityPresets.Apply`.
 8. After Host or Join, confirm the graphics picker appears, F10 reopens it, and Potato stays readable.
 9. Reimport after the memory-audit meta changes, then check the Console for importer warnings.
+10. Play `City_Bootstrap`, turn the camera, and confirm cells behind the view unload after the delay while a short ring around the camera stays loaded.
+11. Confirm `MainMenu` still opens first and character dressing starts after leaving the menu.
 
 ## Rebuild catalog
 

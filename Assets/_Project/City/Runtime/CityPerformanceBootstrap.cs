@@ -39,6 +39,7 @@ namespace Gabagool.City
                 Object.DontDestroyOnLoad(go);
                 go.AddComponent<CityCellStreamer>();
                 go.AddComponent<CityRenderBudget>();
+                go.AddComponent<CityCellViewCuller>();
             }
 
             CityQualityPresets.ApplySaved();
