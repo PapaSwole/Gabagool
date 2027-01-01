@@ -144,7 +144,7 @@ namespace Gabagool.Phone
                 if (player == null)
                     continue;
 
-                int id = player.GetInstanceID();
+                int id = player.GetHashCode(); // GetInstanceID is an error in this Unity version
                 seen.Add(id);
                 if (!_props.TryGetValue(id, out PhoneProp prop) || prop == null)
                 {
