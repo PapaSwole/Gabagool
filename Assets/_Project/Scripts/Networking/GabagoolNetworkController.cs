@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Gabagool.Core;
 
 namespace Gabagool.Networking
@@ -43,18 +45,23 @@ namespace Gabagool.Networking
         {
             CacheSpawnPoints();
             HookNetworkManager();
+            SceneManager.sceneLoaded += OnSceneLoaded;
             ProcessCommandLineAndInitSteam();
         }
 
         private void OnDestroy()
         {
+            // Duplicate NetworkManagers from Block01_Play must not unhook the surviving singleton.
+            if (Instance != this)
+                return;
+
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             UnhookNetworkManager();
             if (SteamBootstrap.Instance != null)
             {
                 SteamBootstrap.Instance.OnClientReadyToConnectHostSteamId -= HandleSteamLobbyClientConnect;
             }
-            if (Instance == this)
-                Instance = null;
+            Instance = null;
         }
 
         private void CacheSpawnPoints()
@@ -152,6 +159,13 @@ namespace Gabagool.Networking
                 useSteam = false;
             }
 
+            // MainMenu owns CLI host/join so the session starts, then Block01_Play loads.
+            if (GameFlow.IsMainMenuScene(SceneManager.GetActiveScene()))
+            {
+                Debug.Log("[Gabagool] MainMenu active; command-line host/join is handled by the menu.");
+                return;
+            }
+
             if (autoHost)
             {
                 // CLI -host defaults to direct IP unless Steam is active and -direct wasn't passed
@@ -172,6 +186,58 @@ namespace Gabagool.Networking
                 useSteam = false;
                 Debug.Log($"[Gabagool] Auto-starting CLIENT (Direct IP) from command line connecting to {clientIp}:{port}");
                 StartClientSession(clientIp);
+            }
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            CacheSpawnPoints();
+            if (GameFlow.IsPlayScene(scene) && NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
+                StartCoroutine(PlacePlayersAfterSceneLoad());
+        }
+
+        private System.Collections.IEnumerator PlacePlayersAfterSceneLoad()
+        {
+            yield return null;
+            CacheSpawnPoints();
+            PlaceConnectedPlayersAtSpawns();
+        }
+
+        public void PlaceConnectedPlayersAtSpawns()
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || !nm.IsServer)
+                return;
+
+            foreach (ulong clientId in nm.ConnectedClientsIds)
+            {
+                if (!nm.ConnectedClients.TryGetValue(clientId, out NetworkClient client) || client.PlayerObject == null)
+                    continue;
+
+                int slot = GetAssignedSlot(clientId);
+                Vector3 spawnPos = new Vector3(-6f + slot * 4f, 0.2f, -10f);
+                Quaternion spawnRot = Quaternion.identity;
+                if (_spawnPoints.Length > 0)
+                {
+                    SpawnPoint sp = _spawnPoints[slot % _spawnPoints.Length];
+                    if (sp != null)
+                    {
+                        spawnPos = sp.transform.position;
+                        spawnRot = sp.transform.rotation;
+                    }
+                }
+
+                Transform playerTransform = client.PlayerObject.transform;
+                var cc = client.PlayerObject.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                playerTransform.SetPositionAndRotation(spawnPos, spawnRot);
+                if (cc != null) cc.enabled = true;
+
+                var netTransform = client.PlayerObject.GetComponent<NetworkTransform>();
+                if (netTransform != null)
+                    netTransform.Teleport(spawnPos, spawnRot, playerTransform.localScale);
+
+                Debug.Log($"[Gabagool] Placed clientId={clientId} slot={slot} at {spawnPos}");
             }
         }
 

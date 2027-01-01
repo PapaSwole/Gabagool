@@ -159,8 +159,12 @@ namespace Gabagool.Editor
                 sp.slotIndex = i;
             }
 
+            CasinoSlotMachineMenu.PlaceSlotMachinesInSandbox(openScene: false);
+
             EditorSceneManager.SaveScene(scene, SandboxScenePath);
             AddSceneToBuildSettings(SandboxScenePath);
+            if (File.Exists("Assets/_Project/Scenes/MainMenu.unity"))
+                SetGameBuildSettings();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -281,7 +285,7 @@ namespace Gabagool.Editor
             bldg.transform.rotation = faceNorth ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
 
             // Dimensions: 12m wide (X), 12m deep (Z), 8m tall (Y)
-            // Front wall is at +Z (facing the street), with a 3m wide x 3m tall open doorway
+            // Front wall is at +Z (facing the street), with a 2.4m wide x 2.8m tall open doorway
             float w = 12f;
             float d = 12f;
             float h = 8f;
@@ -298,13 +302,15 @@ namespace Gabagool.Editor
             // Right wall (+X)
             CreateBox("Wall_Right", bldg.transform, new Vector3(w * 0.5f - t * 0.5f, h * 0.5f, 0f), new Vector3(t, h, d), matWall);
 
-            // Front wall (+Z) split around a 3m wide x 3.2m tall open doorway
-            float sideWallW = (w - 3.0f) * 0.5f; // 4.5m each
-            CreateBox("Wall_Front_Left", bldg.transform, new Vector3(-(1.5f + sideWallW * 0.5f), h * 0.5f, d * 0.5f - t * 0.5f), new Vector3(sideWallW, h, t), matWall);
-            CreateBox("Wall_Front_Right", bldg.transform, new Vector3(1.5f + sideWallW * 0.5f, h * 0.5f, d * 0.5f - t * 0.5f), new Vector3(sideWallW, h, t), matWall);
+            // Front wall (+Z) split around the standard 2.4m wide x 2.8m tall open doorway
+            const float doorW = 2.4f;
+            const float doorH = 2.8f;
+            float sideWallW = (w - doorW) * 0.5f; // 4.8m each
+            CreateBox("Wall_Front_Left", bldg.transform, new Vector3(-(doorW * 0.5f + sideWallW * 0.5f), h * 0.5f, d * 0.5f - t * 0.5f), new Vector3(sideWallW, h, t), matWall);
+            CreateBox("Wall_Front_Right", bldg.transform, new Vector3(doorW * 0.5f + sideWallW * 0.5f, h * 0.5f, d * 0.5f - t * 0.5f), new Vector3(sideWallW, h, t), matWall);
             // Header above doorway
-            float headerH = h - 3.2f;
-            CreateBox("Wall_Front_Header", bldg.transform, new Vector3(0f, 3.2f + headerH * 0.5f, d * 0.5f - t * 0.5f), new Vector3(3.0f, headerH, t), matWall);
+            float headerH = h - doorH;
+            CreateBox("Wall_Front_Header", bldg.transform, new Vector3(0f, doorH + headerH * 0.5f, d * 0.5f - t * 0.5f), new Vector3(doorW, headerH, t), matWall);
 
             // Service counter inside near the back wall
             CreateBox("Counter", bldg.transform, new Vector3(0f, 0.65f, -2.5f), new Vector3(5.0f, 1.0f, 1.1f), matCounter);
