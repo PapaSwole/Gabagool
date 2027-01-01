@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+"""Build a compact Ring layout JSON from OSM + city + Microsoft footprints."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+from classify import classify, parody_name, parse_height, road_width, sidewalk_width
+from fetch_ring import CACHE, load_config, ring_by_id
+from geom import centroid, hash_cell, nearest_road, obb_along_yaw, point_in_poly, polygon_area, seed_from_id
+from projection import LocalTangentPlane
+
+ROOT = Path(__file__).resolve().parents[3]
+ROAD_KEEP = {
+    "motorway", "motorway_link", "primary", "primary_link", "secondary", "secondary_link",
+    "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
+    "pedestrian", "service", "busway",
+}
+
+
+def way_points(way: dict, proj: LocalTangentPlane) -> list[tuple[float, float]]:
+    pts = []
+    for g in way.get("geometry") or []:
+        pts.append(proj.to_local(g["lat"], g["lon"]))
+    return pts
+
+
+def relation_points(rel: dict, ways: dict, proj: LocalTangentPlane) -> list[tuple[float, float]]:
+    if rel.get("geometry"):
+        return [(proj.to_local(g["lat"], g["lon"])) for g in rel["geometry"]]
+    for member in rel.get("members", []):
+        if member.get("type") == "way" and member.get("role") in ("outer", ""):
+            way = ways.get(member.get("ref"))
+            if way:
+                return way_points(way, proj)
+            geom = member.get("geometry") or []
+            if geom:
+                return [proj.to_local(g["lat"], g["lon"]) for g in geom]
+    return []
+
+
+def in_ring(x: float, z: float, ring: dict, proj: LocalTangentPlane) -> bool:
+    lat, lon = proj.to_wgs84(x, z)
+    if not (ring["south"] <= lat <= ring["north"] and ring["west"] <= lon <= ring["east"]):
+        return False
+    if ring.get("shape") == "radius":
+        return math.hypot(x, z) <= float(ring["radiusMeters"]) + 32.0
+    if ring.get("shape") == "annulus":
+        r = math.hypot(x, z)
+        return float(ring["innerRadiusMeters"]) < r <= float(ring["outerRadiusMeters"]) + 32.0
+    return True
+
+
+def load_city_index(proj: LocalTangentPlane, ring: dict) -> tuple[list[dict], dict]:
+    path = CACHE / "city_landuse.geojson"
+    heights_path = CACHE / "city_downtown_heights.geojson"
+    city = []
+    height_pts = []
+    if heights_path.exists():
+        heights = json.loads(heights_path.read_text())
+        for feat in heights.get("features", []):
+            geom = feat.get("geometry") or {}
+            if geom.get("type") != "Polygon":
+                continue
+            ring_ll = geom["coordinates"][0]
+            pts = [proj.to_local(lat, lon) for lon, lat in ring_ll]
+            cx, cz = centroid(pts)
+            if not in_ring(cx, cz, ring, proj):
+                continue
+            props = feat.get("properties") or {}
+            height_pts.append({"points": pts, "centroid": (cx, cz), "stories": props.get("STORIES"), "height": props.get("HEIGHT"), "lucode": props.get("LUCODE")})
+    if path.exists():
+        data = json.loads(path.read_text())
+        for feat in data.get("features", []):
+            geom = feat.get("geometry") or {}
+            if geom.get("type") != "Polygon":
+                continue
+            ring_ll = geom["coordinates"][0]
+            pts = [proj.to_local(lat, lon) for lon, lat in ring_ll]
+            area = polygon_area(pts)
+            if area < 12 or area > 40000:
+                continue
+            cx, cz = centroid(pts)
+            if not in_ring(cx, cz, ring, proj):
+                continue
+            props = feat.get("properties") or {}
+            city.append({
+                "objectId": props.get("OBJECTID"),
+                "lucode": props.get("LUCODE"),
+                "points": pts,
+                "centroid": (cx, cz),
+                "area": area,
+            })
+    buckets: dict[tuple[int, int], list] = {}
+    for poly in city:
+        buckets.setdefault(hash_cell(*poly["centroid"]), []).append(poly)
+    h_buckets: dict[tuple[int, int], list] = {}
+    for poly in height_pts:
+        h_buckets.setdefault(hash_cell(*poly["centroid"]), []).append(poly)
+    return city, {"land": buckets, "height": h_buckets}
+
+
+def nearby(buckets: dict, x: float, z: float) -> list:
+    cx, cz = hash_cell(x, z)
+    out = []
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            out.extend(buckets.get((cx + dx, cz + dz), []))
+    return out
+
+
+def match_poly(x: float, z: float, buckets: dict) -> dict | None:
+    for poly in nearby(buckets, x, z):
+        if point_in_poly(x, z, poly["points"]):
+            return poly
+    best = None
+    best_d = 10.0
+    for poly in nearby(buckets, x, z):
+        d = math.hypot(x - poly["centroid"][0], z - poly["centroid"][1])
+        if d < best_d:
+            best_d = d
+            best = poly
+    return best
+
+
+def load_ms_gap(proj: LocalTangentPlane, ring: dict) -> list[dict]:
+    import gzip
+    out = []
+    for path in sorted(CACHE.glob("ms_*.csv.gz")):
+        with gzip.open(path, "rt") as fh:
+            for line in fh:
+                feat = json.loads(line)
+                geom = feat.get("geometry") or {}
+                if geom.get("type") != "Polygon":
+                    continue
+                ring_ll = geom["coordinates"][0]
+                lon = sum(p[0] for p in ring_ll) / len(ring_ll)
+                lat = sum(p[1] for p in ring_ll) / len(ring_ll)
+                if not (ring["south"] <= lat <= ring["north"] and ring["west"] <= lon <= ring["east"]):
+                    continue
+                pts = [proj.to_local(p[1], p[0]) for p in ring_ll]
+                area = polygon_area(pts)
+                if area < 18:
+                    continue
+                cx, cz = centroid(pts)
+                if not in_ring(cx, cz, ring, proj):
+                    continue
+                props = feat.get("properties") or {}
+                out.append({
+                    "id": f"ms/{path.stem}/{len(out)}",
+                    "points": pts,
+                    "centroid": (cx, cz),
+                    "area": area,
+                    "height": props.get("height"),
+                })
+    return out
+
+
+def build_ring(ring_id: str) -> Path:
+    cfg = load_config()
+    ring = ring_by_id(cfg, ring_id)
+    proj = LocalTangentPlane(cfg["originLat"], cfg["originLon"])
+    osm = json.loads((CACHE / f"{ring_id}_osm.json").read_text())
+    ways = {e["id"]: e for e in osm["elements"] if e["type"] == "way"}
+    cell = float(cfg["cellSizeMeters"])
+    sidewalk_default = float(cfg["sidewalkWidthDefault"])
+
+    roads = []
+    sidewalks = []
+    named_nodes: dict[int, set] = {}
+    for way in ways.values():
+        tags = way.get("tags") or {}
+        highway = tags.get("highway")
+        pts = way_points(way, proj)
+        if len(pts) < 2:
+            continue
+        if highway in ROAD_KEEP:
+            road = {
+                "id": f"way/{way['id']}",
+                "name": tags.get("name") or "",
+                "highway": highway,
+                "width": round(road_width(tags), 2),
+                "sidewalkWidth": round(sidewalk_width(tags, sidewalk_default), 2),
+                "lanes": tags.get("lanes") or "",
+                "points": [{"x": round(p[0], 3), "z": round(p[1], 3)} for p in pts],
+                "nodeIds": way.get("nodes") or [],
+            }
+            roads.append(road)
+            if road["name"]:
+                for nid in road["nodeIds"]:
+                    named_nodes.setdefault(nid, set()).add(road["name"])
+        if highway in {"footway", "path", "pedestrian"} or tags.get("footway") == "sidewalk":
+            sidewalks.append({
+                "id": f"way/{way['id']}",
+                "width": round(sidewalk_width(tags, sidewalk_default), 2),
+                "points": [{"x": round(p[0], 3), "z": round(p[1], 3)} for p in pts],
+            })
+
+    road_geom = [{**r, "points": [(p["x"], p["z"]) for p in r["points"]]} for r in roads]
+    city_polys, indexes = load_city_index(proj, ring)
+
+    buildings = []
+    used_city = set()
+
+    def add_building(source_id: str, tags: dict, pts: list[tuple[float, float]], extra_height=None):
+        if len(pts) < 3:
+            return
+        area = polygon_area(pts)
+        if area < 18:
+            return
+        cx, cz = centroid(pts)
+        if not in_ring(cx, cz, ring, proj):
+            return
+        city_hit = match_poly(cx, cz, indexes["land"])
+        height_hit = match_poly(cx, cz, indexes["height"])
+        lucode = None
+        if city_hit and city_hit.get("lucode") is not None:
+            lucode = int(city_hit["lucode"])
+            used_city.add(city_hit["objectId"])
+        elif height_hit and height_hit.get("lucode") is not None:
+            lucode = int(height_hit["lucode"])
+        seed = seed_from_id(source_id)
+        prelim = classify(tags, lucode, 0, 0)
+        if prelim == "skip":
+            return
+        stories, height, estimated, height_source = parse_height(
+            tags,
+            None if not height_hit else height_hit.get("stories"),
+            None if not height_hit else height_hit.get("height"),
+            extra_height,
+            prelim if prelim != "solid" else "commercial",
+            seed,
+        )
+        archetype = classify(tags, lucode, stories, height)
+        if archetype == "skip":
+            return
+        road, dist, qx, qz, street_yaw = nearest_road(cx, cz, road_geom)
+        to_street_x, to_street_z = qx - cx, qz - cz
+        if math.hypot(to_street_x, to_street_z) < 0.05:
+            to_street_x, to_street_z = math.sin(street_yaw), math.cos(street_yaw)
+        yaw = math.degrees(math.atan2(-to_street_x, -to_street_z))
+        align_yaw = street_yaw if road is not None else math.radians(yaw) + math.pi
+        ocx, ocz, width, depth = obb_along_yaw(pts, align_yaw)
+        if width < cfg["doorWidth"] + 1.2:
+            width = cfg["doorWidth"] + 1.2
+        enterable = archetype in {"commercial", "tower", "resort"}
+        buildings.append({
+            "id": source_id.replace("/", "_"),
+            "sourceId": source_id,
+            "name": parody_name(tags.get("name")),
+            "archetype": archetype,
+            "seed": seed,
+            "stories": stories,
+            "height": height,
+            "heightEstimated": estimated,
+            "heightSource": height_source,
+            "lucode": lucode if lucode is not None else -1,
+            "centerX": round(ocx, 3),
+            "centerZ": round(ocz, 3),
+            "width": round(width, 3),
+            "depth": round(depth, 3),
+            "yawDeg": round(yaw, 3),
+            "enterable": enterable,
+            "streetFacing": dist < 40.0,
+            "cellX": int(math.floor(ocx / cell)),
+            "cellZ": int(math.floor(ocz / cell)),
+            "area": round(area, 2),
+            "source": source_id.split("/")[0],
+        })
+
+    for way in ways.values():
+        tags = way.get("tags") or {}
+        if "building" not in tags:
+            continue
+        add_building(f"way/{way['id']}", tags, way_points(way, proj))
+
+    for rel in osm["elements"]:
+        if rel.get("type") != "relation":
+            continue
+        tags = rel.get("tags") or {}
+        if "building" not in tags:
+            continue
+        add_building(f"relation/{rel['id']}", tags, relation_points(rel, ways, proj))
+
+    osm_centroids = [(b["centerX"], b["centerZ"]) for b in buildings]
+    for poly in city_polys:
+        if poly["objectId"] in used_city:
+            continue
+        cx, cz = poly["centroid"]
+        if any(math.hypot(cx - ox, cz - oz) < 10 for ox, oz in osm_centroids):
+            continue
+        tags = {"building": "yes"}
+        lucode = poly.get("lucode")
+        if lucode is not None and 100 <= int(lucode) < 200:
+            tags["building"] = "apartments"
+        add_building(f"city/{poly['objectId']}", tags, poly["points"])
+
+    have = [(b["centerX"], b["centerZ"]) for b in buildings]
+    for poly in load_ms_gap(proj, ring):
+        cx, cz = poly["centroid"]
+        if any(math.hypot(cx - ox, cz - oz) < 10 for ox, oz in have):
+            continue
+        add_building(poly["id"], {"building": "yes"}, poly["points"], extra_height=poly.get("height"))
+        have.append((cx, cz))
+
+    buildings.sort(key=lambda b: -b["area"])
+    deduped = []
+    for b in buildings:
+        if any(
+            math.hypot(b["centerX"] - o["centerX"], b["centerZ"] - o["centerZ"]) < 6
+            and abs(b["area"] - o["area"]) / max(b["area"], 1) < 0.45
+            for o in deduped
+        ):
+            continue
+        deduped.append(b)
+    buildings = sorted(deduped, key=lambda b: b["id"])
+
+    node_lookup = {e["id"]: e for e in osm["elements"] if e["type"] == "node"}
+    for way in ways.values():
+        nodes = way.get("nodes") or []
+        geom = way.get("geometry") or []
+        for nid, g in zip(nodes, geom):
+            if nid not in node_lookup:
+                node_lookup[nid] = {"id": nid, "lat": g["lat"], "lon": g["lon"], "tags": {}}
+    dressing = []
+
+    def add_dress(kind: str, source_id: str, lat: float, lon: float, extra: dict | None = None):
+        x, z = proj.to_local(lat, lon)
+        if not in_ring(x, z, ring, proj):
+            return
+        item = {
+            "id": source_id.replace("/", "_"),
+            "kind": kind,
+            "x": round(x, 3),
+            "z": round(z, 3),
+            "yawDeg": 0.0,
+            "cellX": int(math.floor(x / cell)),
+            "cellZ": int(math.floor(z / cell)),
+            "seed": seed_from_id(source_id),
+        }
+        if extra:
+            item.update(extra)
+        dressing.append(item)
+
+    for node in node_lookup.values():
+        tags = node.get("tags") or {}
+        nid = f"node/{node['id']}"
+        if tags.get("highway") == "traffic_signals":
+            add_dress("traffic_signal", nid, node["lat"], node["lon"])
+        elif tags.get("highway") == "stop":
+            add_dress("stop_sign", nid, node["lat"], node["lon"])
+        elif tags.get("highway") == "crossing" or "crossing" in tags:
+            add_dress("crosswalk", nid, node["lat"], node["lon"])
+        elif tags.get("highway") == "bus_stop" or tags.get("public_transport") == "platform":
+            add_dress("bus_stop", nid, node["lat"], node["lon"], {"name": parody_name(tags.get("name"))})
+        elif tags.get("emergency") == "fire_hydrant":
+            add_dress("hydrant", nid, node["lat"], node["lon"])
+        elif tags.get("amenity") == "bench":
+            add_dress("bench", nid, node["lat"], node["lon"])
+        elif tags.get("amenity") == "waste_basket":
+            add_dress("trash", nid, node["lat"], node["lon"])
+        elif tags.get("amenity") == "vending_machine":
+            add_dress("newspaper", nid, node["lat"], node["lon"])
+
+    # Intersection street-name signs from shared named-road nodes.
+    node_degree: dict[int, int] = {}
+    for road in roads:
+        for nid in road["nodeIds"]:
+            node_degree[nid] = node_degree.get(nid, 0) + 1
+    for nid, names in named_nodes.items():
+        if node_degree.get(nid, 0) < 2 or len(names) < 2:
+            continue
+        node = node_lookup.get(nid)
+        if not node:
+            continue
+        add_dress(
+            "street_sign",
+            f"intersection/{nid}",
+            node["lat"],
+            node["lon"],
+            {"names": sorted(names), "label": " / ".join(sorted(names)[:2])},
+        )
+
+    # Procedural dressing along OSM roads when tags are sparse.
+    lamp_i = hyd_i = bench_i = trash_i = palm_i = meter_i = news_i = 0
+    downtown = ring_id == "ring00"
+    for road in roads:
+        if road["highway"] in {"motorway", "motorway_link", "service"}:
+            continue
+        pts = [(p["x"], p["z"]) for p in road["points"]]
+        walked = 0.0
+        next_lamp = 8.0
+        next_prop = 14.0
+        for i in range(len(pts) - 1):
+            ax, az = pts[i]
+            bx, bz = pts[i + 1]
+            dx, dz = bx - ax, bz - az
+            length = math.hypot(dx, dz)
+            if length < 1:
+                continue
+            yaw = math.degrees(math.atan2(dx, dz))
+            nx, nz = dz / length, -dx / length
+            side = road["width"] * 0.5 + road["sidewalkWidth"] * 0.55
+            while next_lamp <= walked + length:
+                t = (next_lamp - walked) / length
+                px, pz = ax + dx * t, az + dz * t
+                for sign, suffix in ((1.0, "L"), (-1.0, "R")):
+                    lamp_i += 1
+                    lx, lz = px + nx * side * sign, pz + nz * side * sign
+                    if in_ring(lx, lz, ring, proj):
+                        dressing.append({
+                            "id": f"lamp_{lamp_i}_{suffix}",
+                            "kind": "street_light",
+                            "x": round(lx, 3),
+                            "z": round(lz, 3),
+                            "yawDeg": round(yaw + (90 if sign > 0 else -90), 3),
+                            "cellX": int(math.floor(lx / cell)),
+                            "cellZ": int(math.floor(lz / cell)),
+                            "seed": lamp_i,
+                        })
+                next_lamp += 36.0
+            while next_prop <= walked + length:
+                t = (next_prop - walked) / length
+                px, pz = ax + dx * t + nx * side, az + dz * t + nz * side
+                if in_ring(px, pz, ring, proj):
+                    seed = seed_from_id(f"{road['id']}:{next_prop:.1f}")
+                    hyd_i += 1
+                    dressing.append({"id": f"hydrant_p_{hyd_i}", "kind": "hydrant", "x": round(px, 3), "z": round(pz, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
+                    if seed % 3 == 0:
+                        bench_i += 1
+                        dressing.append({"id": f"bench_p_{bench_i}", "kind": "bench", "x": round(px + 2.2, 3), "z": round(pz, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
+                    if seed % 2 == 0:
+                        trash_i += 1
+                        dressing.append({"id": f"trash_p_{trash_i}", "kind": "trash", "x": round(px - 1.6, 3), "z": round(pz + 0.4, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
+                    if downtown and seed % 2 == 1:
+                        meter_i += 1
+                        dressing.append({"id": f"meter_p_{meter_i}", "kind": "parking_meter", "x": round(px, 3), "z": round(pz - 1.1, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
+                    if downtown and seed % 4 == 0:
+                        palm_i += 1
+                        dressing.append({"id": f"palm_p_{palm_i}", "kind": "palm", "x": round(px + nx * 0.8, 3), "z": round(pz + nz * 0.8, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
+                    if seed % 5 == 0:
+                        news_i += 1
+                        dressing.append({"id": f"news_p_{news_i}", "kind": "newspaper", "x": round(px + 1.1, 3), "z": round(pz - 0.6, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
+                next_prop += 48.0
+            walked += length
+
+    def marker(spec: dict) -> dict:
+        x, z = proj.to_local(spec["lat"], spec["lon"])
+        return {
+            "id": spec["id"],
+            "kind": spec.get("kind", "spawn"),
+            "name": spec.get("name", spec["id"]),
+            "x": round(x, 3),
+            "y": 0.15,
+            "z": round(z, 3),
+            "yawDeg": 0.0,
+        }
+
+    cells = sorted({(b["cellX"], b["cellZ"]) for b in buildings} | {(d["cellX"], d["cellZ"]) for d in dressing})
+    # Keep only cells whose center is inside the ring radius, plus occupied neighbors.
+    kept = []
+    for cx, cz in cells:
+        mx, mz = (cx + 0.5) * cell, (cz + 0.5) * cell
+        if in_ring(mx, mz, ring, proj) or any(b["cellX"] == cx and b["cellZ"] == cz for b in buildings):
+            kept.append((cx, cz))
+
+    counts = {}
+    for b in buildings:
+        counts[b["archetype"]] = counts.get(b["archetype"], 0) + 1
+    dress_counts = {}
+    for d in dressing:
+        dress_counts[d["kind"]] = dress_counts.get(d["kind"], 0) + 1
+
+    layout = {
+        "ringId": ring_id,
+        "displayName": ring["displayName"],
+        "units": "meters",
+        "originLat": cfg["originLat"],
+        "originLon": cfg["originLon"],
+        "cellSizeMeters": cell,
+        "doorWidth": cfg["doorWidth"],
+        "doorHeight": cfg["doorHeight"],
+        "sidewalkHeight": cfg["sidewalkHeight"],
+        "worldOffset": cfg["worldOffset"],
+        "south": ring["south"],
+        "west": ring["west"],
+        "north": ring["north"],
+        "east": ring["east"],
+        "radiusMeters": ring.get("radiusMeters"),
+        "buildingCounts": counts,
+        "dressingCounts": dress_counts,
+        "buildings": buildings,
+        "roads": roads,
+        "sidewalks": sidewalks,
+        "dressing": dressing,
+        "fastTravel": marker(cfg["fastTravel"]),
+        "transitStop": marker(cfg["transitStop"]),
+        "spawn": marker(cfg["spawn"]),
+        "cells": [
+            {
+                "x": cx,
+                "z": cz,
+                "sceneName": f"Vegas_R{ring['index']:02d}_Cell_{cx}_{cz}",
+                "minX": cx * cell,
+                "maxX": (cx + 1) * cell,
+                "minZ": cz * cell,
+                "maxZ": (cz + 1) * cell,
+            }
+            for cx, cz in kept
+        ],
+        "attribution": "OpenStreetMap ODbL; City of Las Vegas footprints/heights; Microsoft Global ML Building Footprints.",
+    }
+    out = ROOT / "Assets/_Project/City/Data" / f"{ring_id}_layout.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(layout, separators=(",", ":")) + "\n")
+    print(
+        f"{ring_id}: {len(buildings)} buildings {counts}, {len(roads)} roads, "
+        f"{len(dressing)} dressing {dress_counts}, {len(kept)} cells"
+    )
+    return out

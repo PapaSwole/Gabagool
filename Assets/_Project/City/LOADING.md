@@ -77,3 +77,16 @@ World AABB = local AABB + `worldOffset`. Exact values are in `Assets/_Project/Ci
 - Business: `RegisterPoint` (resort slots: `BusinessSlot_Casino`, `BusinessSlot_HotelDesk`, `BusinessSlot_Restaurant`, `BusinessSlot_Shop`)
 - Door: `Doorway` (2.4 × 2.8 m, no collider in the opening)
 - Fast travel: `FastTravelPoint`
+
+## Vegas 1:1 Ring 0 (additive)
+
+The 1:1 city uses the geographic anchor `36.17005, -115.14155` as world origin. Do not load held Fremont cells together with Ring 0; they occupy the same downtown footprint on different local grids until Fremont is regenerated.
+
+| Role | Scene name | Path |
+| --- | --- | --- |
+| Ring 0 shell | `Vegas_R00_District` | `Assets/_Project/City/Vegas/Vegas_R00/Vegas_R00_District.unity` |
+| Ring 0 cell | `Vegas_R00_Cell_{x}_{z}` | `Assets/_Project/City/Vegas/Vegas_R00/Cells/Vegas_R00_Cell_{x}_{z}.unity` |
+
+`Vegas_R00_District` contains `SpawnPoint`, taxi `FastTravel_Marker`, and `TransitStop_Marker`. It has no camera, lights, volume, EventSystem, or NetworkManager.
+
+Host: keep every occupied Ring 0 cell loaded. Client: load only the local player's nearby cells. Full cell AABBs and later ring plan: `Assets/_Project/City/Data/vegas_manifest.json`. Helper split rules: `Assets/_Project/City/Vegas/README.md`.
