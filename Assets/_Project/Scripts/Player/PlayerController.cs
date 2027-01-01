@@ -61,6 +61,20 @@ namespace Gabagool.Player
 
             CompanyId.OnValueChanged += OnCompanyIdChanged;
 
+            // A joining client's player is created from the prefab at (0,0,0), where its
+            // CharacterController records its own internal position, and only afterwards moved
+            // to the spawn point NGO sends. The controller's first Move() then puts the player
+            // back at that recorded origin. Cycling the controller off and on makes it record
+            // the current (spawn) position instead. The host creates its player straight at the
+            // spawn point, which is why only joining clients were affected.
+            if (IsOwner && !IsServer && _cc != null)
+            {
+                bool controllerWasEnabled = _cc.enabled;
+                _cc.enabled = false;
+                _cc.enabled = controllerWasEnabled;
+                Debug.Log($"[Gabagool] ClientSpawnControllerSynced clientId={OwnerClientId} pos={transform.position}");
+            }
+
             if (IsOwner && !IsServer)
                 StartCoroutine(PreserveClientSpawn(transform.position, transform.rotation));
 
