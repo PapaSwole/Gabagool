@@ -1,0 +1,6 @@
+{
+  "user": "ubuntu",
+  "baseInstall": "cd /tmp && if [ -f '/agent/repos/Gabagool/scripts/install-unity-linux.sh' ]; then cd '/agent/repos/Gabagool' && bash scripts/install-unity-linux.sh; fi",
+  "install": "if [ -f '/agent/repos/Gabagool/scripts/cloud-agent-install.sh' ]; then cd '/agent/repos/Gabagool' && bash scripts/cloud-agent-install.sh; fi",
+  "start": ""
+}

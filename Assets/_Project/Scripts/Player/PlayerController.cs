@@ -1,6 +1,8 @@
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Gabagool.Audio;
 using Gabagool.Core;
 using Gabagool.Networking;
 
@@ -33,6 +35,12 @@ namespace Gabagool.Player
             NetworkVariableWritePermission.Server
         );
 
+        public NetworkVariable<FixedString32Bytes> DisplayName = new NetworkVariable<FixedString32Bytes>(
+            default,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Owner
+        );
+
         private CharacterController _cc;
         private PlayerCameraController _cameraController;
         private float _verticalVelocity;
@@ -60,6 +68,22 @@ namespace Gabagool.Player
             base.OnNetworkSpawn();
 
             CompanyId.OnValueChanged += OnCompanyIdChanged;
+            DisplayName.OnValueChanged += OnDisplayNameChanged;
+            GameSettings.Changed += OnLocalSettingsChanged;
+
+            // A joining client's player is created from the prefab at (0,0,0), where its
+            // CharacterController records its own internal position, and only afterwards moved
+            // to the spawn point NGO sends. The controller's first Move() then puts the player
+            // back at that recorded origin. Cycling the controller off and on makes it record
+            // the current (spawn) position instead. The host creates its player straight at the
+            // spawn point, which is why only joining clients were affected.
+            if (IsOwner && !IsServer && _cc != null)
+            {
+                bool controllerWasEnabled = _cc.enabled;
+                _cc.enabled = false;
+                _cc.enabled = controllerWasEnabled;
+                Debug.Log($"[Gabagool] ClientSpawnControllerSynced clientId={OwnerClientId} pos={transform.position}");
+            }
 
             if (IsOwner && !IsServer)
                 StartCoroutine(PreserveClientSpawn(transform.position, transform.rotation));
@@ -74,10 +98,12 @@ namespace Gabagool.Player
             }
 
             ApplyCompanyColor(CompanyId.Value);
+            PlayerFootsteps.Attach(this);
 
             if (IsOwner)
             {
                 LocalPlayer = this;
+                PushLocalDisplayName();
                 _yaw = transform.eulerAngles.y;
 
                 _cameraController = gameObject.GetComponent<PlayerCameraController>();
@@ -125,6 +151,8 @@ namespace Gabagool.Player
         public override void OnNetworkDespawn()
         {
             CompanyId.OnValueChanged -= OnCompanyIdChanged;
+            DisplayName.OnValueChanged -= OnDisplayNameChanged;
+            GameSettings.Changed -= OnLocalSettingsChanged;
 
             if (LocalPlayer == this)
                 LocalPlayer = null;
@@ -141,6 +169,31 @@ namespace Gabagool.Player
         private void OnCompanyIdChanged(int previousValue, int newValue)
         {
             ApplyCompanyColor(newValue);
+        }
+
+        private void OnDisplayNameChanged(FixedString32Bytes previousValue, FixedString32Bytes newValue)
+        {
+            Debug.Log($"[Gabagool] DisplayName clientId={OwnerClientId} name={newValue}");
+        }
+
+        private void OnLocalSettingsChanged()
+        {
+            if (IsOwner && IsSpawned)
+                PushLocalDisplayName();
+        }
+
+        public void PushLocalDisplayName()
+        {
+            if (!IsOwner || !IsSpawned)
+                return;
+
+            GameSettings.EnsureLoaded();
+            DisplayName.Value = GameSettings.ToFixedDisplayName();
+        }
+
+        public string GetDisplayName()
+        {
+            return GameSettings.FormatDisplayName(DisplayName.Value, OwnerClientId);
         }
 
         private void ApplyCompanyColor(int companyId)
@@ -208,12 +261,16 @@ namespace Gabagool.Player
             float lookX = 0f;
             float lookY = 0f;
 
+            GameSettings.EnsureLoaded();
+            float sensitivity = GameSettings.MouseSensitivity > 0f ? GameSettings.MouseSensitivity : mouseSensitivity;
+            float invert = GameSettings.InvertY ? 1f : -1f;
+
             var mouse = Mouse.current;
             if (mouse != null && (Cursor.lockState == CursorLockMode.Locked || mouse.rightButton.isPressed))
             {
                 Vector2 delta = mouse.delta.ReadValue();
-                lookX += delta.x * mouseSensitivity;
-                lookY += delta.y * mouseSensitivity;
+                lookX += delta.x * sensitivity;
+                lookY += delta.y * sensitivity;
             }
 
             var pad = Gamepad.current;
@@ -230,7 +287,7 @@ namespace Gabagool.Player
             if (Mathf.Abs(lookX) > 0.0001f || Mathf.Abs(lookY) > 0.0001f)
             {
                 _yaw += lookX;
-                _pitch = Mathf.Clamp(_pitch - lookY, minPitch, maxPitch);
+                _pitch = Mathf.Clamp(_pitch + invert * lookY, minPitch, maxPitch);
 
                 transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
                 if (cameraPivot != null)

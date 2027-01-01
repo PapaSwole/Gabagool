@@ -80,6 +80,7 @@ namespace Gabagool.Editor
             monitor.AddComponent<Block01PlayMonitor>();
 
             GabagoolPedestrianBuilder.EnsurePlaySceneSetup(play);
+            TimeOfDaySceneBuilder.EnsureRigInOpenScene();
 
             EditorSceneManager.SaveScene(play, Block01PlayPath);
             SetGameBuildSettings();
@@ -116,9 +117,41 @@ namespace Gabagool.Editor
             Debug.Log("[Gabagool] Windows Development Build SUCCEEDED: " + exePath + " (" + report.summary.totalSize + " bytes)");
         }
 
+        // Builds the Windows player from the scenes already in Build Settings, without regenerating any scene.
+        public static void BuildWindowsPlayerOnlyBatch()
+        {
+            string buildDir = "C:/Dev/GabagoolBuilds";
+            Directory.CreateDirectory(buildDir);
+            string exePath = Path.Combine(buildDir, "Gabagool.exe");
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.Development
+            };
+            foreach (var s in options.scenes)
+                Debug.Log("[Gabagool] Build scene: " + s);
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError("[Gabagool] Windows Development Build FAILED: " + report.summary.result + " (errors=" + report.summary.totalErrors + ")");
+                EditorApplication.Exit(1);
+                return;
+            }
+            Debug.Log("[Gabagool] Windows Development Build SUCCEEDED: " + exePath + " (" + report.summary.totalSize + " bytes)");
+        }
+
         private static void SetGameBuildSettings()
         {
-            var ordered = new List<string> { Block01PlayPath, SandboxScenePath };
+            var ordered = new List<string>();
+            const string mainMenuPath = "Assets/_Project/Scenes/MainMenu.unity";
+            if (File.Exists(mainMenuPath))
+                ordered.Add(mainMenuPath);
+            ordered.Add(Block01PlayPath);
+            ordered.Add(SandboxScenePath);
             var scenes = new List<EditorBuildSettingsScene>();
             foreach (var p in ordered)
             {

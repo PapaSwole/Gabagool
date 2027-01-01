@@ -1,0 +1,84 @@
+name: Unity headless
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  license-gate:
+    runs-on: ubuntu-latest
+    outputs:
+      has_personal: ${{ steps.check.outputs.has_personal }}
+      has_pro: ${{ steps.check.outputs.has_pro }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          if [ -n "$UNITY_SERIAL" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "has_pro=true" >> "$GITHUB_OUTPUT"
+            echo "has_personal=false" >> "$GITHUB_OUTPUT"
+            echo "Pro/serial Unity secrets are present."
+          elif [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "has_pro=false" >> "$GITHUB_OUTPUT"
+            echo "has_personal=true" >> "$GITHUB_OUTPUT"
+            echo "Personal Unity secrets are present."
+          else
+            echo "has_pro=false" >> "$GITHUB_OUTPUT"
+            echo "has_personal=false" >> "$GITHUB_OUTPUT"
+            echo "Unity license secrets are missing; skipping Editor jobs."
+          fi
+
+  editmode:
+    needs: license-gate
+    if: needs.license-gate.outputs.has_personal == 'true' || needs.license-gate.outputs.has_pro == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Gabagool-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-Gabagool-
+      - uses: game-ci/unity-test-runner@v4.4.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          unityVersion: 6000.7.1f1
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  validate:
+    needs: license-gate
+    if: needs.license-gate.outputs.has_personal == 'true' || needs.license-gate.outputs.has_pro == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Gabagool-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-Gabagool-
+      - name: Install Unity 6000.7.1f1
+        run: bash scripts/install-unity-linux.sh
+      - name: Validate project
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: scripts/unity-batch.sh Gabagool.EditorTools.CiTasks.ValidateAll
