@@ -179,6 +179,42 @@ namespace Gabagool.Networking
 #endif
         }
 
+        /// <summary>
+        /// Host-side lookup used by save/load to bind a reconnecting friend to the same company.
+        /// Returns false when Steam is inactive or the client has no known Steam identity.
+        /// </summary>
+        public bool TryGetClientSteamId(ulong clientId, out ulong steamId)
+        {
+            steamId = 0UL;
+#if !DISABLESTEAMWORKS
+            if (clientId == ServerClientId)
+            {
+                if (SteamBootstrap.Instance != null && SteamBootstrap.Instance.IsInitialized)
+                {
+                    steamId = SteamBootstrap.Instance.LocalSteamId;
+                    return steamId != 0UL;
+                }
+
+                return false;
+            }
+
+            if (!_isServer)
+                return false;
+
+            if (!_clientIdToConn.TryGetValue(clientId, out HSteamNetConnection conn))
+                return false;
+
+            SteamNetConnectionInfo_t info = default;
+            if (!SteamNetworkingSockets.GetConnectionInfo(conn, out info))
+                return false;
+
+            steamId = info.m_identityRemote.GetSteamID64();
+            return steamId != 0UL;
+#else
+            return false;
+#endif
+        }
+
         public override ulong GetCurrentRtt(ulong clientId)
         {
 #if !DISABLESTEAMWORKS
