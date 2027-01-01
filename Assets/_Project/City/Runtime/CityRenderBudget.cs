@@ -56,6 +56,14 @@ namespace Gabagool.City
             _tier = tier;
             switch (tier)
             {
+                case CityQualityTier.Potato:
+                    farClipMeters = 320f;
+                    buildingCullMeters = 300f;
+                    dressingCullMeters = 45f;
+                    streetLightCullMeters = 70f;
+                    characterCullMeters = 70f;
+                    maxEnabledAdditionalLights = 0;
+                    break;
                 case CityQualityTier.Low:
                     farClipMeters = 550f;
                     buildingCullMeters = 520f;

@@ -8,11 +8,12 @@ namespace Gabagool.City
     {
         Low = 0,
         Medium = 1,
-        High = 2
+        High = 2,
+        Potato = 3
     }
 
     /// <summary>
-    /// Runtime Low/Medium/High rendering and streaming budgets.
+    /// Runtime Potato/Low/Medium/High rendering and streaming budgets.
     /// The existing settings menu cannot host a quality row without editing
     /// Assets/_Project/Scripts/, so Kota can call <see cref="Apply"/> from gameplay UI.
     /// </summary>
@@ -26,7 +27,7 @@ namespace Gabagool.City
         public static CityQualityTier LoadSaved()
         {
             int stored = PlayerPrefs.GetInt(PrefKey, (int)CityQualityTier.High);
-            if (stored < 0 || stored > 2)
+            if (stored < 0 || stored > 3)
                 stored = (int)CityQualityTier.High;
             return (CityQualityTier)stored;
         }
@@ -47,6 +48,9 @@ namespace Gabagool.City
 
             switch (tier)
             {
+                case CityQualityTier.Potato:
+                    ApplyPotato();
+                    break;
                 case CityQualityTier.Low:
                     ApplyLow();
                     break;
@@ -65,7 +69,9 @@ namespace Gabagool.City
             CityCellStreamer streamer = CityCellStreamer.Instance;
             if (streamer != null)
             {
-                if (tier == CityQualityTier.Low)
+                if (tier == CityQualityTier.Potato)
+                    streamer.SetLoadRadius(224f);
+                else if (tier == CityQualityTier.Low)
                     streamer.SetLoadRadius(256f);
                 else if (tier == CityQualityTier.Medium)
                     streamer.SetLoadRadius(320f);
@@ -76,13 +82,26 @@ namespace Gabagool.City
             Changed?.Invoke(tier);
         }
 
+        private static void ApplyPotato()
+        {
+            QualitySettings.streamingMipmapsActive = true;
+            QualitySettings.streamingMipmapsMemoryBudget = 128f;
+            QualitySettings.lodBias = 0.45f;
+            QualitySettings.globalTextureMipmapLimit = 2;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 45;
+            ApplyUrp(shadowDistance: 0f, cascades: 1, additionalLights: 0, renderScale: 0.65f, msaa: 1, postProcessing: false);
+        }
+
         private static void ApplyLow()
         {
             QualitySettings.streamingMipmapsActive = true;
             QualitySettings.streamingMipmapsMemoryBudget = 256f;
             QualitySettings.lodBias = 0.7f;
             QualitySettings.globalTextureMipmapLimit = 1;
-            ApplyUrp(shadowDistance: 35f, cascades: 1, additionalLights: 1);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
+            ApplyUrp(shadowDistance: 35f, cascades: 1, additionalLights: 1, renderScale: 0.85f, msaa: 1, postProcessing: true);
         }
 
         private static void ApplyMedium()
@@ -91,7 +110,9 @@ namespace Gabagool.City
             QualitySettings.streamingMipmapsMemoryBudget = 384f;
             QualitySettings.lodBias = 1f;
             QualitySettings.globalTextureMipmapLimit = 0;
-            ApplyUrp(shadowDistance: 55f, cascades: 2, additionalLights: 2);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
+            ApplyUrp(shadowDistance: 55f, cascades: 2, additionalLights: 2, renderScale: 1f, msaa: 1, postProcessing: true);
         }
 
         private static void ApplyHigh()
@@ -100,18 +121,38 @@ namespace Gabagool.City
             QualitySettings.streamingMipmapsMemoryBudget = 512f;
             QualitySettings.lodBias = 1.4f;
             QualitySettings.globalTextureMipmapLimit = 0;
-            ApplyUrp(shadowDistance: 90f, cascades: 4, additionalLights: 2);
+            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = -1;
+            ApplyUrp(shadowDistance: 90f, cascades: 4, additionalLights: 2, renderScale: 1f, msaa: 2, postProcessing: true);
         }
 
-        private static void ApplyUrp(float shadowDistance, int cascades, int additionalLights)
+        private static void ApplyUrp(float shadowDistance, int cascades, int additionalLights, float renderScale, int msaa, bool postProcessing)
         {
             UniversalRenderPipelineAsset urp = EnsureRuntimePipelineCopy();
-            if (urp == null)
-                return;
+            if (urp != null)
+            {
+                urp.maxAdditionalLightsCount = additionalLights;
+                urp.shadowDistance = shadowDistance;
+                urp.shadowCascadeCount = cascades;
+                urp.renderScale = renderScale;
+                urp.msaaSampleCount = msaa;
+            }
 
-            urp.maxAdditionalLightsCount = additionalLights;
-            urp.shadowDistance = shadowDistance;
-            urp.shadowCascadeCount = cascades;
+            ApplyPostProcessing(postProcessing);
+        }
+
+        private static void ApplyPostProcessing(bool enabled)
+        {
+            Camera[] cameras = Camera.allCameras;
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                Camera camera = cameras[i];
+                if (camera == null)
+                    continue;
+                var data = camera.GetComponent<UniversalAdditionalCameraData>();
+                if (data != null)
+                    data.renderPostProcessing = enabled;
+            }
         }
 
         private static RenderPipelineAsset _originalPipeline;
