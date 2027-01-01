@@ -27,6 +27,7 @@ Reuse the last GIS download:
 
 ```bash
 python3 Tools/CityPipeline/rebuild_district.py --district fremont --skip-fetch
+python3 Tools/CityPipeline/rebuild_district.py --district fremont --from-layout
 ```
 
 In the Editor:
@@ -50,7 +51,9 @@ Edit the WGS84 bounds in `Tools/CityPipeline/districts/fremont.json` (`south`, `
 
 ## Art swap
 
-Gray-block buildings and the taxi marker are wrapper prefabs. Gameplay markers (`Doorway`, `RegisterPoint`, `BusinessSlot_*`, `FastTravelPoint`) live on the wrapper root. The gray-block meshes live under `Visual`. A later pass can replace `Visual` with an `Art_*` prefab from `Assets/_Project/Art/` without moving the scene instances. This pipeline does not write under `Assets/_Project/Art/`.
+Buildings and the taxi marker are wrapper prefabs. Gameplay markers (`Doorway`, `RegisterPoint`, `BusinessSlot_*`, `FastTravelPoint`) live on the wrapper root. Detailed facade LODs live under `Visual` (`LOD0` / `LOD1` / `LOD2`). Collision boxes stay on the wrapper so doorways remain 2.4 × 2.8 m and unobstructed. A later pass can still replace `Visual` with an `Art_*` prefab from `Assets/_Project/Art/` without moving scene instances. This pipeline does not write under `Assets/_Project/Art/`.
+
+PBR materials and CC0 textures live in `Assets/_Project/City/Materials` and `Assets/_Project/City/Textures`. Shared lighting, reflection probes, and day/night volumes live in `City_Bootstrap` and `Assets/_Project/City/Lighting`. See `PERFORMANCE.md` and `ATTRIBUTION.md`.
 
 ## Streaming
 
@@ -62,6 +65,7 @@ Runtime streaming lives in `Assets/_Project/City/Runtime/CityCellStreamer.cs`. R
 
 1. Open `City_Bootstrap.unity`, then additive-open `Fremont_District.unity` and the `Fremont_Cell_*` scenes.
 2. Confirm commercial / tower / resort ground floors are hollow, residential and parking are solid, and resort slots each have a `RegisterPoint`.
-3. Walk a 1×2×1 m scale through a doorway.
-4. Bake NavMesh per cell on streets, sidewalks, and interior floors.
-5. Confirm district/cell scenes have no camera or global light, and that `Assets/_Project/Scripts/` and `Block01_Play.unity` were not changed.
+3. Walk a 1×2×1 m scale through a doorway. Confirm facade trim does not block the opening.
+4. Check LOD0 windows, storefronts, awnings, parapets, and rooftop clutter; walk far enough to see LOD1/LOD2.
+5. Bake reflection probes, optional lightmaps, NavMesh, and occlusion as listed in `PERFORMANCE.md`.
+6. Confirm district/cell scenes have no camera or global light, and that `Assets/_Project/Scripts/` and `Block01_Play.unity` were not changed.

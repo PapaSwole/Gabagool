@@ -16,6 +16,7 @@ rings or merging a Ring 1 sector so newly committed cells stream.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -139,6 +140,82 @@ def fremont_district(city_manifest: dict) -> dict | None:
     return None
 
 
+CELL_NAME = {
+    "vegas": re.compile(r"^Vegas_R(\d+)_Cell_(-?\d+)_(-?\d+)$"),
+    "fremont": re.compile(r"^Fremont_Cell_(-?\d+)_(-?\d+)$"),
+}
+
+
+def discover_disk_cells(districts: list[dict]) -> None:
+    """Add any committed cell scene that a layout/manifest missed.
+
+    Sector helpers sometimes land scenes before the shared manifest lists them.
+    AABB comes from the 128 m grid encoded in the scene name.
+    """
+    by_id = {d["id"]: d for d in districts}
+    scans = [
+        ("vegas", ROOT / "Assets/_Project/City/Vegas"),
+        ("fremont", ROOT / "Assets/_Project/City/Fremont/Cells"),
+    ]
+    for kind, folder in scans:
+        if not folder.exists():
+            continue
+        pattern = CELL_NAME[kind]
+        for scene in folder.rglob("*.unity"):
+            match = pattern.match(scene.stem)
+            if not match:
+                continue
+            if kind == "vegas":
+                ring = int(match.group(1))
+                x = int(match.group(2))
+                z = int(match.group(3))
+                district_id = f"vegas_r{ring:02d}"
+            else:
+                x = int(match.group(1))
+                z = int(match.group(2))
+                district_id = "fremont"
+
+            district = by_id.get(district_id)
+            if district is None:
+                district = {
+                    "id": district_id,
+                    "displayName": district_id,
+                    "kind": kind,
+                    "includeByDefault": kind == "vegas",
+                    "districtSceneName": (
+                        f"Vegas_R{int(district_id[-2:]):02d}_District" if kind == "vegas" else "Fremont_District"
+                    ),
+                    "districtScenePath": (
+                        f"Assets/_Project/City/Vegas/Vegas_R{int(district_id[-2:]):02d}/Vegas_R{int(district_id[-2:]):02d}_District.unity"
+                        if kind == "vegas"
+                        else "Assets/_Project/City/Fremont/Fremont_District.unity"
+                    ),
+                    "worldOffset": {"x": 0, "y": 0, "z": 0},
+                    "cells": [],
+                }
+                districts.append(district)
+                by_id[district_id] = district
+
+            known = {c["sceneName"] for c in district["cells"]}
+            if scene.stem in known:
+                continue
+            district["cells"].append(
+                {
+                    "districtId": district_id,
+                    "x": x,
+                    "z": z,
+                    "sceneName": scene.stem,
+                    "scenePath": str(scene.relative_to(ROOT)).replace("\\", "/"),
+                    "minX": x * CELL_SIZE,
+                    "maxX": (x + 1) * CELL_SIZE,
+                    "minZ": z * CELL_SIZE,
+                    "maxZ": (z + 1) * CELL_SIZE,
+                    "buildingCount": 0,
+                    "dressingCount": 0,
+                }
+            )
+
+
 def scene_exists(scene_name: str, scene_path: str) -> bool:
     if scene_path:
         return (ROOT / scene_path).is_file()
@@ -158,6 +235,7 @@ def main() -> int:
     fremont = fremont_district(city)
     if fremont is not None:
         districts.append(fremont)
+    discover_disk_cells(districts)
 
     missing = []
     cell_count = 0

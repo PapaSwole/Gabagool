@@ -128,7 +128,7 @@ public static class CityPerformanceSetup
 
     public static void ApplyUrpBudgets()
     {
-        ApplyUrpAsset(PcRpPath, shadowDistance: 70f, cascades: 4, additionalLights: 2, additionalShadows: false, residentDrawer: true);
+        ApplyUrpAsset(PcRpPath, shadowDistance: 90f, cascades: 4, additionalLights: 2, additionalShadows: false, residentDrawer: true);
         ApplyUrpAsset(MobileRpPath, shadowDistance: 35f, cascades: 1, additionalLights: 1, additionalShadows: false, residentDrawer: false);
         SetRendererForwardPlus(PcRendererPath);
         SetRendererForwardPlus(MobileRendererPath);

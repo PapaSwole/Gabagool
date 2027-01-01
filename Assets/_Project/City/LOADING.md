@@ -35,7 +35,9 @@ Block01 play scenes already own camera / network for the current prototype. `Cit
 - No camera, lights, volume, EventSystem, or NetworkManager
 
 **Bootstrap (`City_Bootstrap`)**
-- Directional Light, Main Camera, Global Volume
+- Directional Light, Main Camera, Global Volume (`City_DayProfile`)
+- Reflection probes for street-level glass and metal
+- Night look: assign `Assets/_Project/City/Lighting/City_NightProfile.asset` on the Global Volume
 - No NetworkManager
 
 ## World offsets

@@ -21,11 +21,20 @@ def main() -> int:
     parser.add_argument("--district", default="fremont")
     parser.add_argument("--skip-fetch", action="store_true", help="Reuse cached Overpass/city downloads.")
     parser.add_argument("--skip-emit", action="store_true")
+    parser.add_argument("--from-layout", action="store_true", help="Reuse committed layout JSON; skip GIS fetch.")
     args = parser.parse_args()
 
-    cache = fetch_district(args.district, skip_fetch=args.skip_fetch)
-    layout_path = build_layout(args.district, cache)
-    print(f"Wrote layout {layout_path}")
+    cfg_layout = None
+    if args.from_layout:
+        from fetch_district import load_district
+
+        cfg_layout = ROOT / load_district(args.district)["layoutPath"]
+        layout_path = cfg_layout
+        print(f"Reusing layout {layout_path}")
+    else:
+        cache = fetch_district(args.district, skip_fetch=args.skip_fetch)
+        layout_path = build_layout(args.district, cache)
+        print(f"Wrote layout {layout_path}")
     if not args.skip_emit:
         emit_district(args.district, layout_path)
     report = validate_district(args.district)

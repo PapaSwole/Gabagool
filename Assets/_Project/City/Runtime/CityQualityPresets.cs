@@ -100,7 +100,7 @@ namespace Gabagool.City
             QualitySettings.streamingMipmapsMemoryBudget = 512f;
             QualitySettings.lodBias = 1.4f;
             QualitySettings.globalTextureMipmapLimit = 0;
-            ApplyUrp(shadowDistance: 70f, cascades: 4, additionalLights: 2);
+            ApplyUrp(shadowDistance: 90f, cascades: 4, additionalLights: 2);
         }
 
         private static void ApplyUrp(float shadowDistance, int cascades, int additionalLights)

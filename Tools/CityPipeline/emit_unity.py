@@ -10,9 +10,20 @@ from pathlib import Path
 from typing import Dict, Tuple
 
 from fetch_district import load_district
+from facade_gen import (
+    build_street_lamp,
+    build_street_mesh,
+    build_traffic_light,
+    emit_building_meshes,
+    emit_shared_prop,
+    wall_material_key,
+)
+from geom import BUILDING_SLOTS, guid_for as mesh_guid_for
+from pack_city_assets import pack_all
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# Filled in emit_district after CC0 materials are packed.
 MAT = {
     "ground": "6aeb9e8180b148ffab3fefdf6f7ffcee",
     "street": "b5a302ff206c4e768052ee26cdacc738",
@@ -22,7 +33,31 @@ MAT = {
     "counter": "5923f315511b44ad94a7dffa7e3477a3",
     "roof": "e2084ed437f9417eb0edf624c5b2e899",
     "marker": "00ba2cbf345e4d68aa4f35f78b9bc9d3",
+    "brick": "",
+    "stucco": "",
+    "plaster": "",
+    "concrete": "",
+    "glass": "",
+    "metal": "",
+    "paintedmetal": "",
+    "trim": "",
+    "neon": "",
+    "sign": "",
+    "lane": "",
+    "lamp": "",
+    "curb": "",
 }
+
+WALL_MAT = {
+    "brick": "brick",
+    "brickAlt": "brick",
+    "stucco": "stucco",
+    "plaster": "plaster",
+    "plasterAlt": "plaster",
+    "concrete": "concrete",
+}
+
+SHARED = {}
 CUBE = "{fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}"
 WALKABLE = 127
 OBSTACLE = 119
@@ -112,6 +147,17 @@ def write_meta(path: Path, guid: str, kind: str) -> None:
             "  assetBundleName: \n"
             "  assetBundleVariant: \n"
         )
+    elif kind == "asset":
+        body = (
+            "fileFormatVersion: 2\n"
+            f"guid: {guid}\n"
+            "NativeFormatImporter:\n"
+            "  externalObjects: {}\n"
+            "  mainObjectFileID: 11400000\n"
+            "  userData: \n"
+            "  assetBundleName: \n"
+            "  assetBundleVariant: \n"
+        )
     else:
         body = (
             "fileFormatVersion: 2\n"
@@ -190,7 +236,14 @@ def transform_block(fid, go, parent, children, pos, rot, scale, euler) -> str:
     )
 
 
-def mesh_filter(fid, go) -> str:
+def mesh_ref(mesh) -> str:
+    if not mesh or mesh == "cube":
+        return CUBE
+    guid, file_id, typ = mesh
+    return f"{{fileID: {file_id}, guid: {guid}, type: {typ}}}"
+
+
+def mesh_filter(fid, go, mesh=None) -> str:
     return (
         f"--- !u!33 &{fid}\n"
         "MeshFilter:\n"
@@ -199,11 +252,16 @@ def mesh_filter(fid, go) -> str:
         "  m_PrefabInstance: {fileID: 0}\n"
         "  m_PrefabAsset: {fileID: 0}\n"
         f"  m_GameObject: {{fileID: {go}}}\n"
-        f"  m_Mesh: {CUBE}\n"
+        f"  m_Mesh: {mesh_ref(mesh)}\n"
     )
 
 
-def mesh_renderer(fid, go, mat_guid) -> str:
+def mesh_renderer(fid, go, mat_guid, enabled=1) -> str:
+    if isinstance(mat_guid, (list, tuple)):
+        mats = mat_guid
+    else:
+        mats = [mat_guid]
+    mat_lines = "\n".join(f"  - {{fileID: 2100000, guid: {g}, type: 2}}" for g in mats)
     return (
         f"--- !u!23 &{fid}\n"
         "MeshRenderer:\n"
@@ -212,7 +270,7 @@ def mesh_renderer(fid, go, mat_guid) -> str:
         "  m_PrefabInstance: {fileID: 0}\n"
         "  m_PrefabAsset: {fileID: 0}\n"
         f"  m_GameObject: {{fileID: {go}}}\n"
-        "  m_Enabled: 1\n"
+        f"  m_Enabled: {enabled}\n"
         "  m_CastShadows: 1\n"
         "  m_ReceiveShadows: 1\n"
         "  m_DynamicOccludee: 1\n"
@@ -230,7 +288,7 @@ def mesh_renderer(fid, go, mat_guid) -> str:
         "  m_RenderingLayerMask: 1\n"
         "  m_RendererPriority: 0\n"
         "  m_Materials:\n"
-        f"  - {{fileID: 2100000, guid: {mat_guid}, type: 2}}\n"
+        f"{mat_lines}\n"
         "  m_StaticBatchInfo:\n"
         "    firstSubMesh: 0\n"
         "    subMeshCount: 0\n"
@@ -257,7 +315,7 @@ def mesh_renderer(fid, go, mat_guid) -> str:
     )
 
 
-def box_collider(fid, go) -> str:
+def box_collider(fid, go, size=(1, 1, 1), center=(0, 0, 0)) -> str:
     return (
         f"--- !u!65 &{fid}\n"
         "BoxCollider:\n"
@@ -278,8 +336,8 @@ def box_collider(fid, go) -> str:
         "  m_ProvidesContacts: 0\n"
         "  m_Enabled: 1\n"
         "  serializedVersion: 3\n"
-        "  m_Size: {x: 1, y: 1, z: 1}\n"
-        "  m_Center: {x: 0, y: 0, z: 0}\n"
+        f"  m_Size: {{x: {fmt(size[0])}, y: {fmt(size[1])}, z: {fmt(size[2])}}}\n"
+        f"  m_Center: {{x: {fmt(center[0])}, y: {fmt(center[1])}, z: {fmt(center[2])}}}\n"
     )
 
 
@@ -309,6 +367,7 @@ class PrefabBuilder:
             "static": static,
             "comps": [tr],
             "mesh": None,
+            "lod": None,
         }
         self.nodes[tr] = node
         if parent_tr:
@@ -318,7 +377,7 @@ class PrefabBuilder:
             self.root_tr = tr
         return tr
 
-    def box(self, name, parent_tr, pos, scale, mat, static):
+    def box(self, name, parent_tr, pos, scale, mat, static, render=True):
         go = self.doc.ids.next()
         tr = self.doc.ids.next()
         mf = self.doc.ids.next()
@@ -336,11 +395,56 @@ class PrefabBuilder:
             "euler": (0, 0, 0),
             "static": static,
             "comps": [tr, mf, mr, bc],
-            "mesh": (mf, mr, bc, mat),
+            "mesh": {
+                "mf": mf,
+                "mr": mr,
+                "bc": bc,
+                "mats": mat if isinstance(mat, (list, tuple)) else [mat],
+                "ref": None,
+                "render": render,
+            },
+            "lod": None,
         }
         self.nodes[tr] = node
         self.nodes[parent_tr]["children"].append(tr)
         return tr
+
+    def mesh_node(self, name, parent_tr, mesh_guid, mats, static, pos=(0, 0, 0), collider_size=None, collider_center=(0, 0, 0)):
+        go = self.doc.ids.next()
+        tr = self.doc.ids.next()
+        mf = self.doc.ids.next()
+        mr = self.doc.ids.next()
+        node = {
+            "name": name,
+            "go": go,
+            "tr": tr,
+            "parent": parent_tr,
+            "children": [],
+            "pos": pos,
+            "rot": (0, 0, 0, 1),
+            "scale": (1, 1, 1),
+            "euler": (0, 0, 0),
+            "static": static,
+            "comps": [tr, mf, mr],
+            "mesh": {
+                "mf": mf,
+                "mr": mr,
+                "bc": None,
+                "mats": mats if isinstance(mats, (list, tuple)) else [mats],
+                "ref": (mesh_guid, 4300000, 3),
+                "render": True,
+            },
+            "lod": None,
+        }
+        self.nodes[tr] = node
+        self.nodes[parent_tr]["children"].append(tr)
+        return tr
+
+    def add_lod_group(self, tr, lod_renderers, size):
+        lod_id = self.doc.ids.next()
+        node = self.nodes[tr]
+        node["comps"].append(lod_id)
+        node["lod"] = (lod_id, lod_renderers, size)
 
     def emit(self) -> tuple[str, int, int]:
         # GameObjects first, then components, matching Block01 loosely.
@@ -359,11 +463,44 @@ class PrefabBuilder:
                 )
             )
             if node["mesh"]:
-                mf, mr, bc, mat = node["mesh"]
-                self.doc.add(mesh_filter(mf, node["go"]))
-                self.doc.add(mesh_renderer(mr, node["go"], MAT[mat]))
-                self.doc.add(box_collider(bc, node["go"]))
+                m = node["mesh"]
+                self.doc.add(mesh_filter(m["mf"], node["go"], m["ref"]))
+                guids = [MAT[x] if x in MAT else x for x in m["mats"]]
+                self.doc.add(mesh_renderer(m["mr"], node["go"], guids, enabled=1 if m["render"] else 0))
+                if m["bc"] is not None:
+                    self.doc.add(box_collider(m["bc"], node["go"], m.get("bsize", (1, 1, 1)), m.get("bcenter", (0, 0, 0))))
+            if node.get("lod"):
+                lod_id, lod_renderers, size = node["lod"]
+                self.doc.add(lod_group_block(lod_id, node["go"], lod_renderers, size))
         return self.doc.dump(), self.root_go, self.root_tr
+
+
+def lod_group_block(fid, go, lod_renderers, size) -> str:
+    heights = (0.28, 0.1, 0.02)
+    chunks = [
+        f"--- !u!205 &{fid}\n",
+        "LODGroup:\n",
+        "  m_ObjectHideFlags: 0\n",
+        "  m_CorrespondingSourceObject: {fileID: 0}\n",
+        "  m_PrefabInstance: {fileID: 0}\n",
+        "  m_PrefabAsset: {fileID: 0}\n",
+        f"  m_GameObject: {{fileID: {go}}}\n",
+        "  serializedVersion: 2\n",
+        "  m_LocalReferencePoint: {x: 0, y: 0, z: 0}\n",
+        f"  m_Size: {fmt(size)}\n",
+        "  m_FadeMode: 1\n",
+        "  m_AnimateCrossFading: 1\n",
+        "  m_LastLODIsBillboard: 0\n",
+        "  m_LODs:\n",
+    ]
+    for i, rend in enumerate(lod_renderers):
+        h = heights[i] if i < len(heights) else 0.01
+        chunks.append(f"  - screenRelativeHeight: {h}\n")
+        chunks.append("    fadeTransitionWidth: 0.2\n")
+        chunks.append("    renderers:\n")
+        chunks.append(f"    - renderer: {{fileID: {rend}}}\n")
+    chunks.append("  m_Enabled: 1\n")
+    return "".join(chunks)
 
 
 def add_counter_and_register(pb: PrefabBuilder, parent, prefix, x, z, door_local_z_sign=-1):
@@ -375,6 +512,33 @@ def add_counter_and_register(pb: PrefabBuilder, parent, prefix, x, z, door_local
     pb.empty(register_name, parent, (x, COUNTER_H, z), yaw=yaw)
 
 
+def slot_materials(building: dict, slots: list[str]) -> list[str]:
+    wall_key = WALL_MAT.get(wall_material_key(building), "stucco")
+    mapping = {
+        "wall": wall_key,
+        "trim": "trim",
+        "glass": "glass",
+        "metal": "metal",
+        "roof": "roof",
+        "neon": "neon",
+        "sign": "sign",
+        "interior": "interior",
+        "lamp": "lamp",
+    }
+    return [mapping.get(s, "stucco") for s in slots]
+
+
+def attach_lods(pb: PrefabBuilder, visual, building: dict, meshes: dict):
+    renderers = []
+    for lod in (0, 1, 2):
+        info = meshes[lod]
+        mats = slot_materials(building, info["slots"] or BUILDING_SLOTS)
+        tr = pb.mesh_node(f"LOD{lod}", visual, info["guid"], mats, OBSTACLE)
+        renderers.append(pb.nodes[tr]["mesh"]["mr"])
+    size = max(building["width"], building["depth"], building["height"])
+    pb.add_lod_group(visual, renderers, size)
+
+
 def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, door_h):
     half_w, half_d = width * 0.5, depth * 0.5
     wall_h = GROUND_FLOOR_H if archetype in ("tower", "resort") else max(GROUND_FLOOR_H, min(height, 8.0))
@@ -383,27 +547,27 @@ def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, 
     interior_h = wall_h - ROOF_T
     pb.box("Floor", visual, (0, -FLOOR_T * 0.5, 0), (width, FLOOR_T, depth), "interior", WALKABLE)
     pb.box("Roof", visual, (0, interior_h + ROOF_T * 0.5, 0), (width, ROOF_T, depth), "roof", OBSTACLE)
-    pb.box("Wall_Back", visual, (0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL), "building", OBSTACLE)
-    pb.box("Wall_Left", visual, (-half_w + WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "building", OBSTACLE)
-    pb.box("Wall_Right", visual, (half_w - WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "building", OBSTACLE)
+    pb.box("Wall_Back", visual, (0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL), "interior", OBSTACLE)
+    pb.box("Wall_Left", visual, (-half_w + WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "interior", OBSTACLE)
+    pb.box("Wall_Right", visual, (half_w - WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "interior", OBSTACLE)
     side = max(0.2, half_w - door_w * 0.5)
     front_z = -half_d + WALL * 0.5
-    pb.box("Wall_Front_Left", visual, (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "building", OBSTACLE)
-    pb.box("Wall_Front_Right", visual, (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "building", OBSTACLE)
+    pb.box("Wall_Front_Left", visual, (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "interior", OBSTACLE)
+    pb.box("Wall_Front_Right", visual, (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "interior", OBSTACLE)
     header_h = max(0.2, interior_h - door_h)
-    pb.box("Wall_Front_Header", visual, (0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL), "building", OBSTACLE)
+    pb.box("Wall_Front_Header", visual, (0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL), "interior", OBSTACLE)
     if archetype in ("tower", "resort") and height > wall_h + 0.5:
         upper_h = height - wall_h
-        pb.box("UpperFacade", visual, (0, wall_h + upper_h * 0.5, 0), (width, upper_h, depth), "building", OBSTACLE)
+        pb.box("UpperFacade", visual, (0, wall_h + upper_h * 0.5, 0), (width, upper_h, depth), "building", OBSTACLE, render=False)
     return interior_h
 
 
 def build_solid_visual(pb, visual, width, depth, height):
-    pb.box("Body", visual, (0, height * 0.5, 0), (width, height, depth), "building", OBSTACLE)
+    pb.box("Body", visual, (0, height * 0.5, 0), (width, height, depth), "building", OBSTACLE, render=False)
     pb.box("Roof", visual, (0, height + ROOF_T * 0.5, 0), (width, ROOF_T, depth), "roof", OBSTACLE)
 
 
-def build_building_prefab(building: dict, door_w: float, door_h: float) -> tuple[str, int, int]:
+def build_building_prefab(building: dict, door_w: float, door_h: float, meshes: dict | None = None) -> tuple[str, int, int]:
     name = f"Bld_{building['id']}"
     pb = PrefabBuilder(name)
     root = pb.empty(name, 0, static=OBSTACLE_BATCHED)
@@ -430,6 +594,8 @@ def build_building_prefab(building: dict, door_w: float, door_h: float) -> tuple
             add_counter_and_register(pb, root, "", 0.0, cz)
     else:
         build_solid_visual(pb, visual, w, d, max(3.2, h))
+    if meshes:
+        attach_lods(pb, visual, building, meshes)
     return pb.emit()
 
 
@@ -448,7 +614,10 @@ def build_wrapper_template(kind: str) -> tuple[str, int, int]:
         }[kind],
         "enterable": kind in ("Building_Commercial", "Building_Tower", "Building_Resort"),
     }
-    yaml, go, tr = build_building_prefab(dummy, 2.4, 2.8)
+    dummy["seed"] = 42
+    dummy["stories"] = 8 if kind in ("Building_Tower", "Building_Resort") else 2
+    dummy["id"] = kind
+    yaml, go, tr = build_building_prefab(dummy, 2.4, 2.8, meshes=None)
     yaml = yaml.replace(f"Bld_{kind}", kind)
     return yaml, go, tr
 
@@ -616,6 +785,7 @@ class SceneBuilder:
             "light": None,
             "camera": False,
             "volume": False,
+            "probe": False,
         }
         self.nodes[tr] = node
         if parent_tr:
@@ -624,7 +794,7 @@ class SceneBuilder:
             self.roots.append(tr)
         return tr
 
-    def box(self, name, parent_tr, pos, scale, mat, static, yaw=0.0):
+    def box(self, name, parent_tr, pos, scale, mat, static, yaw=0.0, render=True):
         go = self.ids.next()
         tr = self.ids.next()
         mf = self.ids.next()
@@ -644,10 +814,58 @@ class SceneBuilder:
             "static": static,
             "tag": "Untagged",
             "comps": [tr, mf, mr, bc],
-            "mesh": (mf, mr, bc, mat),
+            "mesh": {
+                "mf": mf,
+                "mr": mr,
+                "bc": bc,
+                "mats": mat if isinstance(mat, (list, tuple)) else [mat],
+                "ref": None,
+                "render": render,
+            },
             "light": None,
             "camera": False,
             "volume": False,
+            "probe": False,
+        }
+        self.nodes[tr] = node
+        self.nodes[parent_tr]["children"].append(tr)
+        return tr
+
+    def mesh_node(self, name, parent_tr, pos, mesh_guid, mats, static, yaw=0.0, collider=True, collider_size=(1, 1, 1), collider_center=(0, 0, 0)):
+        go = self.ids.next()
+        tr = self.ids.next()
+        mf = self.ids.next()
+        mr = self.ids.next()
+        bc = self.ids.next() if collider else None
+        rot = yaw_quat(yaw) if yaw else (0.0, 0.0, 0.0, 1.0)
+        comps = [tr, mf, mr] + ([bc] if bc else [])
+        node = {
+            "name": name,
+            "go": go,
+            "tr": tr,
+            "parent": parent_tr,
+            "children": [],
+            "pos": pos,
+            "rot": rot,
+            "scale": (1, 1, 1),
+            "euler": (0, yaw, 0),
+            "static": static,
+            "tag": "Untagged",
+            "comps": comps,
+            "mesh": {
+                "mf": mf,
+                "mr": mr,
+                "bc": bc,
+                "mats": mats if isinstance(mats, (list, tuple)) else [mats],
+                "ref": (mesh_guid, 4300000, 3),
+                "render": True,
+                "bsize": collider_size,
+                "bcenter": collider_center,
+            },
+            "light": None,
+            "camera": False,
+            "volume": False,
+            "probe": False,
         }
         self.nodes[tr] = node
         self.nodes[parent_tr]["children"].append(tr)
@@ -690,10 +908,12 @@ class SceneBuilder:
                 )
             )
             if node["mesh"]:
-                mf, mr, bc, mat = node["mesh"]
-                self.chunks.append(mesh_filter(mf, node["go"]))
-                self.chunks.append(mesh_renderer(mr, node["go"], MAT[mat]))
-                self.chunks.append(box_collider(bc, node["go"]))
+                m = node["mesh"]
+                self.chunks.append(mesh_filter(m["mf"], node["go"], m["ref"]))
+                guids = [MAT[x] if x in MAT else x for x in m["mats"]]
+                self.chunks.append(mesh_renderer(m["mr"], node["go"], guids, enabled=1 if m["render"] else 0))
+                if m["bc"] is not None:
+                    self.chunks.append(box_collider(m["bc"], node["go"], m.get("bsize", (1, 1, 1)), m.get("bcenter", (0, 0, 0))))
             if node["light"] == "dir":
                 self.chunks.append(directional_light(node["light_id"], node["go"]))
                 self.chunks.append(urp_light(node["urp_id"], node["go"]))
@@ -703,6 +923,8 @@ class SceneBuilder:
                 self.chunks.append(urp_camera(node["urp_id"], node["go"]))
             if node["volume"]:
                 self.chunks.append(volume_block(node["vol_id"], node["go"]))
+            if node.get("probe"):
+                self.chunks.append(reflection_probe_block(node["probe_id"], node["go"], node.get("probe_size", (40, 20, 40))))
 
     def emit_prefabs(self):
         for p in self.prefab_instances:
@@ -797,8 +1019,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {{r: 1, g: 0.96, b: 0.9, a: 1}}
-  m_Intensity: 1.6
+  m_Color: {{r: 1, g: 0.94, b: 0.82, a: 1}}
+  m_Intensity: 2.15
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -841,7 +1063,7 @@ Light:
   m_LightShadowCasterMode: 0
   m_AreaSize: {{x: 1, y: 1}}
   m_BounceIntensity: 1
-  m_ColorTemperature: 5000
+  m_ColorTemperature: 5400
   m_UseColorTemperature: 1
   m_BoundingSphereOverride: {{x: 0, y: 0, z: 0, w: 0}}
   m_UseBoundingSphereOverride: 0
@@ -1011,7 +1233,45 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {{fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}}
+  sharedProfile: {{fileID: 11400000, guid: {guid_for("Assets/_Project/City/Lighting/City_DayProfile.asset")}, type: 2}}
+"""
+
+
+def reflection_probe_block(fid, go, size) -> str:
+    sx, sy, sz = size
+    return f"""--- !u!215 &{fid}
+ReflectionProbe:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: {go}}}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Type: 0
+  m_Mode: 0
+  m_RefreshMode: 2
+  m_TimeSlicingMode: 0
+  m_Resolution: 128
+  m_UpdateFrequency: 0
+  m_BoxSize: {{x: {fmt(sx)}, y: {fmt(sy)}, z: {fmt(sz)}}}
+  m_BoxOffset: {{x: 0, y: 0, z: 0}}
+  m_NearClip: 0.3
+  m_FarClip: 250
+  m_ShadowDistance: 40
+  m_ClearFlags: 1
+  m_BackGroundColor: {{r: 0.55, g: 0.62, b: 0.78, a: 0}}
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IntensityMultiplier: 1
+  m_BlendDistance: 8
+  m_HDR: 1
+  m_BoxProjection: 1
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 1
+  m_CustomBakedTexture: {{fileID: 0}}
 """
 
 
@@ -1024,11 +1284,180 @@ def write_prefab(rel_path: str, yaml: str) -> str:
     return guid
 
 
+def load_city_materials() -> None:
+    guid_path = ROOT / "Assets/_Project/City/Materials/material_guids.json"
+    if not guid_path.exists():
+        pack_all()
+    guids = json.loads(guid_path.read_text())
+    MAT.update(
+        {
+            "ground": guids["M_City_Ground"],
+            "street": guids["M_City_Asphalt"],
+            "sidewalk": guids["M_City_Sidewalk"],
+            "building": guids["M_City_Concrete"],
+            "interior": guids["M_City_Interior"],
+            "counter": guids["M_City_Counter"],
+            "roof": guids["M_City_Roof"],
+            "marker": guids["M_City_Sign"],
+            "brick": guids["M_City_Brick"],
+            "stucco": guids["M_City_Stucco"],
+            "plaster": guids["M_City_Plaster"],
+            "concrete": guids["M_City_Concrete"],
+            "glass": guids["M_City_Glass"],
+            "metal": guids["M_City_Metal"],
+            "paintedmetal": guids["M_City_PaintedMetal"],
+            "trim": guids["M_City_Trim"],
+            "neon": guids["M_City_Neon"],
+            "sign": guids["M_City_Sign"],
+            "lane": guids["M_City_Lane"],
+            "lamp": guids["M_City_Lamp"],
+            "curb": guids["M_City_Curb"],
+        }
+    )
+
+
+def write_street_mesh(kind: str, width: float, length: float) -> tuple[str, list[str]]:
+    width = round(width * 2.0) / 2.0
+    length = max(2.0, round(length / 2.0) * 2.0)
+    key = f"{kind}_{width:.2f}_{length:.2f}"
+    if key in SHARED:
+        return SHARED[key]
+    mesh = build_street_mesh(width, length, sidewalk=(kind == "sidewalk"))
+    rel = f"Assets/_Project/City/Meshes/Shared/{kind}_{str(width).replace('.', 'p')}_{str(length).replace('.', 'p')}.obj"
+    slots = ["wall"] if kind == "sidewalk" else ["wall", "trim", "sign"]
+    guid = mesh.write_obj(rel, slots)
+    mats = ["sidewalk"] if kind == "sidewalk" else ["street", "lane", "lane"]
+    SHARED[key] = (guid, mats[: len(mesh.groups)])
+    return SHARED[key]
+
+
+def _vol_comp(fid: int, script: str, name: str, body: str) -> str:
+    return (
+        f"--- !u!114 &{fid}\n"
+        "MonoBehaviour:\n"
+        "  m_ObjectHideFlags: 3\n"
+        "  m_CorrespondingSourceObject: {fileID: 0}\n"
+        "  m_PrefabInstance: {fileID: 0}\n"
+        "  m_PrefabAsset: {fileID: 0}\n"
+        "  m_GameObject: {fileID: 0}\n"
+        "  m_Enabled: 1\n"
+        "  m_EditorHideFlags: 0\n"
+        f"  m_Script: {{fileID: 11500000, guid: {script}, type: 3}}\n"
+        f"  m_Name: {name}\n"
+        "  m_EditorClassIdentifier: \n"
+        "  active: 1\n"
+        f"{body}"
+    )
+
+
+def write_volume_profile(rel: str, night: bool) -> str:
+    guid = guid_for(rel)
+    tone, bloom, vig, color, wb = 1001, 1002, 1003, 1004, 1005
+    bloom_i = 0.55 if night else 0.18
+    bloom_t = 0.7 if night else 1.05
+    exposure = -0.35 if night else 0.15
+    contrast = 12 if night else 8
+    sat = 8 if night else 6
+    temp = -8 if night else 12
+    filt = (0.72, 0.78, 1.0) if night else (1.0, 0.96, 0.88)
+    name = Path(rel).stem
+    parts = [
+        "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n",
+        "--- !u!114 &11400000\n",
+        "MonoBehaviour:\n",
+        "  m_ObjectHideFlags: 0\n",
+        "  m_CorrespondingSourceObject: {fileID: 0}\n",
+        "  m_PrefabInstance: {fileID: 0}\n",
+        "  m_PrefabAsset: {fileID: 0}\n",
+        "  m_GameObject: {fileID: 0}\n",
+        "  m_Enabled: 1\n",
+        "  m_EditorHideFlags: 0\n",
+        "  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}\n",
+        f"  m_Name: {name}\n",
+        "  m_EditorClassIdentifier: \n",
+        "  components:\n",
+        f"  - {{fileID: {tone}}}\n",
+        f"  - {{fileID: {bloom}}}\n",
+        f"  - {{fileID: {vig}}}\n",
+        f"  - {{fileID: {color}}}\n",
+        f"  - {{fileID: {wb}}}\n",
+        _vol_comp(
+            tone,
+            "97c23e3b12dc18c42a140437e53d3951",
+            "Tonemapping",
+            "  mode:\n    m_OverrideState: 1\n    m_Value: 2\n"
+            "  neutralHDRRangeReductionMode:\n    m_OverrideState: 0\n    m_Value: 2\n"
+            "  acesPreset:\n    m_OverrideState: 1\n    m_Value: 3\n"
+            "  hueShiftAmount:\n    m_OverrideState: 0\n    m_Value: 0\n"
+            "  detectPaperWhite:\n    m_OverrideState: 0\n    m_Value: 0\n"
+            "  paperWhite:\n    m_OverrideState: 0\n    m_Value: 300\n"
+            "  detectBrightnessLimits:\n    m_OverrideState: 0\n    m_Value: 1\n"
+            "  minNits:\n    m_OverrideState: 0\n    m_Value: 0.005\n"
+            "  maxNits:\n    m_OverrideState: 0\n    m_Value: 1000\n",
+        ),
+        _vol_comp(
+            bloom,
+            "0b2db86121404754db890f4c8dfe81b2",
+            "Bloom",
+            f"  skipIterations:\n    m_OverrideState: 1\n    m_Value: 1\n"
+            f"  threshold:\n    m_OverrideState: 1\n    m_Value: {bloom_t}\n"
+            f"  intensity:\n    m_OverrideState: 1\n    m_Value: {bloom_i}\n"
+            "  scatter:\n    m_OverrideState: 1\n    m_Value: 0.65\n"
+            "  clamp:\n    m_OverrideState: 0\n    m_Value: 65472\n"
+            "  tint:\n    m_OverrideState: 0\n    m_Value: {r: 1, g: 1, b: 1, a: 1}\n"
+            "  highQualityFiltering:\n    m_OverrideState: 1\n    m_Value: 0\n"
+            "  downscale:\n    m_OverrideState: 0\n    m_Value: 0\n"
+            "  maxIterations:\n    m_OverrideState: 0\n    m_Value: 6\n"
+            "  dirtTexture:\n    m_OverrideState: 0\n    m_Value: {fileID: 0}\n    dimension: 1\n"
+            "  dirtIntensity:\n    m_OverrideState: 0\n    m_Value: 0\n",
+        ),
+        _vol_comp(
+            vig,
+            "899c54efeace73346a0a16faa3afe726",
+            "Vignette",
+            "  color:\n    m_OverrideState: 0\n    m_Value: {r: 0, g: 0, b: 0, a: 1}\n"
+            "  center:\n    m_OverrideState: 0\n    m_Value: {x: 0.5, y: 0.5}\n"
+            f"  intensity:\n    m_OverrideState: 1\n    m_Value: {0.28 if night else 0.16}\n"
+            "  smoothness:\n    m_OverrideState: 0\n    m_Value: 0.3\n"
+            "  rounded:\n    m_OverrideState: 0\n    m_Value: 0\n",
+        ),
+        _vol_comp(
+            color,
+            "66f335fb1ffd8684294ad653bf1c7564",
+            "ColorAdjustments",
+            f"  postExposure:\n    m_OverrideState: 1\n    m_Value: {exposure}\n"
+            f"  contrast:\n    m_OverrideState: 1\n    m_Value: {contrast}\n"
+            f"  colorFilter:\n    m_OverrideState: 1\n    m_Value: {{r: {filt[0]}, g: {filt[1]}, b: {filt[2]}, a: 1}}\n"
+            "  hueShift:\n    m_OverrideState: 1\n    m_Value: 0\n"
+            f"  saturation:\n    m_OverrideState: 1\n    m_Value: {sat}\n",
+        ),
+        _vol_comp(
+            wb,
+            "221518ef91623a7438a71fef23660601",
+            "WhiteBalance",
+            f"  temperature:\n    m_OverrideState: 1\n    m_Value: {temp}\n"
+            "  tint:\n    m_OverrideState: 1\n    m_Value: 0\n",
+        ),
+    ]
+    path = ROOT / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(parts))
+    write_meta(path, guid, "asset")
+    return guid
+
+
+def write_lighting_assets() -> None:
+    write_volume_profile("Assets/_Project/City/Lighting/City_DayProfile.asset", night=False)
+    write_volume_profile("Assets/_Project/City/Lighting/City_NightProfile.asset", night=True)
+
+
 def emit_district(district_id: str, layout_path: Path) -> None:
     cfg = load_district(district_id)
     layout = json.loads(Path(layout_path).read_text())
     door_w = float(layout["doorWidth"])
     door_h = float(layout["doorHeight"])
+    load_city_materials()
+    write_lighting_assets()
 
     for folder in [
         "Assets/_Project/City",
@@ -1038,8 +1467,26 @@ def emit_district(district_id: str, layout_path: Path) -> None:
         "Assets/_Project/City/Prefabs",
         "Assets/_Project/City/Prefabs/Wrappers",
         "Assets/_Project/City/Prefabs/Fremont",
+        "Assets/_Project/City/Meshes",
+        "Assets/_Project/City/Meshes/Fremont",
+        "Assets/_Project/City/Meshes/Shared",
+        "Assets/_Project/City/Lighting",
     ]:
         ensure_folder(folder)
+
+    for mesh_folder in [
+        ROOT / "Assets/_Project/City/Meshes/Fremont",
+        ROOT / "Assets/_Project/City/Meshes/Shared",
+    ]:
+        if mesh_folder.exists():
+            for old in list(mesh_folder.glob("*.obj")):
+                old.unlink()
+                meta = Path(str(old) + ".meta")
+                if meta.exists():
+                    meta.unlink()
+    SHARED.clear()
+    SHARED["lamp"] = emit_shared_prop("StreetLamp", build_street_lamp)
+    SHARED["traffic"] = emit_shared_prop("TrafficLight", build_traffic_light)
 
     write_meta(ROOT / layout_path, guid_for(str(layout_path).replace("\\", "/")), "text")
 
@@ -1070,7 +1517,8 @@ def emit_district(district_id: str, layout_path: Path) -> None:
 
     building_prefabs = {}
     for b in layout["buildings"]:
-        yaml, go, tr = build_building_prefab(b, door_w, door_h)
+        meshes = emit_building_meshes(b, door_w, door_h, "Assets/_Project/City/Meshes/Fremont")
+        yaml, go, tr = build_building_prefab(b, door_w, door_h, meshes=meshes)
         rel = f"{cfg['prefabFolder']}/Bld_{b['id']}.prefab"
         guid = write_prefab(rel, yaml)
         building_prefabs[b["id"]] = (guid, go, tr)
@@ -1111,7 +1559,7 @@ def emit_district(district_id: str, layout_path: Path) -> None:
     def cell_bucket(cx: int, cz: int) -> dict:
         key = (cx, cz)
         if key not in cells:
-            cells[key] = {"streets": [], "walks": [], "buildings": []}
+            cells[key] = {"streets": [], "walks": [], "buildings": [], "props": []}
         return cells[key]
 
     street_i = 0
@@ -1141,6 +1589,29 @@ def emit_district(district_id: str, layout_path: Path) -> None:
                 cell_bucket(wcx, wcz)["walks"].append(
                     (f"Sidewalk_{walk_i:03d}_{side}", sx, sz, sidewalk_w, length, yaw)
                 )
+                # Curb on the street edge of the sidewalk.
+                curb_off = width * 0.5 + 0.12
+                cxb = mx + nx * curb_off * sign
+                czb = mz + nz * curb_off * sign
+                ccx, ccz = math.floor(cxb / cell_size), math.floor(czb / cell_size)
+                cell_bucket(ccx, ccz)["props"].append(
+                    ("curb", f"Curb_{walk_i:03d}_{side}", cxb, czb, 0.24, sidewalk_h + 0.08, length, yaw)
+                )
+            if length >= 18.0:
+                lamp_off = width * 0.5 + sidewalk_w * 0.72
+                lx = mx + nx * lamp_off
+                lz = mz + nz * lamp_off
+                lcx, lcz = math.floor(lx / cell_size), math.floor(lz / cell_size)
+                cell_bucket(lcx, lcz)["props"].append(("lamp", f"StreetLamp_{street_i:03d}", lx, lz, 0, 0, 0, yaw))
+            if length >= 28.0 and street_i % 3 == 0:
+                tx = ax + nx * (width * 0.5 + 0.6)
+                tz = az + nz * (width * 0.5 + 0.6)
+                tcx, tcz = math.floor(tx / cell_size), math.floor(tz / cell_size)
+                cell_bucket(tcx, tcz)["props"].append(("traffic", f"TrafficLight_{street_i:03d}", tx, tz, 0, 0, 0, yaw + 90.0))
+            if length >= 16.0 and street_i % 2 == 0:
+                cell_bucket(cx, cz)["props"].append(
+                    ("crosswalk", f"Crosswalk_{street_i:03d}", mx, mz, width * 0.85, 0.02, 3.0, yaw)
+                )
 
     for b in layout["buildings"]:
         cell_bucket(b["cellX"], b["cellZ"])["buildings"].append(b)
@@ -1159,11 +1630,29 @@ def emit_district(district_id: str, layout_path: Path) -> None:
         root = cell_scene.empty(f"{cap}_Cell_{cx}_{cz}", 0, pos=(ox, oy, oz))
         roads_root = cell_scene.empty("Roads", root)
         walks_root = cell_scene.empty("Sidewalks", root)
+        props_root = cell_scene.empty("StreetProps", root)
         bld_root = cell_scene.empty("Buildings", root)
         for name, mx, mz, width, length, yaw in content["streets"]:
-            cell_scene.box(name, roads_root, (mx, -0.1, mz), (width, 0.2, length), "street", WALKABLE, yaw=yaw)
+            guid, mats = write_street_mesh("street", width, length)
+            cell_scene.mesh_node(
+                name, roads_root, (mx, -0.1, mz), guid, mats, WALKABLE, yaw=yaw, collider=True,
+                collider_size=(width, 0.2, length), collider_center=(0, 0.1, 0),
+            )
         for name, sx, sz, sw, length, yaw in content["walks"]:
-            cell_scene.box(name, walks_root, (sx, sidewalk_h * 0.5, sz), (sw, sidewalk_h, length), "sidewalk", WALKABLE, yaw=yaw)
+            guid, mats = write_street_mesh("sidewalk", sw, length)
+            cell_scene.mesh_node(
+                name, walks_root, (sx, 0.0, sz), guid, mats, WALKABLE, yaw=yaw, collider=True,
+                collider_size=(sw, sidewalk_h, length), collider_center=(0, sidewalk_h * 0.5, 0),
+            )
+        for kind, name, px, pz, a, b, c, yaw in content["props"]:
+            if kind == "curb":
+                cell_scene.box(name, props_root, (px, b * 0.5, pz), (a, b, c), "curb", WALKABLE, yaw=yaw)
+            elif kind == "lamp":
+                cell_scene.mesh_node(name, props_root, (px, sidewalk_h, pz), SHARED["lamp"], ["metal", "lamp"], OBSTACLE, yaw=yaw, collider=False)
+            elif kind == "traffic":
+                cell_scene.mesh_node(name, props_root, (px, sidewalk_h, pz), SHARED["traffic"], ["metal", "neon", "sign", "lamp"], OBSTACLE, yaw=yaw, collider=False)
+            elif kind == "crosswalk":
+                cell_scene.box(name, props_root, (px, 0.02, pz), (a, 0.02, c), "lane", WALKABLE, yaw=yaw)
         for b in content["buildings"]:
             guid, go, tr = building_prefabs[b["id"]]
             cell_scene.add_prefab(
@@ -1219,9 +1708,24 @@ def write_bootstrap(rel: str, look_x: float, look_z: float) -> None:
     scene.nodes[sun]["light_id"] = light_id
     scene.nodes[sun]["urp_id"] = urp_id
 
-    cam = scene.empty("Main Camera", 0, pos=(look_x + 40, 55, look_z - 90), tag="MainCamera")
-    scene.nodes[cam]["rot"] = (0.185092, -0.140024, 0.026655, 0.972329)
-    scene.nodes[cam]["euler"] = (21.555, -16.389, 0)
+    cam = scene.empty("Main Camera", 0, pos=(look_x + 6.0, 2.35, look_z - 22.0), tag="MainCamera")
+    scene.nodes[cam]["rot"] = (0.078459, -0.099045, 0.00786, 0.99196)
+    scene.nodes[cam]["euler"] = (9.0, -11.4, 0)
+    for i, (px, pz, size) in enumerate(
+        (
+            (look_x, look_z, (70, 28, 70)),
+            (look_x + 80, look_z, (70, 28, 70)),
+            (look_x - 80, look_z, (70, 28, 70)),
+            (look_x, look_z + 80, (70, 28, 70)),
+            (look_x, look_z - 80, (70, 28, 70)),
+        )
+    ):
+        probe = scene.empty(f"ReflectionProbe_{i}", lighting, pos=(px, 8.0, pz))
+        probe_id = scene.ids.next()
+        scene.nodes[probe]["comps"] = [probe, probe_id]
+        scene.nodes[probe]["probe"] = True
+        scene.nodes[probe]["probe_id"] = probe_id
+        scene.nodes[probe]["probe_size"] = size
     cam_id = scene.ids.next()
     audio_id = scene.ids.next()
     cam_urp = scene.ids.next()
@@ -1277,3 +1781,7 @@ def write_manifest(cfg: dict, layout: dict, cells: list, ox: float, oy: float, o
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(existing, indent=2) + "\n")
     write_meta(path, guid_for(str(path.relative_to(ROOT)).replace("\\", "/")), "text")
+
+
+if (ROOT / "Assets/_Project/City/Materials/material_guids.json").exists():
+    load_city_materials()

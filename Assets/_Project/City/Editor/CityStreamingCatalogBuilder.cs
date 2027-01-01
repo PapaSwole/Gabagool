@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 using Gabagool.City;
@@ -40,6 +41,7 @@ public static class CityStreamingCatalogBuilder
         AddRing01(districts);
         if (File.Exists(CityManifestPath))
             AddFremont(File.ReadAllText(CityManifestPath), districts);
+        DiscoverDiskCells(districts);
 
         int cells = 0;
         for (int i = 0; i < districts.Count; i++)
@@ -157,6 +159,104 @@ public static class CityStreamingCatalogBuilder
                 cells = ConvertCells(district.cells, "fremont")
             });
         }
+    }
+
+    static void DiscoverDiskCells(List<CityStreamingDistrict> districts)
+    {
+        var vegasRx = new Regex(@"^Vegas_R(\d+)_Cell_(-?\d+)_(-?\d+)$");
+        var fremontRx = new Regex(@"^Fremont_Cell_(-?\d+)_(-?\d+)$");
+        DiscoverFolder(districts, "Assets/_Project/City/Vegas", vegasRx, true);
+        DiscoverFolder(districts, "Assets/_Project/City/Fremont/Cells", fremontRx, false);
+    }
+
+    static void DiscoverFolder(List<CityStreamingDistrict> districts, string folder, Regex regex, bool vegas)
+    {
+        if (!Directory.Exists(folder))
+            return;
+
+        string[] scenes = Directory.GetFiles(folder, "*.unity", SearchOption.AllDirectories);
+        for (int i = 0; i < scenes.Length; i++)
+        {
+            string sceneName = Path.GetFileNameWithoutExtension(scenes[i]);
+            Match match = regex.Match(sceneName);
+            if (!match.Success)
+                continue;
+
+            string districtId;
+            int x;
+            int z;
+            if (vegas)
+            {
+                int ring = int.Parse(match.Groups[1].Value);
+                x = int.Parse(match.Groups[2].Value);
+                z = int.Parse(match.Groups[3].Value);
+                districtId = "vegas_r" + ring.ToString("00");
+            }
+            else
+            {
+                x = int.Parse(match.Groups[1].Value);
+                z = int.Parse(match.Groups[2].Value);
+                districtId = "fremont";
+            }
+
+            CityStreamingDistrict district = FindDistrict(districts, districtId);
+            if (district == null)
+            {
+                district = new CityStreamingDistrict
+                {
+                    id = districtId,
+                    displayName = districtId,
+                    kind = vegas ? "vegas" : "fremont",
+                    includeByDefault = vegas,
+                    districtSceneName = vegas ? "Vegas_R" + districtId.Substring(districtId.Length - 2) + "_District" : "Fremont_District",
+                    worldOffset = new CityStreamingOffset(),
+                    cells = System.Array.Empty<CityStreamingCell>()
+                };
+                districts.Add(district);
+            }
+
+            if (ContainsScene(district, sceneName))
+                continue;
+
+            var cells = new List<CityStreamingCell>();
+            if (district.cells != null)
+                cells.AddRange(district.cells);
+            cells.Add(new CityStreamingCell
+            {
+                districtId = districtId,
+                x = x,
+                z = z,
+                sceneName = sceneName,
+                scenePath = scenes[i].Replace('\\', '/'),
+                minX = x * 128f,
+                maxX = (x + 1) * 128f,
+                minZ = z * 128f,
+                maxZ = (z + 1) * 128f
+            });
+            district.cells = cells.ToArray();
+        }
+    }
+
+    static CityStreamingDistrict FindDistrict(List<CityStreamingDistrict> districts, string id)
+    {
+        for (int i = 0; i < districts.Count; i++)
+        {
+            if (districts[i] != null && districts[i].id == id)
+                return districts[i];
+        }
+        return null;
+    }
+
+    static bool ContainsScene(CityStreamingDistrict district, string sceneName)
+    {
+        if (district.cells == null)
+            return false;
+        for (int i = 0; i < district.cells.Length; i++)
+        {
+            if (district.cells[i] != null && district.cells[i].sceneName == sceneName)
+                return true;
+        }
+        return false;
     }
 
     static CityStreamingCell[] ConvertCells(ManifestCellDto[] source, string districtId)

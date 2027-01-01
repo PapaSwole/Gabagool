@@ -25,7 +25,7 @@ Role split, matching `LOADING.md`:
 
 `CityPerformanceBootstrap` installs the streamer automatically when `City_Bootstrap` or any `Vegas_R*` / `Fremont_*` scene is loaded. Kota can also call the API below.
 
-Measured catalog size after this commit: **767 cells** across Vegas R00, Vegas R01, and held Fremont. A preview that used to additive-open every Vegas scene now keeps a neighborhood: about a 384 m disk on the 128 m grid, typically **25–49 cells** around one downtown camera instead of 725 Vegas scenes.
+The catalog is rebuilt from the current manifests, Ring 1 sector layouts, and any committed cell scene whose name encodes the 128 m grid. After merging realistic Fremont and the Ring 1 sectors, that is Vegas R00 + R01 plus held Fremont, including `Fremont_Cell_0_2`. A preview that used to additive-open every Vegas scene now keeps a neighborhood: about a 384 m disk on the 128 m grid, typically **25–49 cells** around one downtown camera instead of the full Vegas set.
 
 ### 2. Rendering / GPU
 
@@ -34,8 +34,8 @@ Measured catalog size after this commit: **767 cells** across Vegas R00, Vegas R
 | SRP Batcher | On | On (verified) |
 | PC renderer | Deferred | Forward+ (required by GPU Resident Drawer and many city lights) |
 | GPU Resident Drawer | Off | Instanced Drawing on PC, occlusion culling on, small-mesh screen % 1.5 |
-| GPU instancing | Off on shared `_Project` materials | On for 34 materials |
-| PC shadow distance / cascades | 50 m / 4 | 70 m / 4 |
+| GPU instancing | Off on older shared materials | On; Fremont PBR materials from main already instanced |
+| PC shadow distance / cascades | 50 m / 4, later 90 m from Fremont lighting | 90 m / 4 kept for the Fremont sun; Low/Medium presets drop this |
 | PC additional lights per object | 4 + shadows | 2, shadows off |
 | Mobile shadow distance / extra lights | 50 m / 4 | 35 m / 1 |
 | `City_Bootstrap` far clip | 2000 | 900 |
@@ -49,7 +49,7 @@ Occlusion culling is still an Editor bake. After streaming a downtown neighborho
 
 ### 3. Memory
 
-- Textures under `Assets/_Project`: max size 1024, mipmaps on, streaming mipmaps on, Read/Write off. Quality settings enable mipmap streaming (512 MB PC budget on High).
+- Textures under `Assets/_Project`: mipmaps and streaming mipmaps on, Read/Write off. Walls/props stay at 1024. Fremont asphalt/sidewalk maps keep the 2K size from the realistic-facade pass. Quality settings enable mipmap streaming (512 MB PC budget on High).
 - Audio: ambience / loops stream (`loadType: 2`); short SFX stay compressed in memory (`loadType: 1`).
 - FBX Read/Write was already off; the Editor menu re-checks models.
 - Character colors use `MaterialPropertyBlock` on shared materials. Accessory primitives share one instanced material.
