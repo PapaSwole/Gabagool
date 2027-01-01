@@ -159,6 +159,8 @@ namespace Gabagool.Editor
                 sp.slotIndex = i;
             }
 
+            CasinoSlotMachineMenu.PlaceSlotMachinesInSandbox(openScene: false);
+
             EditorSceneManager.SaveScene(scene, SandboxScenePath);
             AddSceneToBuildSettings(SandboxScenePath);
 
