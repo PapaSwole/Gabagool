@@ -1,5 +1,7 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Gabagool.Core;
 using Gabagool.Economy;
 using Gabagool.Networking;
@@ -23,6 +25,7 @@ namespace Gabagool.UI
             if (_swatchTex != null)
                 Destroy(_swatchTex);
         }
+        private bool _visible;
 
         private void EnsureStyles()
         {
@@ -60,8 +63,23 @@ namespace Gabagool.UI
             _swatchTex.Apply();
         }
 
+        private void Awake()
+        {
+            // Product menu flow keeps this overlay as a debug HUD. Direct play of a gameplay scene still shows it.
+            _visible = !GameFlow.ProductFlowActive && !GameFlow.IsMainMenuScene(SceneManager.GetActiveScene());
+        }
+
+        private void Update()
+        {
+            var kb = Keyboard.current;
+            if (kb != null && kb.f1Key.wasPressedThisFrame)
+                _visible = !_visible;
+        }
+
         private void OnGUI()
         {
+            if (!_visible) return;
+
             var net = GabagoolNetworkController.Instance;
             if (net == null) return;
 
@@ -87,7 +105,7 @@ namespace Gabagool.UI
                 : "Steam component not found";
 
             GUILayout.BeginArea(new Rect(16, 16, 360, 295), _boxStyle);
-            GUILayout.Label("GABAGOOL — Core Prototype", _headerStyle);
+            GUILayout.Label("GABAGOOL â€” Core Prototype", _headerStyle);
             GUILayout.Space(4);
 
             GUI.enabled = steamReady;
@@ -119,7 +137,7 @@ namespace Gabagool.UI
             }
             else
             {
-                if (GUILayout.Button("Host Game — Direct IP (Max 4 Players)", GUILayout.Height(34)))
+                if (GUILayout.Button("Host Game â€” Direct IP (Max 4 Players)", GUILayout.Height(34)))
                 {
                     net.StartHostSession();
                 }
@@ -130,7 +148,7 @@ namespace Gabagool.UI
                 _ipInput = GUILayout.TextField(_ipInput, GUILayout.Height(24));
                 GUILayout.EndHorizontal();
 
-                if (GUILayout.Button("Join Game — Direct IP", GUILayout.Height(32)))
+                if (GUILayout.Button("Join Game â€” Direct IP", GUILayout.Height(32)))
                 {
                     net.StartClientSession(_ipInput);
                 }
@@ -165,9 +183,10 @@ namespace Gabagool.UI
             int cash = (economy != null && localCompanyId >= 0) ? economy.GetCash(localCompanyId) : 0;
             int ownedCount = (economy != null && localCompanyId >= 0) ? economy.GetOwnedBusinessCount(localCompanyId) : 0;
             int incomePerTick = (economy != null && localCompanyId >= 0) ? economy.GetTotalIncomePerTick(localCompanyId) : 0;
-
             bool isSteamSession = net.ActiveTransportMode == TransportMode.Steam && SteamBootstrap.Instance != null && SteamBootstrap.Instance.CurrentLobbyId != 0;
-            float height = isSteamSession ? 265f : 215f;
+            var players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+            float height = (isSteamSession ? 290f : 240f) + 22f * Mathf.Max(1, players.Length) + 28f;
+
 
             GUILayout.BeginArea(new Rect(16, 16, 400, height), _boxStyle);
             GUILayout.Label($"GABAGOOL [{role}]  |  Players: {playerCount} / {GameConfig.MaxPlayers}", _headerStyle);
@@ -175,7 +194,8 @@ namespace Gabagool.UI
             GUILayout.Label($"Cash: ${cash:N0}  |  Businesses: {ownedCount} (+${incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)", _headerStyle);
             GUILayout.Label($"Camera: {camMode}  (Press V to toggle)", _labelStyle);
             GUILayout.Label("Move: WASD | Sprint: Shift | Jump: Space | Buy: E", _labelStyle);
-            GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor", _labelStyle);
+            GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor  |  F1 hides HUD", _labelStyle);
+            DrawPlayerList(players);
 
             if (isSteamSession)
             {
@@ -191,6 +211,8 @@ namespace Gabagool.UI
             if (GUILayout.Button("Disconnect", GUILayout.Height(26)))
             {
                 net.DisconnectSession();
+                if (GameFlow.ProductFlowActive)
+                    GameFlow.ReturnToMainMenu();
             }
 
             GUILayout.EndArea();
@@ -229,7 +251,7 @@ namespace Gabagool.UI
                 string ownerLabel = owner >= 0
                     ? $"Co. {owner}"
                     : $"${b.purchasePrice:N0}";
-                GUILayout.Label($"{b.businessName} — {ownerLabel} (+${b.incomePerTick}/5s)", _smallStyle);
+                GUILayout.Label($"{b.businessName} â€” {ownerLabel} (+${b.incomePerTick}/5s)", _smallStyle);
                 GUILayout.EndHorizontal();
             }
 
@@ -262,16 +284,16 @@ namespace Gabagool.UI
                     }
                     else
                     {
-                        text = $"{focused.businessName} — ${focused.purchasePrice:N0} (Need ${focused.purchasePrice - cash:N0} more)";
+                        text = $"{focused.businessName} â€” ${focused.purchasePrice:N0} (Need ${focused.purchasePrice - cash:N0} more)";
                     }
                 }
                 else if (focused.OwnerCompanyId.Value == localCompanyId)
                 {
-                    text = $"{focused.businessName} — Owned by You (+${focused.incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)";
+                    text = $"{focused.businessName} â€” Owned by You (+${focused.incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)";
                 }
                 else
                 {
-                    text = $"{focused.businessName} — Owned by {GameConfig.GetCompanyName(focused.OwnerCompanyId.Value)}";
+                    text = $"{focused.businessName} â€” Owned by {GameConfig.GetCompanyName(focused.OwnerCompanyId.Value)}";
                 }
             }
             else
@@ -291,6 +313,23 @@ namespace Gabagool.UI
                 GUILayout.Label(feedback, _smallStyle);
             }
             GUILayout.EndArea();
+        private void DrawPlayerList(PlayerController[] players)
+        {
+            GUILayout.Space(4);
+            GUILayout.Label("Player list:", _labelStyle);
+            if (players == null || players.Length == 0)
+            {
+                GUILayout.Label("  (spawning...)", _labelStyle);
+                return;
+            }
+
+            System.Array.Sort(players, (a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerController player = players[i];
+                string marker = player.IsOwner ? ">" : " ";
+                GUILayout.Label($" {marker} {player.GetDisplayName()}  [{GameConfig.GetCompanyName(player.CompanyId.Value)}]", _labelStyle);
+            }
         }
     }
 }

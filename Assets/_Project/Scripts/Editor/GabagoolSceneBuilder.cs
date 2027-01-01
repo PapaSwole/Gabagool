@@ -161,6 +161,8 @@ namespace Gabagool.Editor
 
             EditorSceneManager.SaveScene(scene, SandboxScenePath);
             AddSceneToBuildSettings(SandboxScenePath);
+            if (File.Exists("Assets/_Project/Scenes/MainMenu.unity"))
+                SetGameBuildSettings();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
