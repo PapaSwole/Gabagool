@@ -95,6 +95,8 @@ def validate_ring(ring_id: str) -> str:
     if scene_path.exists():
         scene = scene_path.read_text()
         check("SpawnPoint" in scene, "district scene has SpawnPoint")
+        check("SpawnPlaza" in scene, "district scene has SpawnPlaza")
+        check("Downtown Plaza" in scene, "district scene sign reads Downtown Plaza")
         check("FastTravel_Marker" in scene, "district scene has taxi FastTravel_Marker")
         for singleton in SINGLETONS:
             check(f"m_Name: {singleton}" not in scene, f"district scene has no {singleton}")

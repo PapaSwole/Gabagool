@@ -1696,11 +1696,137 @@
       "spawn": {
         "id": "downtown_spawn",
         "kind": "spawn",
-        "name": "downtown_spawn",
-        "x": -76.474,
+        "name": "Downtown Plaza",
+        "x": -35.932,
+        "y": 0.2,
+        "z": -14.566,
+        "yawDeg": -61.906,
+        "plazaId": "downtown_plaza",
+        "untilHomeOwned": true,
+        "slot0": {
+          "x": -30.801,
+          "y": 0.2,
+          "z": -19.289
+        }
+      },
+      "spawnPlaza": {
+        "id": "downtown_plaza",
+        "kind": "spawn_plaza",
+        "name": "Downtown Plaza",
+        "signText": "Downtown Plaza",
+        "street": "Fremont Street Experience",
+        "untilHomeOwned": true,
+        "defaultSpawn": true,
+        "x": -35.932,
         "y": 0.15,
-        "z": 16.644,
-        "yawDeg": 0.0
+        "z": -14.566,
+        "yawDeg": -61.906,
+        "widthMeters": 12.0,
+        "slotCount": 8,
+        "minClearanceMeters": 9.363,
+        "slots": [
+          {
+            "slot": 0,
+            "id": "spawn_slot_0",
+            "name": "SpawnSlot_0",
+            "x": -30.801,
+            "y": 0.2,
+            "z": -19.289,
+            "yawDeg": -61.906,
+            "clearanceMeters": 10.049,
+            "nearestBuilding": "Neon Plaza"
+          },
+          {
+            "slot": 1,
+            "id": "spawn_slot_1",
+            "name": "SpawnSlot_1",
+            "x": -34.771,
+            "y": 0.2,
+            "z": -17.17,
+            "yawDeg": -61.906,
+            "clearanceMeters": 12.863,
+            "nearestBuilding": "way_180250481"
+          },
+          {
+            "slot": 2,
+            "id": "spawn_slot_2",
+            "name": "SpawnSlot_2",
+            "x": -38.741,
+            "y": 0.2,
+            "z": -15.05,
+            "yawDeg": -61.906,
+            "clearanceMeters": 12.863,
+            "nearestBuilding": "way_180250481"
+          },
+          {
+            "slot": 3,
+            "id": "spawn_slot_3",
+            "name": "SpawnSlot_3",
+            "x": -42.711,
+            "y": 0.2,
+            "z": -12.931,
+            "yawDeg": -61.906,
+            "clearanceMeters": 12.863,
+            "nearestBuilding": "way_180250481"
+          },
+          {
+            "slot": 4,
+            "id": "spawn_slot_4",
+            "name": "SpawnSlot_4",
+            "x": -29.153,
+            "y": 0.2,
+            "z": -16.201,
+            "yawDeg": -61.906,
+            "clearanceMeters": 9.363,
+            "nearestBuilding": "way_180250481"
+          },
+          {
+            "slot": 5,
+            "id": "spawn_slot_5",
+            "name": "SpawnSlot_5",
+            "x": -33.123,
+            "y": 0.2,
+            "z": -14.082,
+            "yawDeg": -61.906,
+            "clearanceMeters": 9.363,
+            "nearestBuilding": "way_180250481"
+          },
+          {
+            "slot": 6,
+            "id": "spawn_slot_6",
+            "name": "SpawnSlot_6",
+            "x": -37.093,
+            "y": 0.2,
+            "z": -11.963,
+            "yawDeg": -61.906,
+            "clearanceMeters": 9.363,
+            "nearestBuilding": "way_180250481"
+          },
+          {
+            "slot": 7,
+            "id": "spawn_slot_7",
+            "name": "SpawnSlot_7",
+            "x": -41.063,
+            "y": 0.2,
+            "z": -9.844,
+            "yawDeg": -61.906,
+            "clearanceMeters": 9.363,
+            "nearestBuilding": "way_180250481"
+          }
+        ],
+        "sign": {
+          "x": -38.522,
+          "y": 0.0,
+          "z": -19.418,
+          "yawDeg": -61.906,
+          "text": "Downtown Plaza"
+        },
+        "previewCamera": {
+          "x": -27.11,
+          "y": 2.35,
+          "z": -19.275,
+          "yawDeg": -61.906
+        }
       }
     },
     {
@@ -1789,5 +1915,41 @@
       "east": -115.02,
       "helperHint": "Fill remaining cells in the valley bbox."
     }
-  ]
+  ],
+  "defaultSpawn": {
+    "id": "downtown_plaza",
+    "untilHomeOwned": true,
+    "street": "Fremont Street Experience",
+    "x": -35.932,
+    "y": 0.15,
+    "z": -14.566,
+    "slotCount": 8
+  },
+  "playerSpawns": {
+    "defaultUntilHomeOwned": "downtown_plaza",
+    "fallback": "downtown_plaza",
+    "note": "Houses are still facades. Until a player owns a home, spawn at Downtown Plaza. After a deed exists, Kota can fill homeSpawn per player and keep this plaza as the fallback.",
+    "players": [
+      {
+        "slot": 0,
+        "homeSpawn": null,
+        "fallback": "downtown_plaza"
+      },
+      {
+        "slot": 1,
+        "homeSpawn": null,
+        "fallback": "downtown_plaza"
+      },
+      {
+        "slot": 2,
+        "homeSpawn": null,
+        "fallback": "downtown_plaza"
+      },
+      {
+        "slot": 3,
+        "homeSpawn": null,
+        "fallback": "downtown_plaza"
+      }
+    ]
+  }
 }

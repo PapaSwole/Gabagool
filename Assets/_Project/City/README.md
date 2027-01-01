@@ -63,7 +63,7 @@ Runtime streaming lives in `Assets/_Project/City/Runtime/CityCellStreamer.cs`. R
 
 ## Verify in the Editor
 
-1. Open `City_Bootstrap.unity`, then additive-open `Fremont_District.unity` and the `Fremont_Cell_*` scenes.
+1. Open `City_Bootstrap.unity` and press Play. `CityStartLoader` loads the Ring 0 shell, `CityCellStreamer` brings in nearby Ring 0 cells, and held Fremont cells stay unloaded.
 2. Confirm commercial / tower / resort ground floors are hollow, residential and parking are solid, and resort slots each have a `RegisterPoint`.
 3. Walk a 1×2×1 m scale through a doorway. Confirm facade trim does not block the opening.
 4. Check LOD0 windows, storefronts, awnings, parapets, and rooftop clutter; walk far enough to see LOD1/LOD2.

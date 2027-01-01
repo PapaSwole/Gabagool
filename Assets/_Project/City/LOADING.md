@@ -89,7 +89,9 @@ The 1:1 city uses the geographic anchor `36.17005, -115.14155` as world origin. 
 | Ring 0 shell | `Vegas_R00_District` | `Assets/_Project/City/Vegas/Vegas_R00/Vegas_R00_District.unity` |
 | Ring 0 cell | `Vegas_R00_Cell_{x}_{z}` | `Assets/_Project/City/Vegas/Vegas_R00/Cells/Vegas_R00_Cell_{x}_{z}.unity` |
 
-`Vegas_R00_District` contains `SpawnPoint`, taxi `FastTravel_Marker`, and `TransitStop_Marker`. It has no camera, lights, volume, EventSystem, or NetworkManager.
+`Vegas_R00_District` contains `SpawnPlaza` (8 `SpawnSlot_*` markers and a `Downtown Plaza` sign), `SpawnPoint`, taxi `FastTravel_Marker`, and `TransitStop_Marker`. It has no camera, lights, volume, EventSystem, or NetworkManager.
+
+Start-load contract: `Assets/_Project/City/Data/city_load_config.json`. City start loads Ring 0 only. Held Fremont cells stay unloaded because they overlap the same downtown ground. Until a player owns a home, spawn at `downtown_plaza` on the Fremont Street Experience. `vegas_manifest.json` `playerSpawns` keeps a per-player `homeSpawn` that falls back to the plaza.
 
 Host: keep every occupied Ring 0 cell loaded. Client: load only the local player's nearby cells. Full cell AABBs and later ring plan: `Assets/_Project/City/Data/vegas_manifest.json`. Helper split rules: `Assets/_Project/City/Vegas/README.md`.
 
@@ -103,4 +105,4 @@ Host: keep every occupied Ring 0 cell loaded. Client: load only the local player
 - Drop-in: `Tools > Gabagool > Performance > Install Streamer In Open Scene`.
 - Details, budgets, and profiling: `Assets/_Project/PERFORMANCE.md`.
 
-Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood.
+Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood. `CityCellStreamer.includeFremont` stays false at start so held Fremont cells do not overlap Ring 0.

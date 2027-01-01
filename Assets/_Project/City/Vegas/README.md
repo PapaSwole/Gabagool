@@ -19,6 +19,13 @@ Start at the base and work outward. Finish a ring before opening the next one.
 
 Exact bounds, cell lists, spawn, and taxi/transit markers live in `Assets/_Project/City/Data/vegas_manifest.json`.
 
+Default spawn until a player owns a home is `downtown_plaza` on the Fremont Street Experience, about 38 m southwest of the world origin. The plaza has 8 slots. Rebuild it with:
+
+```bash
+python3 Tools/CityPipeline/vegas/rebuild_vegas.py --ring ring00 --plaza-only
+python3 Tools/CityPipeline/vegas/validate_spawn.py
+```
+
 ## Cell grid
 
 Cells are 128 m. Cell `(x, z)` covers:

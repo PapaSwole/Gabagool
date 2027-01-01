@@ -25,7 +25,9 @@ from emit_unity import (  # noqa: E402
     write_prefab,
     write_scene,
 )
+from emit_plaza import emit_district_shell, patch_bootstrap_camera, patch_manifest, write_load_config  # noqa: E402
 from fetch_ring import load_config, ring_by_id  # noqa: E402
+from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -278,17 +280,24 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
         guid = write_prefab(rel, yaml)
         enterable_prefabs[b["id"]] = (guid, go, tr)
 
-    # Ring shell: spawn, taxi, transit. No camera/lights/network.
-    shell = SceneBuilder()
-    root = shell.empty(f"{cap}_District", 0)
-    ft = layout["fastTravel"]
-    guid, go, tr = wrappers["FastTravel_Marker"]
-    shell.add_prefab(root, guid, go, tr, "FastTravel_Marker", (ft["x"], ft["y"], ft["z"]), ft["yawDeg"])
-    transit = layout["transitStop"]
-    shell.add_prefab(root, guid, go, tr, "TransitStop_Marker", (transit["x"], transit["y"], transit["z"]), transit["yawDeg"])
-    spawn = layout["spawn"]
-    shell.empty("SpawnPoint", root, pos=(spawn["x"], 0.2, spawn["z"]))
-    write_scene(f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity", shell.dump())
+    # Ring shell: plaza spawn, taxi, transit. No camera/lights/network.
+    if layout.get("ringId") == "ring00" or not layout.get("spawnPlaza"):
+        if not layout.get("spawnPlaza"):
+            plaza = build_spawn_plaza(layout)
+            layout["spawnPlaza"] = plaza
+            layout["spawn"] = default_spawn_from_plaza(plaza)
+        emit_district_shell(layout, cap)
+    else:
+        shell = SceneBuilder()
+        root = shell.empty(f"{cap}_District", 0)
+        ft = layout["fastTravel"]
+        guid, go, tr = wrappers["FastTravel_Marker"]
+        shell.add_prefab(root, guid, go, tr, "FastTravel_Marker", (ft["x"], ft["y"], ft["z"]), ft["yawDeg"])
+        transit = layout["transitStop"]
+        shell.add_prefab(root, guid, go, tr, "TransitStop_Marker", (transit["x"], transit["y"], transit["z"]), transit["yawDeg"])
+        spawn = layout["spawn"]
+        shell.empty("SpawnPoint", root, pos=(spawn["x"], 0.2, spawn["z"]))
+        write_scene(f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity", shell.dump())
 
     cells = {}
     def bucket(cx, cz):
@@ -422,6 +431,10 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
         })
 
     write_vegas_manifest(cfg, layout, cell_records, cap)
+    if layout.get("spawnPlaza"):
+        patch_manifest(layout, layout["spawnPlaza"])
+        write_load_config(layout["spawnPlaza"])
+        patch_bootstrap_camera(layout["spawnPlaza"])
     print(f"Emitted {cap}: {len(cell_records)} cells, {len(enterable_prefabs)} enterable prefabs")
 
 
@@ -448,6 +461,8 @@ def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None
             item["fastTravel"] = layout["fastTravel"]
             item["transitStop"] = layout["transitStop"]
             item["spawn"] = layout["spawn"]
+            if layout.get("spawnPlaza"):
+                item["spawnPlaza"] = layout["spawnPlaza"]
         elif ring["id"] in existing_rings:
             item = existing_rings[ring["id"]]
         else:
