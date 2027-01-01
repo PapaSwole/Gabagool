@@ -1,13 +1,19 @@
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using Gabagool.Casino;
 using Gabagool.Core;
+using Gabagool.NPC;
+using Gabagool.Save;
 
 namespace Gabagool.Economy
 {
-    public class CompanyEconomyManager : NetworkBehaviour
+    public class CompanyEconomyManager : NetworkBehaviour, ICasinoWallet, ISaveable
     {
         public static CompanyEconomyManager Instance { get; private set; }
+
+        public const int CustomerVisitPayout = 25;
 
         [Header("Economy Settings")]
         public int startingCash = GameConfig.StartingCash;
@@ -17,6 +23,9 @@ namespace Gabagool.Economy
         private float _tickTimer;
 
         public event Action<int, int> OnCompanyCashChanged;
+
+        public string SaveKey => "economy.companies";
+        public int RestoreOrder => 10;
 
         private void Awake()
         {
@@ -30,6 +39,8 @@ namespace Gabagool.Economy
 
         public override void OnDestroy()
         {
+            CustomerVisitEvents.OnCustomerVisit -= HandleCustomerVisit;
+            CasinoWallet.Unbind(this);
             _companyCash.OnListChanged -= HandleCashListChanged;
             _companyCash.Dispose();
             if (Instance == this)
@@ -50,12 +61,16 @@ namespace Gabagool.Economy
                     _companyCash.Add(startingCash);
                 }
                 _tickTimer = 0f;
+                CasinoWallet.Bind(this);
+                CustomerVisitEvents.OnCustomerVisit += HandleCustomerVisit;
                 Debug.Log($"[Gabagool][Economy] ServerInitialized companies={GameConfig.MaxPlayers} startingCash={startingCash} tickInterval={incomeTickInterval}s");
             }
         }
 
         public override void OnNetworkDespawn()
         {
+            CustomerVisitEvents.OnCustomerVisit -= HandleCustomerVisit;
+            CasinoWallet.Unbind(this);
             _companyCash.OnListChanged -= HandleCashListChanged;
             base.OnNetworkDespawn();
         }
@@ -65,6 +80,38 @@ namespace Gabagool.Economy
             if (changeEvent.Index >= 0 && changeEvent.Index < _companyCash.Count)
             {
                 OnCompanyCashChanged?.Invoke(changeEvent.Index, _companyCash[changeEvent.Index]);
+            }
+        }
+
+        private void HandleCustomerVisit(string buildingId)
+        {
+            if (!IsServer || !IsSpawned || string.IsNullOrEmpty(buildingId))
+                return;
+
+            // Map Building_01..Building_04 -> businessIndex 0..3
+            int targetIndex = -1;
+            if (buildingId.StartsWith("Building_", StringComparison.OrdinalIgnoreCase))
+            {
+                if (int.TryParse(buildingId.Substring("Building_".Length), out int parsed) && parsed >= 1)
+                    targetIndex = parsed - 1;
+            }
+            if (targetIndex < 0)
+                return;
+
+            var businesses = BusinessProperty.All;
+            for (int i = 0; i < businesses.Count; i++)
+            {
+                BusinessProperty b = businesses[i];
+                if (b != null && b.IsSpawned && b.businessIndex == targetIndex)
+                {
+                    int owner = b.OwnerCompanyId.Value;
+                    if (owner >= 0 && owner < _companyCash.Count)
+                    {
+                        Credit(owner, CustomerVisitPayout);
+                        Debug.Log($"[Gabagool][Economy] CustomerVisitPayout buildingId={buildingId} owner={owner} payout={CustomerVisitPayout} newCash={_companyCash[owner]}");
+                    }
+                    break;
+                }
             }
         }
 
@@ -130,6 +177,24 @@ namespace Gabagool.Economy
             return true;
         }
 
+        // ICasinoWallet implementation
+        public int GetBalance(int companyId) => GetCash(companyId);
+
+        public bool TryDebit(int companyId, int amount)
+        {
+            if (amount <= 0) return false;
+            return TrySpendCashServer(companyId, amount);
+        }
+
+        public void Credit(int companyId, int amount)
+        {
+            if (!IsServer || !IsSpawned) return;
+            if (amount <= 0) return;
+            if (companyId < 0 || companyId >= _companyCash.Count) return;
+
+            _companyCash[companyId] = _companyCash[companyId] + amount;
+        }
+
         public int GetOwnedBusinessCount(int companyId)
         {
             if (companyId < 0) return 0;
@@ -154,6 +219,79 @@ namespace Gabagool.Economy
                     total += businesses[i].incomePerTick;
             }
             return total;
+        }
+
+        // ISaveable implementation (host only)
+        public string CaptureJson()
+        {
+            var dto = new EconomySaveDto();
+            dto.companyCash = new int[_companyCash.Count];
+            for (int i = 0; i < _companyCash.Count; i++)
+                dto.companyCash[i] = _companyCash[i];
+
+            var businesses = BusinessProperty.All;
+            var owners = new List<BusinessOwnerEntry>(businesses.Count);
+            for (int i = 0; i < businesses.Count; i++)
+            {
+                if (businesses[i] != null)
+                {
+                    owners.Add(new BusinessOwnerEntry
+                    {
+                        businessIndex = businesses[i].businessIndex,
+                        ownerCompanyId = businesses[i].OwnerCompanyId.Value
+                    });
+                }
+            }
+            dto.businesses = owners.ToArray();
+            return JsonUtility.ToJson(dto);
+        }
+
+        public void RestoreJson(string json)
+        {
+            if (!IsServer || !IsSpawned || string.IsNullOrEmpty(json))
+                return;
+
+            var dto = JsonUtility.FromJson<EconomySaveDto>(json);
+            if (dto == null) return;
+
+            if (dto.companyCash != null)
+            {
+                int count = Mathf.Min(dto.companyCash.Length, _companyCash.Count);
+                for (int i = 0; i < count; i++)
+                    _companyCash[i] = dto.companyCash[i];
+            }
+
+            if (dto.businesses != null)
+            {
+                var businesses = BusinessProperty.All;
+                for (int i = 0; i < dto.businesses.Length; i++)
+                {
+                    var entry = dto.businesses[i];
+                    for (int j = 0; j < businesses.Count; j++)
+                    {
+                        if (businesses[j] != null && businesses[j].businessIndex == entry.businessIndex)
+                        {
+                            businesses[j].OwnerCompanyId.Value = entry.ownerCompanyId;
+                            break;
+                        }
+                    }
+                }
+            }
+            Debug.Log("[Gabagool][Economy] Restored company cash and business ownership from save.");
+        }
+
+        [Serializable]
+        private class EconomySaveDto
+        {
+            public int[] companyCash;
+            public BusinessOwnerEntry[] businesses;
+        }
+
+        [Serializable]
+        private class BusinessOwnerEntry
+        {
+            public int businessIndex;
+            public int ownerCompanyId;
         }
     }
 }
