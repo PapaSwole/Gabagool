@@ -61,6 +61,9 @@ namespace Gabagool.Player
 
             CompanyId.OnValueChanged += OnCompanyIdChanged;
 
+            if (IsOwner && !IsServer)
+                StartCoroutine(PreserveClientSpawn(transform.position, transform.rotation));
+
             if (IsServer)
             {
                 int slot = GabagoolNetworkController.Instance != null
@@ -86,6 +89,37 @@ namespace Gabagool.Player
             }
 
             Debug.Log($"[Gabagool] PlayerSpawned clientId={OwnerClientId} isOwner={IsOwner} companyId={CompanyId.Value} pos={transform.position}");
+        }
+
+        private System.Collections.IEnumerator PreserveClientSpawn(Vector3 spawnPosition, Quaternion spawnRotation)
+        {
+            float deadline = Time.realtimeSinceStartup + 2f;
+            Vector3 last = transform.position;
+            while (IsSpawned && Time.realtimeSinceStartup < deadline)
+            {
+                yield return new WaitForEndOfFrame();
+                if (!IsSpawned) yield break;
+
+                Vector3 current = transform.position;
+                if ((current - last).sqrMagnitude > 4f)
+                {
+                    Debug.Log($"[Gabagool] ClientPositionJump clientId={OwnerClientId} from={last} to={current}");
+                    bool nearOrigin = new Vector2(current.x, current.z).sqrMagnitude < 1f;
+                    bool spawnAwayFromOrigin = new Vector2(spawnPosition.x, spawnPosition.z).sqrMagnitude > 4f;
+                    if (nearOrigin && spawnAwayFromOrigin)
+                    {
+                        _cc.enabled = false;
+                        transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+                        _cc.enabled = true;
+                        var nt = GetComponent<Unity.Netcode.Components.NetworkTransform>();
+                        if (nt != null)
+                            nt.Teleport(spawnPosition, spawnRotation, transform.localScale);
+                        _verticalVelocity = 0f;
+                        Debug.Log($"[Gabagool] ClientSpawnRestored clientId={OwnerClientId} pos={transform.position}");
+                    }
+                }
+                last = transform.position;
+            }
         }
 
         public override void OnNetworkDespawn()

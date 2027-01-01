@@ -5,8 +5,8 @@ This guide explains how to open the project, playtest locally on one PC or over 
 ## 1. Open the Project & Press Play
 1. Open **Unity Hub** and open the project at `C:\Dev\Gabagool` (Unity **6000.7.1f1** / Unity 6.7).
 2. In the **Project** window at the bottom, open:
-   `Assets/_Project/Scenes/Sandbox_Core.unity`
-   *(If you ever want to regenerate the scene or Player prefab, click **Gabagool > Build Core Sandbox Scene**.)*
+   `Assets/_Project/Scenes/Block01_Play.unity`
+   This is the main city block, and it is the first scene in the built game. The earlier test street is still available at `Assets/_Project/Scenes/Sandbox_Core.unity`. If the partner changes `Block01_Environment.unity`, click **Gabagool > Build Block01 Play Scene** to refresh the playable copy.
 3. Press **Play**.
 4. In the top-left overlay, choose **Host** (either **Host Steam Lobby** if Steam is running, or uncheck **Use Steam** and click **Host Game â€” Direct IP**). You will spawn on the sidewalk as **Company 0 (Gold)**.
 

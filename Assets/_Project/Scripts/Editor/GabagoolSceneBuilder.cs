@@ -16,7 +16,7 @@ using Gabagool.UI;
 
 namespace Gabagool.Editor
 {
-    public static class GabagoolSceneBuilder
+    public static partial class GabagoolSceneBuilder
     {
         private const string PrefabsFolder = "Assets/_Project/Prefabs";
         private const string MaterialsFolder = "Assets/_Project/Materials";
@@ -43,6 +43,12 @@ namespace Gabagool.Editor
             string buildDir = "C:/Dev/GabagoolBuilds";
             Directory.CreateDirectory(buildDir);
             string exePath = Path.Combine(buildDir, "Gabagool.exe");
+
+            if (File.Exists(Block01EnvironmentPath) && File.Exists(Block01PlayPath))
+            {
+                BuildBlock01WindowsDevBatch();
+                return;
+            }
 
             var options = new BuildPlayerOptions
             {
@@ -360,6 +366,8 @@ namespace Gabagool.Editor
                     scenes.Add(existing);
             }
             EditorBuildSettings.scenes = scenes.ToArray();
+            if (File.Exists(Block01PlayPath))
+                SetGameBuildSettings();
         }
     }
 }
