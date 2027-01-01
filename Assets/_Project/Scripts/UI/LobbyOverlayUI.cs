@@ -1,5 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Gabagool.Core;
 using Gabagool.Networking;
 using Gabagool.Player;
@@ -13,6 +15,7 @@ namespace Gabagool.UI
         private GUIStyle _boxStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _labelStyle;
+        private bool _visible;
 
         private void EnsureStyles()
         {
@@ -35,8 +38,23 @@ namespace Gabagool.UI
             };
         }
 
+        private void Awake()
+        {
+            // Product menu flow keeps this overlay as a debug HUD. Direct play of a gameplay scene still shows it.
+            _visible = !GameFlow.ProductFlowActive && !GameFlow.IsMainMenuScene(SceneManager.GetActiveScene());
+        }
+
+        private void Update()
+        {
+            var kb = Keyboard.current;
+            if (kb != null && kb.f1Key.wasPressedThisFrame)
+                _visible = !_visible;
+        }
+
         private void OnGUI()
         {
+            if (!_visible) return;
+
             var net = GabagoolNetworkController.Instance;
             if (net == null) return;
 
@@ -131,14 +149,16 @@ namespace Gabagool.UI
                 : "Third-Person";
 
             bool isSteamSession = net.ActiveTransportMode == TransportMode.Steam && SteamBootstrap.Instance != null && SteamBootstrap.Instance.CurrentLobbyId != 0;
-            float height = isSteamSession ? 235f : 185f;
+            var players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+            float height = (isSteamSession ? 235f : 185f) + 22f * Mathf.Max(1, players.Length) + 28f;
 
             GUILayout.BeginArea(new Rect(16, 16, 380, height), _boxStyle);
             GUILayout.Label($"GABAGOOL [{role}]  |  Players: {playerCount} / {GameConfig.MaxPlayers}", _headerStyle);
             GUILayout.Label($"Transport: {net.ActiveTransportMode}  |  Company: {companyText}", _labelStyle);
             GUILayout.Label($"Camera: {camMode}  (Press V to toggle)", _labelStyle);
             GUILayout.Label("Move: WASD | Sprint: Shift | Jump: Space", _labelStyle);
-            GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor", _labelStyle);
+            GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor  |  F1 hides HUD", _labelStyle);
+            DrawPlayerList(players);
 
             if (isSteamSession)
             {
@@ -154,9 +174,30 @@ namespace Gabagool.UI
             if (GUILayout.Button("Disconnect", GUILayout.Height(26)))
             {
                 net.DisconnectSession();
+                if (GameFlow.ProductFlowActive)
+                    GameFlow.ReturnToMainMenu();
             }
 
             GUILayout.EndArea();
+        }
+
+        private void DrawPlayerList(PlayerController[] players)
+        {
+            GUILayout.Space(4);
+            GUILayout.Label("Player list:", _labelStyle);
+            if (players == null || players.Length == 0)
+            {
+                GUILayout.Label("  (spawning...)", _labelStyle);
+                return;
+            }
+
+            System.Array.Sort(players, (a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+            for (int i = 0; i < players.Length; i++)
+            {
+                PlayerController player = players[i];
+                string marker = player.IsOwner ? ">" : " ";
+                GUILayout.Label($" {marker} {player.GetDisplayName()}  [{GameConfig.GetCompanyName(player.CompanyId.Value)}]", _labelStyle);
+            }
         }
     }
 }
