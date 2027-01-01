@@ -57,7 +57,7 @@ Occlusion culling is still an Editor bake. After streaming a downtown neighborho
 
 ### 4. Quality tiers
 
-`CityQualityPresets.Apply(Low|Medium|High)` sets additional-light counts, a global `ShadowsVolumeOverride` (max distance + cascades), streaming radius, layer culls, and mipmap limits. PlayerPrefs key: `Gabagool.CityQualityTier`. URP 17.7 no longer exposes a writable `shadowDistance` on the pipeline asset, so runtime tiers drive the Shadows volume instead.
+`CityQualityPresets.Apply(Low|Medium|High)` sets additional-light counts, shadow distance, and cascade count on a runtime copy of the active URP asset, plus streaming radius, layer culls, and mipmap limits. PlayerPrefs key: `Gabagool.CityQualityTier`. The copy is assigned to `QualitySettings.renderPipeline` so the project URP asset is not dirtied, and the original asset is restored when the player quits.
 
 The existing settings menu has no quality row. Adding one needs `SettingsPanel` / `GameSettings` under `Assets/_Project/Scripts/`, which this pass must not edit. Kota can hook:
 

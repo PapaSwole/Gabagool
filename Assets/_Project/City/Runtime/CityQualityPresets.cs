@@ -105,34 +105,55 @@ namespace Gabagool.City
 
         private static void ApplyUrp(float shadowDistance, int cascades, int additionalLights)
         {
-            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            UniversalRenderPipelineAsset urp = EnsureRuntimePipelineCopy();
             if (urp == null)
                 return;
 
             urp.maxAdditionalLightsCount = additionalLights;
-            ApplyShadowVolume(shadowDistance, cascades);
+            urp.shadowDistance = shadowDistance;
+            urp.shadowCascadeCount = cascades;
         }
 
-        private static Volume _shadowVolume;
+        private static RenderPipelineAsset _originalPipeline;
+        private static UniversalRenderPipelineAsset _runtimePipeline;
+        private static bool _restoreHooked;
 
-        private static void ApplyShadowVolume(float shadowDistance, int cascades)
+        private static UniversalRenderPipelineAsset EnsureRuntimePipelineCopy()
         {
-            if (_shadowVolume == null)
+            if (_runtimePipeline != null)
+                return _runtimePipeline;
+
+            var current = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (current == null)
+                current = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+            if (current == null)
+                return null;
+
+            _originalPipeline = QualitySettings.renderPipeline != null
+                ? QualitySettings.renderPipeline
+                : GraphicsSettings.defaultRenderPipeline;
+            _runtimePipeline = Object.Instantiate(current);
+            _runtimePipeline.name = current.name + " (Runtime)";
+            QualitySettings.renderPipeline = _runtimePipeline;
+
+            if (!_restoreHooked)
             {
-                var go = new GameObject("CityShadowVolume");
-                Object.DontDestroyOnLoad(go);
-                _shadowVolume = go.AddComponent<Volume>();
-                _shadowVolume.isGlobal = true;
-                _shadowVolume.priority = 80f;
-                _shadowVolume.profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                _shadowVolume.profile.Add<ShadowsVolumeOverride>(true);
+                Application.quitting += RestoreOriginalPipeline;
+                _restoreHooked = true;
             }
 
-            if (_shadowVolume.profile != null &&
-                _shadowVolume.profile.TryGet(out ShadowsVolumeOverride shadows))
+            return _runtimePipeline;
+        }
+
+        private static void RestoreOriginalPipeline()
+        {
+            if (_originalPipeline != null)
+                QualitySettings.renderPipeline = _originalPipeline;
+
+            if (_runtimePipeline != null)
             {
-                shadows.maxShadowDistance.Override(shadowDistance);
-                shadows.cascadeCount.Override(cascades);
+                Object.Destroy(_runtimePipeline);
+                _runtimePipeline = null;
             }
         }
     }
