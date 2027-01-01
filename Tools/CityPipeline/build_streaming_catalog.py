@@ -21,8 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Assets/_Project/City/Data"
-OUT_DIR = ROOT / "Assets/_Project/City/Resources/GabagoolCity"
+OUT_DIR = ROOT / "Assets/StreamingAssets/GabagoolCity"
 OUT_PATH = OUT_DIR / "streaming_catalog.json"
+LEGACY_RESOURCES_PATH = ROOT / "Assets/_Project/City/Resources/GabagoolCity/streaming_catalog.json"
 CELL_SIZE = 128.0
 
 

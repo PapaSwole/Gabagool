@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 namespace Gabagool.City
@@ -86,20 +87,35 @@ namespace Gabagool.City
     public static class CityStreamingCatalog
     {
         public const string ResourcesPath = "GabagoolCity/streaming_catalog";
+        public const string StreamingRelativePath = "GabagoolCity/streaming_catalog.json";
 
         public static CityStreamingCatalogData Load(TextAsset overrideAsset = null)
         {
-            TextAsset asset = overrideAsset;
-            if (asset == null)
-                asset = Resources.Load<TextAsset>(ResourcesPath);
+            string json = null;
+            if (overrideAsset != null)
+                json = overrideAsset.text;
 
-            if (asset == null || string.IsNullOrEmpty(asset.text))
+            if (string.IsNullOrEmpty(json))
+            {
+                string streamingPath = Path.Combine(Application.streamingAssetsPath, StreamingRelativePath);
+                if (File.Exists(streamingPath))
+                    json = File.ReadAllText(streamingPath);
+            }
+
+            if (string.IsNullOrEmpty(json))
+            {
+                TextAsset asset = Resources.Load<TextAsset>(ResourcesPath);
+                if (asset != null)
+                    json = asset.text;
+            }
+
+            if (string.IsNullOrEmpty(json))
             {
                 Debug.LogError("[Gabagool.City] streaming_catalog.json is missing. Run Tools > Gabagool > Performance > Rebuild Streaming Catalog.");
                 return null;
             }
 
-            CityStreamingCatalogData data = JsonUtility.FromJson<CityStreamingCatalogData>(asset.text);
+            CityStreamingCatalogData data = JsonUtility.FromJson<CityStreamingCatalogData>(json);
             if (data == null || data.districts == null)
             {
                 Debug.LogError("[Gabagool.City] streaming_catalog.json failed to parse.");

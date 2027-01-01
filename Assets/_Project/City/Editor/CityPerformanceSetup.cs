@@ -117,6 +117,9 @@ public static class CityPerformanceSetup
         EditorUtility.DisplayDialog("Gabagool Performance", "URP, quality streaming, and city layers applied.", "OK");
     }
 
+    [MenuItem("Tools/Gabagool/Performance/Quality/Potato")]
+    public static void ApplyPotato() { CityQualityPresets.Apply(CityQualityTier.Potato); }
+
     [MenuItem("Tools/Gabagool/Performance/Quality/Low")]
     public static void ApplyLow() { CityQualityPresets.Apply(CityQualityTier.Low); }
 
