@@ -69,4 +69,6 @@ Every ring gets dressing from the shared pipeline:
 - Street lights along roads
 - Hydrants, benches, trash cans, bus stops, downtown parking meters, palms, newspaper boxes
 
-Dressing wrappers live in `Assets/_Project/City/Prefabs/VegasDressing/` with a `Visual` child and `ArtSwapPoint`. CC0 `Art_*` street pieces can replace `Visual` later. GPU instancing and LODGroups still need an Editor pass on the imported prefabs.
+Dressing wrappers live in `Assets/_Project/City/Prefabs/VegasDressing/` with a `Visual` child and `ArtSwapPoint`. CC0 `Art_*` street pieces can replace `Visual` later.
+
+Shared city materials now enable GPU instancing. Small dressing and street lights use layer cull distances from `CityRenderBudget` instead of per-prefab LODGroups. Regenerated dressing/buildings emit Batching Static (`OBSTACLE_BATCHED`). Runtime streaming and profiling: `Assets/_Project/PERFORMANCE.md`.

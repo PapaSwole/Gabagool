@@ -14,6 +14,10 @@ from emit_ring import emit_ring  # noqa: E402
 from fetch_ring import fetch_ring  # noqa: E402
 from validate_ring import validate_ring  # noqa: E402
 
+PIPELINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PIPELINE))
+from build_streaming_catalog import main as build_streaming_catalog  # noqa: E402
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Rebuild a Gabagool Vegas 1:1 ring.")
@@ -28,6 +32,7 @@ def main() -> int:
         emit_ring(args.ring, layout)
     report = validate_ring(args.ring)
     print(report)
+    build_streaming_catalog()
     return 0 if "FAIL:" not in report else 1
 
 

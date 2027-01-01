@@ -14,10 +14,10 @@ namespace Gabagool.Characters
         {
             Appearance = look;
             if (VisualRoot != null)
-                Destroy(VisualRoot);
+                CharacterVisualPool.Return(VisualRoot);
 
             HidePlaceholderBodies();
-            VisualRoot = CharacterModularAssembler.Build(look, catalog, transform);
+            VisualRoot = CharacterVisualPool.Rent(look, catalog, transform);
             if (VisualRoot == null)
                 return;
 
@@ -26,6 +26,15 @@ namespace Gabagool.Characters
             if (locomotion == null)
                 locomotion = VisualRoot.AddComponent<CharacterLocomotionAnimator>();
             locomotion.Bind(animator, catalog);
+        }
+
+        private void OnDestroy()
+        {
+            if (VisualRoot != null)
+            {
+                CharacterVisualPool.Return(VisualRoot);
+                VisualRoot = null;
+            }
         }
 
         public Renderer[] CollectRenderers()

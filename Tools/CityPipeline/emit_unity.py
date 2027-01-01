@@ -26,6 +26,9 @@ MAT = {
 CUBE = "{fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}"
 WALKABLE = 127
 OBSTACLE = 119
+# BatchingStatic (8) on top of obstacle flags so regenerated dressing/buildings
+# stay eligible for static batching when GPU Resident Drawer is unavailable.
+OBSTACLE_BATCHED = 127
 WALL = 0.3
 FLOOR_T = 0.2
 ROOF_T = 0.3
@@ -403,7 +406,7 @@ def build_solid_visual(pb, visual, width, depth, height):
 def build_building_prefab(building: dict, door_w: float, door_h: float) -> tuple[str, int, int]:
     name = f"Bld_{building['id']}"
     pb = PrefabBuilder(name)
-    root = pb.empty(name, 0, static=OBSTACLE)
+    root = pb.empty(name, 0, static=OBSTACLE_BATCHED)
     visual = pb.empty("Visual", root)
     pb.empty("ArtSwapPoint", root)
     w, d, h = building["width"], building["depth"], building["height"]

@@ -90,3 +90,15 @@ The 1:1 city uses the geographic anchor `36.17005, -115.14155` as world origin. 
 `Vegas_R00_District` contains `SpawnPoint`, taxi `FastTravel_Marker`, and `TransitStop_Marker`. It has no camera, lights, volume, EventSystem, or NetworkManager.
 
 Host: keep every occupied Ring 0 cell loaded. Client: load only the local player's nearby cells. Full cell AABBs and later ring plan: `Assets/_Project/City/Data/vegas_manifest.json`. Helper split rules: `Assets/_Project/City/Vegas/README.md`.
+
+## Runtime cell streaming
+
+`Assets/_Project/City/Runtime/CityCellStreamer.cs` is the city-owned implementation of the contract above. It reads `Assets/_Project/City/Resources/GabagoolCity/streaming_catalog.json` (Ring 0 manifest cells, Ring 1 sector layouts, optional Fremont) and additive-loads / unloads cells by distance, with hysteresis and a per-frame load budget.
+
+- Host / standalone: cells around every player and camera.
+- Client: cells around the local player and local cameras only.
+- Kota API: `CityCellStreamer.Instance.RegisterAnchor`, `SetLoadRadius`, `IsCellLoaded`.
+- Drop-in: `Tools > Gabagool > Performance > Install Streamer In Open Scene`.
+- Details, budgets, and profiling: `Assets/_Project/PERFORMANCE.md`.
+
+Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood.

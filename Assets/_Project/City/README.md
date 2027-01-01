@@ -56,6 +56,8 @@ Gray-block buildings and the taxi marker are wrapper prefabs. Gameplay markers (
 
 Cells are 128 m. Each occupied cell is its own additive scene. The district shell stays loaded while any cell of that district is loaded.
 
+Runtime streaming lives in `Assets/_Project/City/Runtime/CityCellStreamer.cs`. Rebuild the catalog with `python3 Tools/CityPipeline/build_streaming_catalog.py` or **Tools > Gabagool > Performance > Rebuild Streaming Catalog**. See `Assets/_Project/PERFORMANCE.md`.
+
 ## Verify in the Editor
 
 1. Open `City_Bootstrap.unity`, then additive-open `Fremont_District.unity` and the `Fremont_Cell_*` scenes.
