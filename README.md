@@ -96,6 +96,7 @@ A ring of large, flat purchasable land plots outside the Las Vegas highway perim
   - Hire NPC employees (cashiers, stockers), inventory boxes/restocking, daily economy tick, Bank & Mafia backroom teller UIs, Mafia Enforcer spawning, `Tab` Leaderboard UI.
 - **Phase 3 — Real Las Vegas District & Procedural Interiors:**
   - Import Fremont Street / Downtown GIS/OSM footprints, implement grid-based procedural interior generator + delta save/load system + split-party interior unloading.
+  - First district graybox and pipeline: `Assets/_Project/City/README.md`.
 - **Phase 4 — Full City Scaling, Desert Endgame & Steam Release:**
   - Crowd optimization (DOTS/Ghost Relevancy/relevancy culling), Mojave Desert plots + modular prefabs, Steamworks integration (App ID `480` → Steam Direct + SteamPipe closed playtest).
 
