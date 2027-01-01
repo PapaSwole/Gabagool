@@ -79,6 +79,8 @@ namespace Gabagool.Editor
             SceneManager.MoveGameObjectToScene(monitor, play);
             monitor.AddComponent<Block01PlayMonitor>();
 
+            TimeOfDaySceneBuilder.EnsureRigInOpenScene();
+
             EditorSceneManager.SaveScene(play, Block01PlayPath);
             SetGameBuildSettings();
             AssetDatabase.SaveAssets();
