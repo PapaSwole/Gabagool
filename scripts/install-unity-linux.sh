@@ -91,7 +91,7 @@ already_installed() {
   local reported
   reported="$("$UNITY_EDITOR" -version 2>/dev/null || true)"
   [[ "$reported" == *"$UNITY_VERSION"* ]] || return 1
-  [[ -d "${UNITY_ROOT}/Editor/Data/PlaybackEngines/LinuxStandaloneSupport" ]] || return 1
+  [[ -d "${UNITY_ROOT}/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/Variations/linux64_player_nondevelopment_il2cpp" || -d "${UNITY_ROOT}/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/Variations/linux64_player_development_il2cpp" ]] || return 1
   return 0
 }
 
@@ -117,7 +117,7 @@ install_editor() {
 
 install_linux_il2cpp() {
   local dest_dir="${UNITY_ROOT}/Editor/Data/PlaybackEngines/LinuxStandaloneSupport"
-  if [[ -d "$dest_dir" && -n "$(find "$dest_dir" -iname '*il2cpp*' -print -quit 2>/dev/null)" ]]; then
+  if [[ -d "${dest_dir}/Variations/linux64_player_nondevelopment_il2cpp" || -d "${dest_dir}/Variations/linux64_player_development_il2cpp" ]]; then
     log "Linux IL2CPP support already present"
     return
   fi
@@ -146,6 +146,12 @@ install_linux_il2cpp() {
   log "Installed Linux IL2CPP build support"
 }
 
+cleanup_downloads() {
+  # Keep the extracted Editor; drop the multi-GB archives so CI disks stay usable.
+  rm -f "${DOWNLOAD_DIR}/Unity-${UNITY_VERSION}.tar.xz" \
+        "${DOWNLOAD_DIR}/UnitySetup-Linux-IL2CPP-Support-for-Editor-${UNITY_VERSION}.tar.xz"
+}
+
 link_binaries() {
   local sudo_cmd=()
   if [[ "$(id -u)" -ne 0 ]]; then
@@ -168,8 +174,13 @@ main() {
   fi
 
   install_apt_packages
-  install_editor
+  if [[ -x "$UNITY_EDITOR" ]]; then
+    log "Editor binary present; installing missing Linux modules"
+  else
+    install_editor
+  fi
   install_linux_il2cpp
+  cleanup_downloads
   link_binaries
 
   log "Installed Unity $("$UNITY_EDITOR" -version)"
