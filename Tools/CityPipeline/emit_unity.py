@@ -1778,3 +1778,7 @@ def write_manifest(cfg: dict, layout: dict, cells: list, ox: float, oy: float, o
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(existing, indent=2) + "\n")
     write_meta(path, guid_for(str(path.relative_to(ROOT)).replace("\\", "/")), "text")
+
+
+if (ROOT / "Assets/_Project/City/Materials/material_guids.json").exists():
+    load_city_materials()
