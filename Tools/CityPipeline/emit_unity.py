@@ -1708,7 +1708,23 @@ def write_bootstrap(rel: str, look_x: float, look_z: float) -> None:
     scene.nodes[sun]["light_id"] = light_id
     scene.nodes[sun]["urp_id"] = urp_id
 
-    cam = scene.empty("Main Camera", 0, pos=(look_x + 6.0, 2.35, look_z - 22.0), tag="MainCamera")
+    cam_x, cam_y, cam_z = look_x + 6.0, 2.35, look_z - 22.0
+    manifest_path = ROOT / "Assets/_Project/City/Data/vegas_manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text())
+            plaza = (manifest.get("defaultSpawn") or {})
+            for ring in manifest.get("rings") or []:
+                if ring.get("id") == "ring00" and ring.get("spawnPlaza"):
+                    plaza = ring["spawnPlaza"].get("previewCamera") or plaza
+                    break
+            if plaza.get("x") is not None and plaza.get("z") is not None:
+                cam_x = float(plaza["x"])
+                cam_y = float(plaza.get("y") or 2.35)
+                cam_z = float(plaza["z"])
+        except (json.JSONDecodeError, TypeError, ValueError):
+            pass
+    cam = scene.empty("Main Camera", 0, pos=(cam_x, cam_y, cam_z), tag="MainCamera")
     scene.nodes[cam]["rot"] = (0.078459, -0.099045, 0.00786, 0.99196)
     scene.nodes[cam]["euler"] = (9.0, -11.4, 0)
     for i, (px, pz, size) in enumerate(

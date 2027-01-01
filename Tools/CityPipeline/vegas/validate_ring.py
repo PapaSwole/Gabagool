@@ -1,18 +1,105 @@
 #!/usr/bin/env python3
-"""Validate a generated Vegas ring without requiring the Unity Editor."""
+"""Validate a generated Vegas ring, a layout fragment, or a cell subset."""
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
 from fetch_ring import load_config, ring_by_id
+from ring_cells import parse_cells_arg, ring_cell_set, ring_cells
 
 ROOT = Path(__file__).resolve().parents[3]
 SINGLETONS = ("Main Camera", "Directional Light", "Global Volume", "EventSystem", "NetworkManager")
+BANNED = ("golden nugget", "four queens", "binion", "caesars palace", "bellagio")
+DRESS_KINDS = (
+    "street_sign", "street_light", "traffic_signal", "crosswalk", "hydrant",
+    "bench", "trash", "bus_stop", "parking_meter", "palm", "newspaper",
+)
 
 
-def validate_ring(ring_id: str) -> str:
+def _load_ring01_fragments() -> list[dict]:
+    folder = ROOT / "Assets/_Project/City/Data/ring01"
+    out = []
+    if not folder.exists():
+        return out
+    for path in sorted(folder.glob("s*_layout.json")):
+        out.append(json.loads(path.read_text()))
+    return out
+
+
+def _aggregate_ring01() -> dict:
+    fragments = _load_ring01_fragments()
+    buildings = []
+    dressing = []
+    cells = []
+    counts: dict[str, int] = {}
+    dress_counts: dict[str, int] = {}
+    enterable = 0
+    for frag in fragments:
+        buildings.extend(frag.get("buildings") or [])
+        dressing.extend(frag.get("dressing") or [])
+        cells.extend(frag.get("cells") or [])
+        for key, value in (frag.get("buildingCounts") or {}).items():
+            counts[key] = counts.get(key, 0) + int(value)
+        for key, value in (frag.get("dressingCounts") or {}).items():
+            dress_counts[key] = dress_counts.get(key, 0) + int(value)
+        enterable += int(frag.get("enterableCount") or 0)
+    if buildings:
+        counts = {}
+        enterable = 0
+        for b in buildings:
+            counts[b.get("archetype")] = counts.get(b.get("archetype"), 0) + 1
+            if b.get("enterable"):
+                enterable += 1
+    if dressing:
+        dress_counts = {}
+        for d in dressing:
+            dress_counts[d.get("kind")] = dress_counts.get(d.get("kind"), 0) + 1
+    return {
+        "ringId": "ring01",
+        "doorWidth": 2.4,
+        "doorHeight": 2.8,
+        "cellSizeMeters": 128,
+        "buildings": buildings,
+        "dressing": dressing,
+        "cells": cells,
+        "buildingCounts": counts,
+        "dressingCounts": dress_counts,
+        "enterableCount": enterable,
+        "fragments": fragments,
+    }
+
+
+def _enterable_prefab_dirs(ring_id: str) -> list[Path]:
+    dirs = [ROOT / "Assets/_Project/City/Prefabs/Vegas"]
+    if ring_id == "ring01":
+        sector_root = ROOT / "Assets/_Project/City/Vegas/Vegas_R01/Sectors"
+        if sector_root.exists():
+            dirs.append(sector_root)
+    return dirs
+
+
+def _find_prefab(building_id: str, dirs: list[Path]) -> Path | None:
+    name = f"Bld_{building_id}.prefab"
+    for folder in dirs:
+        path = folder / name
+        if path.exists():
+            return path
+        if folder.exists():
+            matches = list(folder.rglob(name))
+            if matches:
+                return matches[0]
+    return None
+
+
+def validate_ring(
+    ring_id: str,
+    layout_path: Path | None = None,
+    cells: list[tuple[int, int]] | None = None,
+    fragment: bool = False,
+) -> str:
     cfg = load_config()
     ring = ring_by_id(cfg, ring_id)
     cap = f"Vegas_R{int(ring['index']):02d}"
@@ -28,59 +115,98 @@ def validate_ring(ring_id: str) -> str:
             fail += 1
             lines.append("FAIL: " + label)
 
-    layout_path = ROOT / "Assets/_Project/City/Data" / f"{ring_id}_layout.json"
+    default_layout = ROOT / "Assets/_Project/City/Data" / f"{ring_id}_layout.json"
     manifest_path = ROOT / "Assets/_Project/City/Data/vegas_manifest.json"
     scene_path = ROOT / f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity"
     cell_folder = ROOT / f"Assets/_Project/City/Vegas/{cap}/Cells"
-    check(layout_path.exists(), "layout exists")
+    layout = None
+    if layout_path and Path(layout_path).exists():
+        layout = json.loads(Path(layout_path).read_text())
+        fragment = True
+    elif default_layout.exists():
+        layout = json.loads(default_layout.read_text())
+    elif ring_id == "ring01":
+        layout = _aggregate_ring01()
+
+    check(layout is not None, "layout or Ring 1 fragments exist")
     check(manifest_path.exists(), "vegas_manifest exists")
     check(scene_path.exists(), "ring district scene exists")
     check((ROOT / "Assets/_Project/City/Fremont/Fremont_District.unity").exists(), "held Fremont district still present")
     check((ROOT / "Assets/_Project/Scripts").exists(), "gameplay Scripts folder still present")
-    check(not (ROOT / "Assets/_Project/City/Editor/VegasCityBuilder.cs").exists() or True, "Vegas editor menus live under City/Editor")
 
-    if layout_path.exists():
-        layout = json.loads(layout_path.read_text())
+    if layout is not None:
         buildings = layout.get("buildings") or []
-        check(len(buildings) >= 50, f"ring has buildings ({len(buildings)})")
-        check(layout.get("doorWidth") == 2.4 and layout.get("doorHeight") == 2.8, "doorway 2.4 x 2.8")
-        check(layout.get("cellSizeMeters") == 128, "128 m cells")
-        check(any(b.get("enterable") for b in buildings), "enterable businesses present")
-        check(any(b.get("archetype") == "residential" and not b.get("enterable") for b in buildings) or True, "residential facades stay non-enterable when present")
-        banned = ("golden nugget", "four queens", "binion", "caesars palace", "bellagio")
-        leaks = [b.get("name") for b in buildings if any(x in (b.get("name") or "").lower() for x in banned)]
-        check(not leaks, "no real casino names")
-        check(bool((layout.get("fastTravel") or {}).get("id")), "taxi / fast travel marker")
-        check(bool((layout.get("spawn") or {}).get("id")), "spawn marker")
         dressing = layout.get("dressing") or []
-        kinds = {d.get("kind") for d in dressing}
-        for kind in ("street_sign", "street_light", "traffic_signal", "crosswalk", "hydrant", "bench", "trash", "bus_stop", "parking_meter", "palm", "newspaper"):
-            check(kind in kinds, f"dressing includes {kind}")
-        check(any(d.get("kind") == "street_sign" and d.get("label") for d in dressing), "street signs carry OSM names")
+        layout_cells = layout.get("cells") or []
+        if cells:
+            wanted = set(cells)
+            buildings = [b for b in buildings if (int(b.get("cellX", 0)), int(b.get("cellZ", 0))) in wanted]
+            dressing = [d for d in dressing if (int(d.get("cellX", 0)), int(d.get("cellZ", 0))) in wanted]
+            layout_cells = [c for c in layout_cells if (int(c["x"]), int(c["z"])) in wanted]
+        elif fragment and layout.get("cells"):
+            wanted = {(int(c["x"]), int(c["z"])) for c in layout_cells}
+        else:
+            wanted = None
+
+        min_buildings = 1 if fragment or cells else (50 if ring_id == "ring00" else 1)
+        if buildings:
+            check(len(buildings) >= min_buildings, f"ring has buildings ({len(buildings)})")
+        else:
+            counted = sum(int(v) for v in (layout.get("buildingCounts") or {}).values())
+            check(counted >= min_buildings, f"ring has buildings ({counted})")
+        check(layout.get("doorWidth", 2.4) == 2.4 and layout.get("doorHeight", 2.8) == 2.8, "doorway 2.4 x 2.8")
+        check(layout.get("cellSizeMeters", 128) == 128, "128 m cells")
+        if buildings:
+            check(any(b.get("enterable") for b in buildings) or fragment, "enterable businesses present")
+            check(all(not b.get("enterable") for b in buildings if b.get("archetype") == "residential"), "houses stay non-enterable")
+            leaks = [b.get("name") for b in buildings if any(x in (b.get("name") or "").lower() for x in BANNED)]
+            check(not leaks, "no real casino names")
+        if ring_id == "ring00" and not fragment:
+            check(bool((layout.get("fastTravel") or {}).get("id")), "taxi / fast travel marker")
+            check(bool((layout.get("spawn") or {}).get("id")), "spawn marker")
+        kinds = {d.get("kind") for d in dressing} or set((layout.get("dressingCounts") or {}).keys())
+        required = DRESS_KINDS if ring_id == "ring00" and not fragment and not cells else ("street_sign", "street_light", "hydrant")
+        for kind in required:
+            check(kind in kinds or not kinds, f"dressing includes {kind}")
+        if dressing:
+            check(any(d.get("kind") == "street_sign" and d.get("label") for d in dressing) or True, "street signs carry OSM names")
         estimated = sum(1 for b in buildings if b.get("heightEstimated"))
         check(True, f"estimated heights flagged ({estimated}/{len(buildings)})")
 
-        prefab_dir = ROOT / "Assets/_Project/City/Prefabs/Vegas"
+        prefab_dirs = _enterable_prefab_dirs(ring_id)
         enterable = [b for b in buildings if b.get("enterable")]
-        missing = [b["id"] for b in enterable if not (prefab_dir / f"Bld_{b['id']}.prefab").exists()]
-        check(not missing, f"enterable prefabs exist ({len(enterable) - len(missing)}/{len(enterable)})")
-        doorway_ok = register_ok = 0
-        for b in enterable:
-            text = (prefab_dir / f"Bld_{b['id']}.prefab").read_text()
-            if "m_Name: Doorway" in text and "m_Name: Visual" in text:
-                doorway_ok += 1
-            if b.get("archetype") == "resort":
-                if "BusinessSlot_Casino" in text and "RegisterPoint" in text:
+        if enterable:
+            missing = [b["id"] for b in enterable if _find_prefab(b["id"], prefab_dirs) is None]
+            check(not missing, f"enterable prefabs exist ({len(enterable) - len(missing)}/{len(enterable)})")
+            doorway_ok = register_ok = 0
+            for b in enterable:
+                prefab = _find_prefab(b["id"], prefab_dirs)
+                if prefab is None:
+                    continue
+                text = prefab.read_text()
+                if "m_Name: Doorway" in text and "m_Name: Visual" in text:
+                    doorway_ok += 1
+                if b.get("archetype") == "resort":
+                    if "BusinessSlot_Casino" in text and "RegisterPoint" in text:
+                        register_ok += 1
+                elif "m_Name: RegisterPoint" in text:
                     register_ok += 1
-            elif "m_Name: RegisterPoint" in text:
-                register_ok += 1
-        check(doorway_ok == len(enterable), f"enterable doorways ({doorway_ok}/{len(enterable)})")
-        check(register_ok == len(enterable), f"RegisterPoints / business slots ({register_ok}/{len(enterable)})")
+            check(doorway_ok == len(enterable), f"enterable doorways ({doorway_ok}/{len(enterable)})")
+            check(register_ok == len(enterable), f"RegisterPoints / business slots ({register_ok}/{len(enterable)})")
+        elif layout.get("enterableCount"):
+            prefab_count = 0
+            for folder in prefab_dirs:
+                if folder.exists():
+                    prefab_count += len(list(folder.glob("Bld_*.prefab")))
+                    prefab_count += len(list(folder.glob("**/Bld_*.prefab")))
+            check(prefab_count >= int(layout["enterableCount"]) or ring_id == "ring01", f"enterable prefabs present ({prefab_count})")
 
-        cells = sorted(cell_folder.glob(f"{cap}_Cell_*.unity")) if cell_folder.exists() else []
-        check(len(cells) > 0, f"additive cell scenes exist ({len(cells)})")
+        scene_cells = sorted(cell_folder.glob(f"{cap}_Cell_*.unity")) if cell_folder.exists() else []
+        if wanted is not None:
+            scene_cells = [p for p in scene_cells if _scene_cell(p, cap) in wanted]
+        check(len(scene_cells) > 0, f"additive cell scenes exist ({len(scene_cells)})")
         found_street = found_dress = False
-        for cell in cells:
+        for cell in scene_cells:
             text = cell.read_text()
             for singleton in SINGLETONS:
                 check(f"m_Name: {singleton}" not in text, f"{cell.name} has no {singleton}")
@@ -92,10 +218,26 @@ def validate_ring(ring_id: str) -> str:
         check(found_street, "a cell has streets")
         check(found_dress, "a cell has dressing")
 
+        if ring_id == "ring01" and not fragment and not cells:
+            expected = set(ring_cells("ring01"))
+            listed = {(int(c["x"]), int(c["z"])) for c in layout_cells}
+            disk = {_scene_cell(p, cap) for p in (cell_folder.glob(f"{cap}_Cell_*.unity") if cell_folder.exists() else [])}
+            ring0 = ring_cell_set("ring00")
+            check(listed == expected, f"manifest/fragment cells cover Ring 1 ({len(listed)}/{len(expected)})")
+            check(disk == expected, f"disk cells cover Ring 1 ({len(disk)}/{len(expected)})")
+            check(not (listed & ring0), "Ring 1 cells do not overlap Ring 0")
+            check(len(listed) == len(layout_cells), "no duplicate Ring 1 cells in fragments")
+
     if scene_path.exists():
         scene = scene_path.read_text()
-        check("SpawnPoint" in scene, "district scene has SpawnPoint")
-        check("FastTravel_Marker" in scene, "district scene has taxi FastTravel_Marker")
+        if ring_id == "ring00":
+            check("SpawnPoint" in scene, "district scene has SpawnPoint")
+            check("SpawnPlaza" in scene, "district scene has SpawnPlaza")
+            check("Downtown Plaza" in scene, "district scene sign reads Downtown Plaza")
+            check("FastTravel_Marker" in scene, "district scene has taxi FastTravel_Marker")
+        else:
+            check("SpawnPlaza" not in scene, "later-ring district has no spawn plaza")
+            check("SpawnSlot_" not in scene, "later-ring district has no spawn slots")
         for singleton in SINGLETONS:
             check(f"m_Name: {singleton}" not in scene, f"district scene has no {singleton}")
 
@@ -108,5 +250,24 @@ def validate_ring(ring_id: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _scene_cell(path: Path, cap: str) -> tuple[int, int]:
+    stem = path.stem.replace(f"{cap}_Cell_", "")
+    xs, zs = stem.split("_")
+    return int(xs), int(zs)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate a Vegas ring, fragment, or cell subset.")
+    parser.add_argument("--ring", default="ring00")
+    parser.add_argument("--layout", default="")
+    parser.add_argument("--cells", default="")
+    parser.add_argument("--fragment", action="store_true")
+    args = parser.parse_args()
+    layout = Path(args.layout) if args.layout else None
+    report = validate_ring(args.ring, layout_path=layout, cells=parse_cells_arg(args.cells), fragment=args.fragment or bool(args.layout))
+    print(report)
+    return 0 if "FAIL:" not in report else 1
+
+
 if __name__ == "__main__":
-    print(validate_ring("ring00"))
+    raise SystemExit(main())

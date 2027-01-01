@@ -2,8 +2,8 @@
 """Build the runtime cell-streaming catalog from committed city manifests.
 
 Reads:
-  - Assets/_Project/City/Data/vegas_manifest.json (Ring 0 cells + district shells)
-  - Assets/_Project/City/Data/ring01/s*_layout.json (Ring 1 sector cells)
+  - Assets/_Project/City/Data/vegas_manifest.json (generated ring cells + district shells)
+  - Assets/_Project/City/Data/ring01/s*_layout.json (Ring 1 fallback if the manifest has no cells)
   - Assets/_Project/City/Data/city_manifest.json (held Fremont cells)
 
 Writes:
@@ -21,8 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Assets/_Project/City/Data"
-OUT_DIR = ROOT / "Assets/_Project/City/Resources/GabagoolCity"
+OUT_DIR = ROOT / "Assets/StreamingAssets/GabagoolCity"
 OUT_PATH = OUT_DIR / "streaming_catalog.json"
+LEGACY_RESOURCES_PATH = ROOT / "Assets/_Project/City/Resources/GabagoolCity/streaming_catalog.json"
 CELL_SIZE = 128.0
 
 
@@ -84,6 +85,8 @@ def vegas_districts(manifest: dict) -> list[dict]:
 
 
 def ring01_district(existing_ids: set[str]) -> dict | None:
+    if "vegas_r01" in existing_ids:
+        return None
     layout_dir = DATA / "ring01"
     if not layout_dir.is_dir():
         return None

@@ -57,7 +57,7 @@ Occlusion culling is still an Editor bake. After streaming a downtown neighborho
 
 ### 4. Quality tiers
 
-`CityQualityPresets.Apply(Low|Medium|High)` sets additional-light counts, a global `ShadowsVolumeOverride` (max distance + cascades), streaming radius, layer culls, and mipmap limits. PlayerPrefs key: `Gabagool.CityQualityTier`. URP 17.7 no longer exposes a writable `shadowDistance` on the pipeline asset, so runtime tiers drive the Shadows volume instead.
+`CityQualityPresets.Apply(Potato|Low|Medium|High)` sets additional-light counts, shadow distance, cascade count, render scale, and MSAA on a runtime copy of the active URP asset, plus streaming radius, layer culls, and mipmap limits. PlayerPrefs key: `Gabagool.CityQualityTier`. The copy is assigned to `QualitySettings.renderPipeline` so the project URP asset is not dirtied, and the original asset is restored when the player quits.
 
 The existing settings menu has no quality row. Adding one needs `SettingsPanel` / `GameSettings` under `Assets/_Project/Scripts/`, which this pass must not edit. Kota can hook:
 
@@ -65,7 +65,43 @@ The existing settings menu has no quality row. Adding one needs `SettingsPanel` 
 Gabagool.City.CityQualityPresets.Apply(Gabagool.City.CityQualityTier.Medium);
 ```
 
-Editor preview: **Tools > Gabagool > Performance > Quality > Low/Medium/High**.
+Editor preview: **Tools > Gabagool > Performance > Quality > Potato/Low/Medium/High**.
+
+## Graphics picker
+
+`Assets/_Project/Performance/Runtime/CityGraphicsPicker.cs` installs itself with `RuntimeInitializeOnLoadMethod`. After `NetworkManager` starts as host or client (`OnClientStarted` / `OnServerStarted`, with an `IsClient`/`IsServer`/`IsHost` poll fallback), it shows an IMGUI panel: Potato, Low, Medium, High. The choice is stored in `Gabagool.CityQualityTier`. **Don't ask again** writes `Gabagool.CityQualityDontAsk`. **F10** reopens the panel. While it is open the cursor is unlocked; the previous lock state is restored on close.
+
+Potato stays playable: render scale 0.65, no shadows, no post-processing, 0 additional lights, no MSAA, mip limit 2, 224 m streaming, tight layer culls, LOD bias 0.45, vsync off, 45 FPS cap.
+
+Kota can later move this into the settings menu by calling `CityQualityPresets.Apply` from `SettingsPanel` and leaving the bootstrap picker disabled, or by deleting `CityGraphicsPicker` after the menu owns the same PlayerPrefs keys. Do not edit `Assets/_Project/Scripts/` from city/performance work.
+
+## Memory audit
+
+Estimates are design budgets, not Memory Profiler captures. The VM had no Unity license.
+
+| Change | What landed | Estimated saving |
+| --- | --- | --- |
+| City OBJ meshes | Read/Write off, UV2 off, mesh compression Medium, optimize mesh | CPU copies of 498 facade meshes leave memory. UV2 was unused because no lightmaps are baked. Roughly 30–50% less mesh RAM for those assets after reimport. |
+| FBX models | Mesh compression Medium, Read/Write off, Optimize Game Objects | Static props and cars drop the extra CPU mesh. Character rigs keep animation. |
+| Animation | Optimal compression, remove constant scale curves on animated FBX | Often 30–60% smaller clip data versus keyframe reduction, depending on the Quaternius takes. |
+| Audio | 3D SFX and ambience forced mono, 22.05 kHz, lower Vorbis quality. UI clicks stay higher rate. | About half the decoded PCM for spatial clips. Ambience still streams. |
+| Textures | Standalone BC7, Android ASTC 6x6. UI pack crunch on. 2K street maps kept. | BC7/ASTC replace automatic uncompressed or larger defaults after reimport. Crunch mainly cuts download size. |
+| Streaming catalog | Moved from `Resources` to `StreamingAssets` | Catalog JSON is no longer always loaded with the Resources set. |
+| Player settings | `StripUnusedMeshComponents`, mip stripping, Standalone IL2CPP, managed stripping Medium/High, incremental GC already on | Smaller player and less unused vertex data. Incremental GC was already enabled. |
+| Shader stripping | URP unused variant and post-process stripping already on | No further safe toggle without an Editor variant log. |
+| Duplicates | 4 identical Fremont LOD2 OBJ pairs and one Kenney UI slider PNG | Not deleted: prefabs reference unique GUIDs. Deduping needs an Editor remap. |
+| Resources left in place | Audio clips and `CharacterCatalog` | Kota's `SoundLibrary` and character bootstrap load these with `Resources.Load`. Moving them needs Scripts/ changes. |
+| NavMesh / lightmaps / probes | No baked NavMesh assets or lightmaps in the repo. Bootstrap reflection probes stay. | Nothing to shrink until an Editor bake exists. |
+| GC | Quality and picker code avoids per-frame allocations. Dresser still scans on a 0.2 s timer because `FindObjectsByType` returns an array in this Unity version. | Small. The large win remains cell streaming. |
+
+Re-run:
+
+```bash
+python3 Tools/CityPipeline/apply_memory_audit.py
+python3 Tools/CityPipeline/build_streaming_catalog.py
+```
+
+Then in the Editor: **Tools > Gabagool > Performance > Apply All Performance Settings** so Unity reimports the patched metas.
 
 ## Drop the streamer into a play scene
 
@@ -121,6 +157,50 @@ These are design budgets, not Profiler captures. The cloud VM could not enter Pl
 5. Stats overlay: batches and tris should stay in a similar band while walking, instead of climbing as more of the city is opened.
 6. After **Apply All Performance Settings**, confirm Console has no missing Build Settings scenes.
 
+## View-aware streaming and rendering
+
+`CityCellStreamer` now keeps:
+- cells inside the local camera frustum, expanded by a quality-tier margin, out to the load radius
+- a small always-on ring around every streamed player so turning around does not show empty ground
+
+Host still loads cells around remote players. View tests use the local camera only. Out-of-view cells unload after a delay with the existing radius hysteresis.
+
+`CityCellViewCuller` uses `CullingGroup` bounding spheres for loaded `_Cell_` scenes. Renderers outside the local frustum are disabled; colliders stay on. GPU Resident Drawer occlusion culling remains enabled on the PC URP asset. Cell scenes are separate additive scenes, so frustum culling is not defeated by one city-wide combined mesh.
+
+Quality tiers:
+- Potato: always-on 128 m, frustum margin 8 m, unload delay 0.6 s
+- Low: 144 m / 12 m / 1.0 s
+- Medium: 160 m / 16 m / 1.5 s
+- High: 160 m / 24 m / 2.0 s
+
+## Start screen boot
+
+Read of the boot path:
+- Build index 0 is already `MainMenu`.
+- `MainMenu` is a small scene: camera, light, EventSystem, NetworkManager, menu floor.
+- Startup `Resources` loads still happen in Kota's audio bootstrap (`SoundLibrary`) and, until this change, in `CharacterRuntimeBootstrap` (`NpcRoster`, `CharacterCatalog`).
+- `CityPerformanceBootstrap` and the graphics picker install on load, but city catalog I/O waits until a city scene is present.
+- `CityStartLoader` loads Ring 0 only for city preview.
+- Unity splash was left enabled because Personal licenses cannot hide it. Splash animation is now static/shorter.
+- `GameFlow` still loads the play scene with synchronous `SceneManager.LoadScene`. That script is owned by Kota.
+
+This pass defers character catalog/roster work until the active scene is not `MainMenu`, or until Netcode is listening.
+
+## For Kota
+
+`GameFlow.LoadPlaySceneFromMenu` can stop hitching the menu by loading asynchronously:
+
+```csharp
+// Assets/_Project/Scripts/Core/GameFlow.cs
+SceneManager.LoadSceneAsync(PlaySceneName, LoadSceneMode.Single);
+// If NGO scene management is active:
+// nm.SceneManager.LoadScene(PlaySceneName, LoadSceneMode.Single);
+```
+
+`AudioBootstrap` / `SoundLibrary` still `Resources.Load` every clip path at startup. A later change in `Assets/_Project/Scripts/Audio/` can load the library on first play sound instead of `RuntimeInitializeOnLoadMethod`.
+
+Steam and Netcode init stay in Kota's networking scripts. Keep `NetworkManager` on `MainMenu`, but avoid extra `FindObjectsByType` scans before Host/Join.
+
 ## Manual Editor steps
 
 1. Open the project in Unity 6000.7.1f1 and let it import.
@@ -130,6 +210,10 @@ These are design budgets, not Profiler captures. The cloud VM could not enter Pl
 5. Optional: bake occlusion on a streamed downtown neighborhood.
 6. Play `City_Bootstrap` and walk the camera; confirm far cells unload.
 7. Kota: install the streamer on the real play scene and, if wanted, add a quality row that calls `CityQualityPresets.Apply`.
+8. After Host or Join, confirm the graphics picker appears, F10 reopens it, and Potato stays readable.
+9. Reimport after the memory-audit meta changes, then check the Console for importer warnings.
+10. Play `City_Bootstrap`, turn the camera, and confirm cells behind the view unload after the delay while a short ring around the camera stays loaded.
+11. Confirm `MainMenu` still opens first and character dressing starts after leaving the menu.
 
 ## Rebuild catalog
 

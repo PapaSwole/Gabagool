@@ -9,7 +9,7 @@ Start at the base and work outward. Finish a ring before opening the next one.
 | Ring | Id | What it covers | Status |
 | --- | --- | --- | --- |
 | 0 | `ring00` | Downtown / Fremont core, radius 768 m around the origin | Generated |
-| 1 | `ring01` | Surrounding Downtown, Arts District, Medical District | Planned |
+| 1 | `ring01` | Surrounding Downtown, Arts District, Medical District | Generated |
 | 2 | `ring02` | North Strip and Strat / Sky-needle area | Planned |
 | 3 | `ring03` | Central Strip | Planned |
 | 4 | `ring04` | South Strip | Planned |
@@ -18,6 +18,13 @@ Start at the base and work outward. Finish a ring before opening the next one.
 | 7 | `ring07` | North Las Vegas, Henderson, valley edges | Planned |
 
 Exact bounds, cell lists, spawn, and taxi/transit markers live in `Assets/_Project/City/Data/vegas_manifest.json`.
+
+Default spawn until a player owns a home is `downtown_plaza` on the Fremont Street Experience, about 38 m southwest of the world origin. The plaza has 8 slots. Rebuild it with:
+
+```bash
+python3 Tools/CityPipeline/vegas/rebuild_vegas.py --ring ring00 --plaza-only
+python3 Tools/CityPipeline/vegas/validate_spawn.py
+```
 
 ## Cell grid
 
@@ -31,6 +38,13 @@ Ring 0 scenes:
 - Shell: `Assets/_Project/City/Vegas/Vegas_R00/Vegas_R00_District.unity`
 - Cells: `Assets/_Project/City/Vegas/Vegas_R00/Cells/Vegas_R00_Cell_{x}_{z}.unity`
 
+Ring 1 scenes:
+
+- Shell: `Assets/_Project/City/Vegas/Vegas_R01/Vegas_R01_District.unity`
+- Cells: `Assets/_Project/City/Vegas/Vegas_R01/Cells/Vegas_R01_Cell_{x}_{z}.unity`
+
+Ring 1 is the cell square `x,z` in `[-14, 13]`, minus the Ring 0 cells. That is 650 cells. The shell has no spawn plaza; Downtown Plaza stays on Ring 0.
+
 Later rings use the same pattern: `Vegas_R{nn}_District` and `Vegas_R{nn}_Cell_{x}_{z}`.
 
 ## How helpers split work
@@ -39,17 +53,37 @@ Pick **one ring**, **one named street**, or **one 128 m cell**. Do not edit anot
 
 ```bash
 python3 Tools/CityPipeline/vegas/rebuild_vegas.py --ring ring00 --skip-fetch
-python3 Tools/CityPipeline/vegas/validate_ring.py
+python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring00
+python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01
+python3 Tools/CityPipeline/vegas/rebuild_vegas.py --ring ring02 --cells=-11,-20 --no-manifest --skip-shell
 ```
 
-The same pipeline writes buildings, streets, sidewalks, and street dressing from OSM. Do not place signs, lamps, or props by hand.
+The same pipeline writes buildings, streets, sidewalks, and street dressing from OSM. Do not place signs, lamps, or props by hand. Partial runs must pass `--cells` and `--no-manifest` so shared dressing prefabs and `vegas_manifest.json` stay intact.
 
-Suggested Ring 1 split after Ring 0 is signed off:
+Ring 1 used ten 36-degree sectors by cell-center angle (`atan2(cz, cx)`, 0 = east, counter-clockwise). Helpers are now thin shims over the shared pipeline:
 
-- Charleston Boulevard cells
-- Arts District blocks south of Charleston
-- Medical District blocks
-- One helper per remaining named street
+- `Tools/CityPipeline/vegas/helpers/ring01_s01.py` through `ring01_s10.py`
+
+## Ring 2 helper split
+
+Ring 2 is planned, not generated. Proposed cells are `x` in `[-24, -10]`, `z` in `[-37, -15]`, excluding any cell already in rings 0-1. That is 345 cells covering the North Strip and Strat / Sky-needle area, from about Sahara south to the north Strip gateway.
+
+Because this ring sits south of downtown, helpers split by south-to-north cell bands instead of origin angle:
+
+| Sector | Cells | Cell bounds |
+| --- | --- | --- |
+| 01 | 34 | x `[-24, -10]`, z `[-37, -35]` |
+| 02 | 35 | x `[-24, -10]`, z `[-35, -33]` |
+| 03 | 34 | x `[-24, -10]`, z `[-33, -31]` |
+| 04 | 35 | x `[-24, -10]`, z `[-31, -28]` |
+| 05 | 34 | x `[-24, -10]`, z `[-28, -26]` |
+| 06 | 35 | x `[-24, -10]`, z `[-26, -24]` |
+| 07 | 34 | x `[-24, -10]`, z `[-24, -21]` |
+| 08 | 35 | x `[-24, -10]`, z `[-21, -19]` |
+| 09 | 34 | x `[-24, -10]`, z `[-19, -17]` |
+| 10 | 35 | x `[-24, -10]`, z `[-17, -15]` |
+
+Start a Ring 2 helper with `python3 Tools/CityPipeline/vegas/helpers/ring02_s01.py --rebuild --skip-fetch` after GIS is cached, or run the shared rebuild with that sector's `--cells` list from `vegas_manifest.json`.
 
 ## Rules that stay in force
 

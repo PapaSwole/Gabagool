@@ -8,11 +8,12 @@ namespace Gabagool.City
     {
         Low = 0,
         Medium = 1,
-        High = 2
+        High = 2,
+        Potato = 3
     }
 
     /// <summary>
-    /// Runtime Low/Medium/High rendering and streaming budgets.
+    /// Runtime Potato/Low/Medium/High rendering and streaming budgets.
     /// The existing settings menu cannot host a quality row without editing
     /// Assets/_Project/Scripts/, so Kota can call <see cref="Apply"/> from gameplay UI.
     /// </summary>
@@ -26,7 +27,7 @@ namespace Gabagool.City
         public static CityQualityTier LoadSaved()
         {
             int stored = PlayerPrefs.GetInt(PrefKey, (int)CityQualityTier.High);
-            if (stored < 0 || stored > 2)
+            if (stored < 0 || stored > 3)
                 stored = (int)CityQualityTier.High;
             return (CityQualityTier)stored;
         }
@@ -47,6 +48,9 @@ namespace Gabagool.City
 
             switch (tier)
             {
+                case CityQualityTier.Potato:
+                    ApplyPotato();
+                    break;
                 case CityQualityTier.Low:
                     ApplyLow();
                     break;
@@ -62,18 +66,47 @@ namespace Gabagool.City
             if (budget != null)
                 budget.ApplyTier(tier);
 
+            CityCellViewCuller culler = Object.FindAnyObjectByType<CityCellViewCuller>();
+            if (culler != null)
+                culler.ApplyTier(tier);
+
             CityCellStreamer streamer = CityCellStreamer.Instance;
             if (streamer != null)
             {
-                if (tier == CityQualityTier.Low)
+                if (tier == CityQualityTier.Potato)
+                {
+                    streamer.SetLoadRadius(224f);
+                    streamer.ApplyViewSettings(128f, 8f, 0.6f);
+                }
+                else if (tier == CityQualityTier.Low)
+                {
                     streamer.SetLoadRadius(256f);
+                    streamer.ApplyViewSettings(144f, 12f, 1f);
+                }
                 else if (tier == CityQualityTier.Medium)
+                {
                     streamer.SetLoadRadius(320f);
+                    streamer.ApplyViewSettings(160f, 16f, 1.5f);
+                }
                 else
+                {
                     streamer.SetLoadRadius(384f);
+                    streamer.ApplyViewSettings(160f, 24f, 2f);
+                }
             }
 
             Changed?.Invoke(tier);
+        }
+
+        private static void ApplyPotato()
+        {
+            QualitySettings.streamingMipmapsActive = true;
+            QualitySettings.streamingMipmapsMemoryBudget = 128f;
+            QualitySettings.lodBias = 0.45f;
+            QualitySettings.globalTextureMipmapLimit = 2;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 45;
+            ApplyUrp(shadowDistance: 0f, cascades: 1, additionalLights: 0, renderScale: 0.65f, msaa: 1, postProcessing: false);
         }
 
         private static void ApplyLow()
@@ -82,7 +115,9 @@ namespace Gabagool.City
             QualitySettings.streamingMipmapsMemoryBudget = 256f;
             QualitySettings.lodBias = 0.7f;
             QualitySettings.globalTextureMipmapLimit = 1;
-            ApplyUrp(shadowDistance: 35f, cascades: 1, additionalLights: 1);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
+            ApplyUrp(shadowDistance: 35f, cascades: 1, additionalLights: 1, renderScale: 0.85f, msaa: 1, postProcessing: true);
         }
 
         private static void ApplyMedium()
@@ -91,7 +126,9 @@ namespace Gabagool.City
             QualitySettings.streamingMipmapsMemoryBudget = 384f;
             QualitySettings.lodBias = 1f;
             QualitySettings.globalTextureMipmapLimit = 0;
-            ApplyUrp(shadowDistance: 55f, cascades: 2, additionalLights: 2);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
+            ApplyUrp(shadowDistance: 55f, cascades: 2, additionalLights: 2, renderScale: 1f, msaa: 1, postProcessing: true);
         }
 
         private static void ApplyHigh()
@@ -100,39 +137,80 @@ namespace Gabagool.City
             QualitySettings.streamingMipmapsMemoryBudget = 512f;
             QualitySettings.lodBias = 1.4f;
             QualitySettings.globalTextureMipmapLimit = 0;
-            ApplyUrp(shadowDistance: 90f, cascades: 4, additionalLights: 2);
+            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = -1;
+            ApplyUrp(shadowDistance: 90f, cascades: 4, additionalLights: 2, renderScale: 1f, msaa: 2, postProcessing: true);
         }
 
-        private static void ApplyUrp(float shadowDistance, int cascades, int additionalLights)
+        private static void ApplyUrp(float shadowDistance, int cascades, int additionalLights, float renderScale, int msaa, bool postProcessing)
         {
-            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            if (urp == null)
-                return;
-
-            urp.maxAdditionalLightsCount = additionalLights;
-            ApplyShadowVolume(shadowDistance, cascades);
-        }
-
-        private static Volume _shadowVolume;
-
-        private static void ApplyShadowVolume(float shadowDistance, int cascades)
-        {
-            if (_shadowVolume == null)
+            UniversalRenderPipelineAsset urp = EnsureRuntimePipelineCopy();
+            if (urp != null)
             {
-                var go = new GameObject("CityShadowVolume");
-                Object.DontDestroyOnLoad(go);
-                _shadowVolume = go.AddComponent<Volume>();
-                _shadowVolume.isGlobal = true;
-                _shadowVolume.priority = 80f;
-                _shadowVolume.profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                _shadowVolume.profile.Add<ShadowsVolumeOverride>(true);
+                urp.maxAdditionalLightsCount = additionalLights;
+                urp.shadowDistance = shadowDistance;
+                urp.shadowCascadeCount = cascades;
+                urp.renderScale = renderScale;
+                urp.msaaSampleCount = msaa;
             }
 
-            if (_shadowVolume.profile != null &&
-                _shadowVolume.profile.TryGet(out ShadowsVolumeOverride shadows))
+            ApplyPostProcessing(postProcessing);
+        }
+
+        private static void ApplyPostProcessing(bool enabled)
+        {
+            Camera[] cameras = Camera.allCameras;
+            for (int i = 0; i < cameras.Length; i++)
             {
-                shadows.maxShadowDistance.Override(shadowDistance);
-                shadows.cascadeCount.Override(cascades);
+                Camera camera = cameras[i];
+                if (camera == null)
+                    continue;
+                var data = camera.GetComponent<UniversalAdditionalCameraData>();
+                if (data != null)
+                    data.renderPostProcessing = enabled;
+            }
+        }
+
+        private static RenderPipelineAsset _originalPipeline;
+        private static UniversalRenderPipelineAsset _runtimePipeline;
+        private static bool _restoreHooked;
+
+        private static UniversalRenderPipelineAsset EnsureRuntimePipelineCopy()
+        {
+            if (_runtimePipeline != null)
+                return _runtimePipeline;
+
+            var current = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (current == null)
+                current = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+            if (current == null)
+                return null;
+
+            _originalPipeline = QualitySettings.renderPipeline != null
+                ? QualitySettings.renderPipeline
+                : GraphicsSettings.defaultRenderPipeline;
+            _runtimePipeline = Object.Instantiate(current);
+            _runtimePipeline.name = current.name + " (Runtime)";
+            QualitySettings.renderPipeline = _runtimePipeline;
+
+            if (!_restoreHooked)
+            {
+                Application.quitting += RestoreOriginalPipeline;
+                _restoreHooked = true;
+            }
+
+            return _runtimePipeline;
+        }
+
+        private static void RestoreOriginalPipeline()
+        {
+            if (_originalPipeline != null)
+                QualitySettings.renderPipeline = _originalPipeline;
+
+            if (_runtimePipeline != null)
+            {
+                Object.Destroy(_runtimePipeline);
+                _runtimePipeline = null;
             }
         }
     }

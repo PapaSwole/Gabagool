@@ -88,14 +88,20 @@ The 1:1 city uses the geographic anchor `36.17005, -115.14155` as world origin. 
 | --- | --- | --- |
 | Ring 0 shell | `Vegas_R00_District` | `Assets/_Project/City/Vegas/Vegas_R00/Vegas_R00_District.unity` |
 | Ring 0 cell | `Vegas_R00_Cell_{x}_{z}` | `Assets/_Project/City/Vegas/Vegas_R00/Cells/Vegas_R00_Cell_{x}_{z}.unity` |
+| Ring 1 shell | `Vegas_R01_District` | `Assets/_Project/City/Vegas/Vegas_R01/Vegas_R01_District.unity` |
+| Ring 1 cell | `Vegas_R01_Cell_{x}_{z}` | `Assets/_Project/City/Vegas/Vegas_R01/Cells/Vegas_R01_Cell_{x}_{z}.unity` |
 
-`Vegas_R00_District` contains `SpawnPoint`, taxi `FastTravel_Marker`, and `TransitStop_Marker`. It has no camera, lights, volume, EventSystem, or NetworkManager.
+`Vegas_R00_District` contains `SpawnPlaza` (8 `SpawnSlot_*` markers and a `Downtown Plaza` sign), `SpawnPoint`, taxi `FastTravel_Marker`, and `TransitStop_Marker`. It has no camera, lights, volume, EventSystem, or NetworkManager.
+
+`Vegas_R01_District` is a spawn-free shell. City start still loads Ring 0 only. `CityCellStreamer` then additive-loads Ring 0 and Ring 1 cells by proximity, and loads `Vegas_R01_District` when any Ring 1 cell is wanted. Do not put spawn markers on the Ring 1 shell.
+
+Start-load contract: `Assets/_Project/City/Data/city_load_config.json`. City start loads Ring 0 only. Held Fremont cells stay unloaded because they overlap the same downtown ground. Until a player owns a home, spawn at `downtown_plaza` on the Fremont Street Experience. `vegas_manifest.json` `playerSpawns` keeps a per-player `homeSpawn` that falls back to the plaza.
 
 Host: keep every occupied Ring 0 cell loaded. Client: load only the local player's nearby cells. Full cell AABBs and later ring plan: `Assets/_Project/City/Data/vegas_manifest.json`. Helper split rules: `Assets/_Project/City/Vegas/README.md`.
 
 ## Runtime cell streaming
 
-`Assets/_Project/City/Runtime/CityCellStreamer.cs` is the city-owned implementation of the contract above. It reads `Assets/_Project/City/Resources/GabagoolCity/streaming_catalog.json` (Ring 0 manifest cells, Ring 1 sector layouts, optional Fremont) and additive-loads / unloads cells by distance, with hysteresis and a per-frame load budget.
+`Assets/_Project/City/Runtime/CityCellStreamer.cs` is the city-owned implementation of the contract above. It reads `Assets/StreamingAssets/GabagoolCity/streaming_catalog.json` (Ring 0 and Ring 1 manifest cells, optional Fremont) and additive-loads / unloads cells by distance, with hysteresis and a per-frame load budget. Ring 0 and Ring 1 stream together: nearby cells from either ring load, and each ring's district shell loads while any of its cells are wanted.
 
 - Host / standalone: cells around every player and camera.
 - Client: cells around the local player and local cameras only.
@@ -103,4 +109,4 @@ Host: keep every occupied Ring 0 cell loaded. Client: load only the local player
 - Drop-in: `Tools > Gabagool > Performance > Install Streamer In Open Scene`.
 - Details, budgets, and profiling: `Assets/_Project/PERFORMANCE.md`.
 
-Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood.
+Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood. `CityCellStreamer.includeFremont` stays false at start so held Fremont cells do not overlap Ring 0.

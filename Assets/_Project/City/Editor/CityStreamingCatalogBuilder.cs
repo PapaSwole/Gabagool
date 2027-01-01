@@ -12,7 +12,7 @@ using Gabagool.City;
 /// </summary>
 public static class CityStreamingCatalogBuilder
 {
-    public const string CatalogAssetPath = "Assets/_Project/City/Resources/GabagoolCity/streaming_catalog.json";
+    public const string CatalogAssetPath = "Assets/StreamingAssets/GabagoolCity/streaming_catalog.json";
     const string VegasManifestPath = "Assets/_Project/City/Data/vegas_manifest.json";
     const string CityManifestPath = "Assets/_Project/City/Data/city_manifest.json";
     const string Ring01Folder = "Assets/_Project/City/Data/ring01";

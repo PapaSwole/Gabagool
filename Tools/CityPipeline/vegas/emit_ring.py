@@ -25,7 +25,9 @@ from emit_unity import (  # noqa: E402
     write_prefab,
     write_scene,
 )
+from emit_plaza import emit_district_shell, patch_bootstrap_camera, patch_manifest, write_load_config  # noqa: E402
 from fetch_ring import load_config, ring_by_id  # noqa: E402
+from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -52,6 +54,15 @@ def wrapper_ids(kind: str) -> tuple[str, int, int]:
     guid = (ROOT / "Assets/_Project/City/Prefabs/Wrappers" / f"{kind}.prefab.meta").read_text().split("guid: ")[1].splitlines()[0].strip()
     text = path.read_text()
     # First GameObject / Transform pair is the root.
+    go = int(text.split("--- !u!1 &")[1].splitlines()[0])
+    tr = int(text.split("--- !u!4 &")[1].splitlines()[0])
+    return guid, go, tr
+
+
+def prefab_ids(rel: str) -> tuple[str, int, int]:
+    path = ROOT / rel
+    guid = (ROOT / (rel + ".meta")).read_text().split("guid: ")[1].splitlines()[0].strip()
+    text = path.read_text()
     go = int(text.split("--- !u!1 &")[1].splitlines()[0])
     tr = int(text.split("--- !u!4 &")[1].splitlines()[0])
     return guid, go, tr
@@ -216,23 +227,35 @@ def dressing_prefabs() -> dict:
     ensure_folder("Assets/_Project/City/Prefabs")
     ensure_folder(folder)
     dress_dir = ROOT / folder
-    if dress_dir.exists():
-        for old in dress_dir.glob("Dress_*.prefab"):
-            old.unlink()
-            meta = Path(str(old) + ".meta")
-            if meta.exists():
-                meta.unlink()
     _SIGN_CACHE.clear()
     out = {}
     for name, (boxes, art, label) in specs.items():
-        yaml, go, tr = build_simple_wrapper(name, boxes, art, label)
         rel = f"{folder}/{name}.prefab"
+        path = ROOT / rel
+        meta = Path(str(path) + ".meta")
+        if path.exists() and meta.exists():
+            out[name] = prefab_ids(rel)
+            continue
+        yaml, go, tr = build_simple_wrapper(name, boxes, art, label)
         guid = write_prefab(rel, yaml)
         out[name] = (guid, go, tr)
     return out
 
 
-def emit_ring(ring_id: str, layout_path: Path) -> None:
+def emit_district_shell_plain(cap: str) -> None:
+    """Later-ring shells have no spawn plaza, camera, lights, or network."""
+    shell = SceneBuilder()
+    shell.empty(f"{cap}_District", 0)
+    write_scene(f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity", shell.dump())
+
+
+def emit_ring(
+    ring_id: str,
+    layout_path: Path,
+    cells: list[tuple[int, int]] | None = None,
+    write_manifest: bool = True,
+    emit_shell: bool = True,
+) -> None:
     load_city_materials()
     cfg = load_config()
     ring = ring_by_id(cfg, ring_id)
@@ -263,32 +286,34 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
     # Unique enterable prefabs so doorways stay 2.4 x 2.8 at real building size.
     from emit_unity import build_building_prefab
     enterable_prefabs = {}
+    wanted = {(int(c["x"]), int(c["z"])) for c in layout.get("cells") or []}
+    if cells:
+        wanted = set(cells)
     prefab_folder = ROOT / "Assets/_Project/City/Prefabs/Vegas"
-    if prefab_folder.exists():
-        for old in prefab_folder.glob("Bld_*.prefab"):
-            old.unlink()
-            meta = Path(str(old) + ".meta")
-            if meta.exists():
-                meta.unlink()
+    ensure_folder("Assets/_Project/City/Prefabs/Vegas")
     for b in layout["buildings"]:
         if not b["enterable"]:
+            continue
+        if wanted and (int(b["cellX"]), int(b["cellZ"])) not in wanted:
+            rel = f"Assets/_Project/City/Prefabs/Vegas/Bld_{b['id']}.prefab"
+            if (ROOT / rel).exists():
+                enterable_prefabs[b["id"]] = prefab_ids(rel)
             continue
         yaml, go, tr = build_building_prefab(b, layout["doorWidth"], layout["doorHeight"])
         rel = f"Assets/_Project/City/Prefabs/Vegas/Bld_{b['id']}.prefab"
         guid = write_prefab(rel, yaml)
         enterable_prefabs[b["id"]] = (guid, go, tr)
 
-    # Ring shell: spawn, taxi, transit. No camera/lights/network.
-    shell = SceneBuilder()
-    root = shell.empty(f"{cap}_District", 0)
-    ft = layout["fastTravel"]
-    guid, go, tr = wrappers["FastTravel_Marker"]
-    shell.add_prefab(root, guid, go, tr, "FastTravel_Marker", (ft["x"], ft["y"], ft["z"]), ft["yawDeg"])
-    transit = layout["transitStop"]
-    shell.add_prefab(root, guid, go, tr, "TransitStop_Marker", (transit["x"], transit["y"], transit["z"]), transit["yawDeg"])
-    spawn = layout["spawn"]
-    shell.empty("SpawnPoint", root, pos=(spawn["x"], 0.2, spawn["z"]))
-    write_scene(f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity", shell.dump())
+    # Ring 0 keeps the Downtown Plaza shell. Later rings get a spawn-free shell.
+    if emit_shell:
+        if ring_id == "ring00":
+            if not layout.get("spawnPlaza"):
+                plaza = build_spawn_plaza(layout)
+                layout["spawnPlaza"] = plaza
+                layout["spawn"] = default_spawn_from_plaza(plaza)
+            emit_district_shell(layout, cap)
+        else:
+            emit_district_shell_plain(cap)
 
     cells = {}
     def bucket(cx, cz):
@@ -337,12 +362,20 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
         bucket(d["cellX"], d["cellZ"])["dressing"].append(d)
 
     cell_folder = ROOT / f"Assets/_Project/City/Vegas/{cap}/Cells"
-    if cell_folder.exists():
+    if cell_folder.exists() and not cells:
         for old in cell_folder.glob(f"{cap}_Cell_*.unity"):
             old.unlink()
             meta = Path(str(old) + ".meta")
             if meta.exists():
                 meta.unlink()
+    elif cell_folder.exists() and cells:
+        for cx, cz in cells:
+            old = cell_folder / f"{cap}_Cell_{cx}_{cz}.unity"
+            if old.exists():
+                old.unlink()
+                meta = Path(str(old) + ".meta")
+                if meta.exists():
+                    meta.unlink()
 
     kind_prefab = {
         "street_light": "Dress_StreetLight",
@@ -361,6 +394,8 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
 
     cell_records = []
     occupied = {(c["x"], c["z"]) for c in layout["cells"]}
+    if cells:
+        occupied = set(cells)
     for cx, cz in sorted(occupied):
         content = cells.get((cx, cz), {"streets": [], "walks": [], "curbs": [], "lanes": [], "buildings": [], "dressing": []})
         scene = SceneBuilder()
@@ -421,39 +456,65 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
             "dressingCount": len(content["dressing"]),
         })
 
-    write_vegas_manifest(cfg, layout, cell_records, cap)
+    if write_manifest:
+        write_vegas_manifest(cfg, layout, cell_records, cap, partial=bool(cells))
+        if ring_id == "ring00" and layout.get("spawnPlaza"):
+            patch_manifest(layout, layout["spawnPlaza"])
+            write_load_config(layout["spawnPlaza"])
+            patch_bootstrap_camera(layout["spawnPlaza"])
     print(f"Emitted {cap}: {len(cell_records)} cells, {len(enterable_prefabs)} enterable prefabs")
 
 
-def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None:
+def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str, partial: bool = False) -> None:
     path = ROOT / "Assets/_Project/City/Data/vegas_manifest.json"
+    existing = {}
     existing_rings = {}
     if path.exists():
         try:
-            existing_rings = {item.get("id"): item for item in json.loads(path.read_text()).get("rings", [])}
+            existing = json.loads(path.read_text())
+            existing_rings = {item.get("id"): item for item in existing.get("rings", [])}
         except json.JSONDecodeError:
+            existing = {}
             existing_rings = {}
     rings = []
     for ring in cfg["rings"]:
+        previous = existing_rings.get(ring["id"], {})
         if ring["id"] == layout["ringId"]:
-            item = dict(ring)
+            item = dict(previous) if previous else dict(ring)
+            item.update({k: ring[k] for k in ring if k not in item or k in {"id", "index", "displayName"}})
             item["status"] = "generated"
             item["districtSceneName"] = f"{cap}_District"
             item["districtScenePath"] = f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity"
             item["layoutPath"] = f"Assets/_Project/City/Data/{layout['ringId']}_layout.json"
             item["cellFolder"] = f"Assets/_Project/City/Vegas/{cap}/Cells"
-            item["buildingCounts"] = layout["buildingCounts"]
-            item["dressingCounts"] = layout["dressingCounts"]
-            item["cells"] = cells
-            item["fastTravel"] = layout["fastTravel"]
-            item["transitStop"] = layout["transitStop"]
-            item["spawn"] = layout["spawn"]
+            if partial and previous.get("cells"):
+                merged = {(int(c["x"]), int(c["z"])): c for c in previous["cells"]}
+                for rec in cells:
+                    merged[(int(rec["x"]), int(rec["z"]))] = rec
+                item["cells"] = [merged[k] for k in sorted(merged)]
+            else:
+                item["cells"] = cells
+                item["buildingCounts"] = layout["buildingCounts"]
+                item["dressingCounts"] = layout["dressingCounts"]
+            if layout.get("fastTravel"):
+                item["fastTravel"] = layout["fastTravel"]
+            if layout.get("transitStop"):
+                item["transitStop"] = layout["transitStop"]
+            # Never rewrite Ring 0 spawn / plaza fields from a later-ring emit.
+            if layout["ringId"] == "ring00":
+                if layout.get("spawn"):
+                    item["spawn"] = layout["spawn"]
+                if layout.get("spawnPlaza"):
+                    item["spawnPlaza"] = layout["spawnPlaza"]
+            elif previous.get("spawn"):
+                item["spawn"] = previous["spawn"]
         elif ring["id"] in existing_rings:
             item = existing_rings[ring["id"]]
         else:
             item = dict(ring)
         rings.append(item)
-    manifest = {
+    manifest = dict(existing) if existing else {}
+    manifest.update({
         "id": "vegas",
         "displayName": cfg["displayName"],
         "originLat": cfg["originLat"],
@@ -463,14 +524,14 @@ def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None
         "worldOffset": cfg["worldOffset"],
         "cellSizeMeters": cfg["cellSizeMeters"],
         "valleyBbox": {"south": cfg["south"], "west": cfg["west"], "north": cfg["north"], "east": cfg["east"]},
-        "helperContract": {
+        "helperContract": existing.get("helperContract") or {
             "unit": "one ring, one named street, or one 128 m cell",
             "cellScene": "Vegas_R{ring:02d}_Cell_{x}_{z}",
             "doNotEdit": ["Assets/_Project/Scripts/", "Assets/_Project/Scenes/Block01_Play.unity", "Assets/_Project/City/Fremont/"],
             "generate": "python3 Tools/CityPipeline/vegas/rebuild_vegas.py --ring ring00",
         },
         "rings": rings,
-    }
+    })
     path.write_text(json.dumps(manifest, indent=2) + "\n")
     write_meta(path, guid_for("Assets/_Project/City/Data/vegas_manifest.json"), "text")
 
