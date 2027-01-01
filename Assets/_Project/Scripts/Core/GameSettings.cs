@@ -20,6 +20,7 @@ namespace Gabagool.Core
         public const string PrefResolutionWidth = "Gabagool.ResolutionWidth";
         public const string PrefResolutionHeight = "Gabagool.ResolutionHeight";
         public const string PrefFullScreenMode = "Gabagool.FullScreenMode";
+        public const string PrefUseVegasCity = "Gabagool.UseVegasCity";
 
         public const float DefaultMouseSensitivity = 0.18f;
         public const float MinMouseSensitivity = 0.04f;
@@ -37,6 +38,7 @@ namespace Gabagool.Core
         public static int ResolutionWidth { get; private set; }
         public static int ResolutionHeight { get; private set; }
         public static FullScreenMode FullScreenMode { get; private set; } = FullScreenMode.FullScreenWindow;
+        public static bool UseVegasCity { get; private set; } = true;
 
         private static bool _loaded;
 
@@ -58,6 +60,7 @@ namespace Gabagool.Core
             FullScreenMode = Enum.IsDefined(typeof(FullScreenMode), storedMode)
                 ? (FullScreenMode)storedMode
                 : FullScreenMode.FullScreenWindow;
+            UseVegasCity = PlayerPrefs.GetInt(PrefUseVegasCity, 1) == 1;
 
             _loaded = true;
         }
@@ -129,6 +132,13 @@ namespace Gabagool.Core
         {
             DisplayName = SanitizeDisplayName(name);
             PlayerPrefs.SetString(PrefDisplayName, DisplayName);
+            NotifyChanged();
+        }
+
+        public static void SetUseVegasCity(bool useCity)
+        {
+            UseVegasCity = useCity;
+            PlayerPrefs.SetInt(PrefUseVegasCity, useCity ? 1 : 0);
             NotifyChanged();
         }
 

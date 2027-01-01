@@ -24,7 +24,7 @@ namespace Gabagool.Networking
             {
                 RaycastHit hit;
                 bool grounded = Physics.Raycast(sp.transform.position + Vector3.up * 0.3f, Vector3.down, out hit, 3f);
-                Debug.Log("[Gabagool] SpawnCheck slot=" + sp.slotIndex + " ground=" + (grounded ? hit.collider.name : "NONE") + " pos=" + sp.transform.position);
+                Debug.Log("[Gabagool] SpawnCheck slot=" + sp.slotIndex + " scene=" + sp.gameObject.scene.name + " ground=" + (grounded ? hit.collider.name : "NONE") + " pos=" + sp.transform.position);
             }
 
             int previousCount = -1;
