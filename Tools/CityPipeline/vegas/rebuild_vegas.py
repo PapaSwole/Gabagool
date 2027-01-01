@@ -15,9 +15,8 @@ sys.path.insert(0, str(VEGAS))
 from fetch_ring import fetch_ring  # noqa: E402
 from validate_ring import validate_ring  # noqa: E402
 from validate_spawn import validate_spawn  # noqa: E402
+from ring_cells import parse_cells_arg  # noqa: E402
 
-PIPELINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PIPELINE))
 from build_streaming_catalog import main as build_streaming_catalog  # noqa: E402
 
 
@@ -28,7 +27,11 @@ def main() -> int:
     parser.add_argument("--skip-emit", action="store_true")
     parser.add_argument("--from-layout", action="store_true", help="Reuse committed layout JSON and skip GIS fetch/build.")
     parser.add_argument("--plaza-only", action="store_true", help="Refresh spawn plaza, district shell, manifest, and bootstrap camera.")
+    parser.add_argument("--cells", default="", help="Optional cell subset as x,z;x,z")
+    parser.add_argument("--no-manifest", action="store_true", help="Do not rewrite vegas_manifest.json.")
+    parser.add_argument("--skip-shell", action="store_true", help="Do not rewrite the district shell scene.")
     args = parser.parse_args()
+    cells = parse_cells_arg(args.cells)
     layout_path = Path(__file__).resolve().parents[3] / "Assets/_Project/City/Data" / f"{args.ring}_layout.json"
     if args.from_layout or args.plaza_only:
         if not layout_path.exists():
@@ -40,7 +43,7 @@ def main() -> int:
     else:
         fetch_ring(args.ring, skip_fetch=args.skip_fetch)
         from build_ring import build_ring
-        layout = build_ring(args.ring)
+        layout = build_ring(args.ring, cells=cells)
         print(f"Wrote layout {layout}")
     if not args.skip_emit:
         if args.plaza_only:
@@ -52,13 +55,20 @@ def main() -> int:
             patch_bootstrap_camera(plaza)
         else:
             from emit_ring import emit_ring
-            emit_ring(args.ring, layout)
-    report = validate_ring(args.ring)
+            emit_ring(
+                args.ring,
+                layout,
+                cells=cells,
+                write_manifest=not args.no_manifest,
+                emit_shell=not args.skip_shell and not cells,
+            )
+    report = validate_ring(args.ring, cells=cells)
     print(report)
     spawn_report = validate_spawn() if args.ring == "ring00" else ""
     if spawn_report:
         print(spawn_report)
-    build_streaming_catalog()
+    if not args.no_manifest:
+        build_streaming_catalog()
     failed = "FAIL:" in report or "FAIL:" in spawn_report
     return 1 if failed else 0
 

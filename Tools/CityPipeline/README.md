@@ -19,3 +19,14 @@ python3 Tools/CityPipeline/build_streaming_catalog.py
 ```
 
 `vegas/rebuild_vegas.py` also runs that step. Regenerated obstacles and dressing emit Batching Static so later rebuilds keep the performance flags.
+
+Vegas rings use the manifest cell grid, not the old annulus. Useful flags:
+
+```bash
+python3 Tools/CityPipeline/vegas/rebuild_vegas.py --ring ring01 --skip-fetch --cells=-11,-20 --no-manifest --skip-shell
+python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01
+python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01 --layout Assets/_Project/City/Data/ring01/s01_layout.json --fragment
+python3 Tools/CityPipeline/vegas/merge_rings.py
+```
+
+`fetch_ring.py` downloads OSM plus City of Las Vegas landuse footprints, downtown heights, and Microsoft footprints, with ArcGIS pagination. `emit_ring.py` reuses shared dressing and building prefabs. Partial emits should pass `--cells` and `--no-manifest`.

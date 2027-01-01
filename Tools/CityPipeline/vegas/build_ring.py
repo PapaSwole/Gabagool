@@ -11,6 +11,7 @@ from classify import classify, parody_name, parse_height, road_width, sidewalk_w
 from fetch_ring import CACHE, load_config, ring_by_id
 from geom import centroid, hash_cell, nearest_road, obb_along_yaw, point_in_poly, polygon_area, seed_from_id
 from projection import LocalTangentPlane
+from ring_cells import cell_of, meters_fit, palms_fit, ring_cell_set
 from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -42,19 +43,23 @@ def relation_points(rel: dict, ways: dict, proj: LocalTangentPlane) -> list[tupl
     return []
 
 
-def in_ring(x: float, z: float, ring: dict, proj: LocalTangentPlane) -> bool:
+def in_ring(x: float, z: float, ring: dict, proj: LocalTangentPlane, allowed: set[tuple[int, int]] | None = None) -> bool:
+    if allowed:
+        return cell_of(x, z) in allowed
     lat, lon = proj.to_wgs84(x, z)
-    if not (ring["south"] <= lat <= ring["north"] and ring["west"] <= lon <= ring["east"]):
+    if ring.get("south") is not None and not (ring["south"] <= lat <= ring["north"] and ring["west"] <= lon <= ring["east"]):
         return False
     if ring.get("shape") == "radius":
         return math.hypot(x, z) <= float(ring["radiusMeters"]) + 32.0
     if ring.get("shape") == "annulus":
         r = math.hypot(x, z)
         return float(ring["innerRadiusMeters"]) < r <= float(ring["outerRadiusMeters"]) + 32.0
+    if ring.get("shape") in {"cell_grid", "cells"}:
+        return True
     return True
 
 
-def load_city_index(proj: LocalTangentPlane, ring: dict) -> tuple[list[dict], dict]:
+def load_city_index(proj: LocalTangentPlane, ring: dict, allowed: set[tuple[int, int]] | None = None) -> tuple[list[dict], dict]:
     path = CACHE / "city_landuse.geojson"
     heights_path = CACHE / "city_downtown_heights.geojson"
     city = []
@@ -68,7 +73,7 @@ def load_city_index(proj: LocalTangentPlane, ring: dict) -> tuple[list[dict], di
             ring_ll = geom["coordinates"][0]
             pts = [proj.to_local(lat, lon) for lon, lat in ring_ll]
             cx, cz = centroid(pts)
-            if not in_ring(cx, cz, ring, proj):
+            if not in_ring(cx, cz, ring, proj, allowed):
                 continue
             props = feat.get("properties") or {}
             height_pts.append({"points": pts, "centroid": (cx, cz), "stories": props.get("STORIES"), "height": props.get("HEIGHT"), "lucode": props.get("LUCODE")})
@@ -84,7 +89,7 @@ def load_city_index(proj: LocalTangentPlane, ring: dict) -> tuple[list[dict], di
             if area < 12 or area > 40000:
                 continue
             cx, cz = centroid(pts)
-            if not in_ring(cx, cz, ring, proj):
+            if not in_ring(cx, cz, ring, proj, allowed):
                 continue
             props = feat.get("properties") or {}
             city.append({
@@ -126,7 +131,7 @@ def match_poly(x: float, z: float, buckets: dict) -> dict | None:
     return best
 
 
-def load_ms_gap(proj: LocalTangentPlane, ring: dict) -> list[dict]:
+def load_ms_gap(proj: LocalTangentPlane, ring: dict, allowed: set[tuple[int, int]] | None = None) -> list[dict]:
     import gzip
     out = []
     for path in sorted(CACHE.glob("ms_*.csv.gz")):
@@ -139,14 +144,14 @@ def load_ms_gap(proj: LocalTangentPlane, ring: dict) -> list[dict]:
                 ring_ll = geom["coordinates"][0]
                 lon = sum(p[0] for p in ring_ll) / len(ring_ll)
                 lat = sum(p[1] for p in ring_ll) / len(ring_ll)
-                if not (ring["south"] <= lat <= ring["north"] and ring["west"] <= lon <= ring["east"]):
+                if not allowed and ring.get("south") is not None and not (ring["south"] <= lat <= ring["north"] and ring["west"] <= lon <= ring["east"]):
                     continue
                 pts = [proj.to_local(p[1], p[0]) for p in ring_ll]
                 area = polygon_area(pts)
                 if area < 18:
                     continue
                 cx, cz = centroid(pts)
-                if not in_ring(cx, cz, ring, proj):
+                if not in_ring(cx, cz, ring, proj, allowed):
                     continue
                 props = feat.get("properties") or {}
                 out.append({
@@ -159,7 +164,7 @@ def load_ms_gap(proj: LocalTangentPlane, ring: dict) -> list[dict]:
     return out
 
 
-def build_ring(ring_id: str) -> Path:
+def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path:
     cfg = load_config()
     ring = ring_by_id(cfg, ring_id)
     proj = LocalTangentPlane(cfg["originLat"], cfg["originLon"])
@@ -167,6 +172,9 @@ def build_ring(ring_id: str) -> Path:
     ways = {e["id"]: e for e in osm["elements"] if e["type"] == "way"}
     cell = float(cfg["cellSizeMeters"])
     sidewalk_default = float(cfg["sidewalkWidthDefault"])
+    allowed = set(cells) if cells else ring_cell_set(ring_id)
+    if not allowed and ring_id == "ring00":
+        allowed = None
 
     roads = []
     sidewalks = []
@@ -200,7 +208,7 @@ def build_ring(ring_id: str) -> Path:
             })
 
     road_geom = [{**r, "points": [(p["x"], p["z"]) for p in r["points"]]} for r in roads]
-    city_polys, indexes = load_city_index(proj, ring)
+    city_polys, indexes = load_city_index(proj, ring, allowed)
 
     buildings = []
     used_city = set()
@@ -212,7 +220,7 @@ def build_ring(ring_id: str) -> Path:
         if area < 18:
             return
         cx, cz = centroid(pts)
-        if not in_ring(cx, cz, ring, proj):
+        if not in_ring(cx, cz, ring, proj, allowed):
             return
         city_hit = match_poly(cx, cz, indexes["land"])
         height_hit = match_poly(cx, cz, indexes["height"])
@@ -299,7 +307,7 @@ def build_ring(ring_id: str) -> Path:
         add_building(f"city/{poly['objectId']}", tags, poly["points"])
 
     have = [(b["centerX"], b["centerZ"]) for b in buildings]
-    for poly in load_ms_gap(proj, ring):
+    for poly in load_ms_gap(proj, ring, allowed):
         cx, cz = poly["centroid"]
         if any(math.hypot(cx - ox, cz - oz) < 10 for ox, oz in have):
             continue
@@ -329,7 +337,7 @@ def build_ring(ring_id: str) -> Path:
 
     def add_dress(kind: str, source_id: str, lat: float, lon: float, extra: dict | None = None):
         x, z = proj.to_local(lat, lon)
-        if not in_ring(x, z, ring, proj):
+        if not in_ring(x, z, ring, proj, allowed):
             return
         item = {
             "id": source_id.replace("/", "_"),
@@ -386,7 +394,6 @@ def build_ring(ring_id: str) -> Path:
 
     # Procedural dressing along OSM roads when tags are sparse.
     lamp_i = hyd_i = bench_i = trash_i = palm_i = meter_i = news_i = 0
-    downtown = ring_id == "ring00"
     for road in roads:
         if road["highway"] in {"motorway", "motorway_link", "service"}:
             continue
@@ -410,7 +417,7 @@ def build_ring(ring_id: str) -> Path:
                 for sign, suffix in ((1.0, "L"), (-1.0, "R")):
                     lamp_i += 1
                     lx, lz = px + nx * side * sign, pz + nz * side * sign
-                    if in_ring(lx, lz, ring, proj):
+                    if in_ring(lx, lz, ring, proj, allowed):
                         dressing.append({
                             "id": f"lamp_{lamp_i}_{suffix}",
                             "kind": "street_light",
@@ -425,7 +432,7 @@ def build_ring(ring_id: str) -> Path:
             while next_prop <= walked + length:
                 t = (next_prop - walked) / length
                 px, pz = ax + dx * t + nx * side, az + dz * t + nz * side
-                if in_ring(px, pz, ring, proj):
+                if in_ring(px, pz, ring, proj, allowed):
                     seed = seed_from_id(f"{road['id']}:{next_prop:.1f}")
                     hyd_i += 1
                     dressing.append({"id": f"hydrant_p_{hyd_i}", "kind": "hydrant", "x": round(px, 3), "z": round(pz, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
@@ -435,10 +442,10 @@ def build_ring(ring_id: str) -> Path:
                     if seed % 2 == 0:
                         trash_i += 1
                         dressing.append({"id": f"trash_p_{trash_i}", "kind": "trash", "x": round(px - 1.6, 3), "z": round(pz + 0.4, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
-                    if downtown and seed % 2 == 1:
+                    if meters_fit(road["highway"]) and seed % 2 == 1:
                         meter_i += 1
                         dressing.append({"id": f"meter_p_{meter_i}", "kind": "parking_meter", "x": round(px, 3), "z": round(pz - 1.1, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
-                    if downtown and seed % 4 == 0:
+                    if palms_fit(road["highway"]) and seed % 4 == 0:
                         palm_i += 1
                         dressing.append({"id": f"palm_p_{palm_i}", "kind": "palm", "x": round(px + nx * 0.8, 3), "z": round(pz + nz * 0.8, 3), "yawDeg": yaw, "cellX": int(math.floor(px / cell)), "cellZ": int(math.floor(pz / cell)), "seed": seed})
                     if seed % 5 == 0:
@@ -459,13 +466,15 @@ def build_ring(ring_id: str) -> Path:
             "yawDeg": 0.0,
         }
 
-    cells = sorted({(b["cellX"], b["cellZ"]) for b in buildings} | {(d["cellX"], d["cellZ"]) for d in dressing})
-    # Keep only cells whose center is inside the ring radius, plus occupied neighbors.
+    occupied_cells = sorted({(b["cellX"], b["cellZ"]) for b in buildings} | {(d["cellX"], d["cellZ"]) for d in dressing})
     kept = []
-    for cx, cz in cells:
-        mx, mz = (cx + 0.5) * cell, (cz + 0.5) * cell
-        if in_ring(mx, mz, ring, proj) or any(b["cellX"] == cx and b["cellZ"] == cz for b in buildings):
-            kept.append((cx, cz))
+    if allowed:
+        kept = sorted(allowed)
+    else:
+        for cx, cz in occupied_cells:
+            mx, mz = (cx + 0.5) * cell, (cz + 0.5) * cell
+            if in_ring(mx, mz, ring, proj, allowed) or any(b["cellX"] == cx and b["cellZ"] == cz for b in buildings):
+                kept.append((cx, cz))
 
     counts = {}
     for b in buildings:
