@@ -1,6 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Gabagool.Audio;
 using Gabagool.Core;
 using Gabagool.Economy;
 using Gabagool.Networking;
@@ -89,6 +90,7 @@ namespace Gabagool.Player
             }
 
             ApplyCompanyColor(CompanyId.Value);
+            PlayerFootsteps.Attach(this);
 
             if (IsOwner)
             {
