@@ -43,6 +43,13 @@ namespace Gabagool.Player
             NetworkVariableWritePermission.Owner
         );
 
+        /// <summary>Owner-written so other clients can show the held phone prop.</summary>
+        public NetworkVariable<bool> IsPhoneOpen = new NetworkVariable<bool>(
+            false,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Owner
+        );
+
         private CharacterController _cc;
         private PlayerCameraController _cameraController;
         private float _verticalVelocity;
@@ -251,6 +258,9 @@ namespace Gabagool.Player
 
         private void HandleCursorToggle()
         {
+            if (Gabagool.Phone.PhoneHudGate.BlocksMouseLook)
+                return;
+
             var kb = Keyboard.current;
             var mouse = Mouse.current;
 
@@ -291,22 +301,25 @@ namespace Gabagool.Player
             float sensitivity = GameSettings.MouseSensitivity > 0f ? GameSettings.MouseSensitivity : mouseSensitivity;
             float invert = GameSettings.InvertY ? 1f : -1f;
 
-            var mouse = Mouse.current;
-            if (mouse != null && (Cursor.lockState == CursorLockMode.Locked || mouse.rightButton.isPressed))
+            if (!Gabagool.Phone.PhoneHudGate.BlocksMouseLook)
             {
-                Vector2 delta = mouse.delta.ReadValue();
-                lookX += delta.x * sensitivity;
-                lookY += delta.y * sensitivity;
-            }
-
-            var pad = Gamepad.current;
-            if (pad != null)
-            {
-                Vector2 rightStick = pad.rightStick.ReadValue();
-                if (rightStick.sqrMagnitude > 0.02f)
+                var mouse = Mouse.current;
+                if (mouse != null && (Cursor.lockState == CursorLockMode.Locked || mouse.rightButton.isPressed))
                 {
-                    lookX += rightStick.x * gamepadLookSensitivity * Time.deltaTime;
-                    lookY += rightStick.y * gamepadLookSensitivity * Time.deltaTime;
+                    Vector2 delta = mouse.delta.ReadValue();
+                    lookX += delta.x * sensitivity;
+                    lookY += delta.y * sensitivity;
+                }
+
+                var pad = Gamepad.current;
+                if (pad != null)
+                {
+                    Vector2 rightStick = pad.rightStick.ReadValue();
+                    if (rightStick.sqrMagnitude > 0.02f)
+                    {
+                        lookX += rightStick.x * gamepadLookSensitivity * Time.deltaTime;
+                        lookY += rightStick.y * gamepadLookSensitivity * Time.deltaTime;
+                    }
                 }
             }
 

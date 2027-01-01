@@ -27,6 +27,14 @@ namespace Gabagool.UI
 
         private void Update()
         {
+            if (_canvas != null)
+            {
+                bool show = GameFlow.IsPlayScene(SceneManager.GetActiveScene()) &&
+                            Gabagool.Phone.PhoneHudGate.ShouldDrawLegacyPersistentHud;
+                if (_canvas.gameObject.activeSelf != show)
+                    _canvas.gameObject.SetActive(show);
+            }
+
             if (_canvas == null || !_canvas.gameObject.activeSelf)
                 return;
 
@@ -44,7 +52,7 @@ namespace Gabagool.UI
 
         private void RefreshVisibility(Scene scene)
         {
-            bool show = GameFlow.IsPlayScene(scene);
+            bool show = GameFlow.IsPlayScene(scene) && Gabagool.Phone.PhoneHudGate.ShouldDrawLegacyPersistentHud;
             if (_canvas != null)
                 _canvas.gameObject.SetActive(show);
         }

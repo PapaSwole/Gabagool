@@ -13,6 +13,9 @@ namespace Gabagool.World
 
         private void OnGUI()
         {
+            if (!Gabagool.Phone.PhoneHudGate.ShouldDrawLegacyPersistentHud)
+                return;
+
             TimeOfDayManager clock = TimeOfDayManager.Instance;
             if (clock == null) return;
 
