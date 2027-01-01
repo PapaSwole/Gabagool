@@ -81,8 +81,10 @@ Verified on the official pack pages on 2027-01-01. CC0: https://creativecommons.
 | Quaternius Modular Streets | https://quaternius.com/packs/modularstreets.html | CC0 | `ThirdParty/Quaternius_ModularStreets/License.txt` | Street tiles, lamps, signs, traffic light |
 | Quaternius Cars | https://quaternius.com/packs/cars.html | CC0 | `ThirdParty/Quaternius_Cars/License.txt` | Taxi, two sedans, SUV |
 | Quaternius Public Transport | https://quaternius.com/packs/publictransport.html | CC0 | `ThirdParty/Quaternius_PublicTransport/LICENSE.txt` (archive had no license file; page lists CC0) | Train used as monorail car, bus, cones, signs |
-| Quaternius Ultimate Modular Men | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0 | `ThirdParty/Quaternius_UltimateModularMen/License.txt` | Four Humanoid characters |
-| Quaternius Ultimate Modular Women | https://quaternius.com/packs/ultimatemodularwomen.html | CC0 | `ThirdParty/Quaternius_UltimateModularWomen/License.txt` | Four Humanoid characters |
+| Quaternius Ultimate Modular Men | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0 | `ThirdParty/Quaternius_UltimateModularMen/License.txt` | Four Humanoid characters, used as modular head/body/legs/feet sources |
+| Quaternius Ultimate Modular Women | https://quaternius.com/packs/ultimatemodularwomen.html | CC0 | `ThirdParty/Quaternius_UltimateModularWomen/License.txt` | Four Humanoid characters, used as modular head/body/legs/feet sources |
+| Quaternius Ultimate Animated Character Pack | https://opengameart.org/content/animated-characters-pack | CC0 | `ThirdParty/Quaternius_UltimateAnimatedCharacters/License.txt` | 27 civilian, worker, chef, doctor, suit, and security outfits |
+| Quaternius Universal Animation Library Standard | https://opengameart.org/content/universal-animation-library | CC0 | `ThirdParty/Quaternius_UniversalAnimationLibrary/License.txt` | Humanoid idle, walk, jog, sprint, and jump clips |
 | Kenney Mini Shop | https://kenney.nl/assets/mini-shop | CC0 | `ThirdParty/Kenney_MiniShop/License.txt` | Registers, shelves, displays, shop walls/floors, colormap |
 | Kenney UI Pack | https://kenney.nl/assets/ui-pack | CC0 | `ThirdParty/Kenney_UIPack/License.txt` | Button, slider, check, star sprites and one font |
 
@@ -100,7 +102,9 @@ Repo size stayed small by skipping duplicates and unused categories:
 - Street bridges, elevated roads, and the combined `Streets_all` mesh
 - Cop and sports cars
 - Ambulance, bicycles, and school bus
-- Extra characters, modular body-part meshes, and bundled animations
+- Remaining Ultimate Modular Men/Women outfits that could not be downloaded while Google Drive was quota-blocked
+- Fantasy, zombie, and animal meshes from the animated character pack
+- Unreal and Godot copies of the Universal Animation Library
 - Kenney Mini Shop GLB/OBJ and the employee character
 - Most of the 430 UI Pack sprites, extra colors, sounds, and vector files
 

@@ -1,0 +1,58 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Gabagool.Player;
+
+namespace Gabagool.Characters
+{
+    /// <summary>
+    /// Attaches character visuals without editing gameplay scripts.
+    /// </summary>
+    public static class CharacterRuntimeBootstrap
+    {
+        private static bool _hooked;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Init()
+        {
+            if (!_hooked)
+            {
+                SceneManager.sceneLoaded += OnSceneLoaded;
+                _hooked = true;
+            }
+
+            EnsureSystems();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            EnsureSystems();
+        }
+
+        public static void EnsureSystems()
+        {
+            NpcRoster.EnsureLoaded();
+
+            if (Object.FindAnyObjectByType<PedestrianCharacterDresser>() == null)
+            {
+                var go = new GameObject("CharacterSystems");
+                Object.DontDestroyOnLoad(go);
+                go.AddComponent<PedestrianCharacterDresser>();
+                go.AddComponent<PlayerCharacterBinder>();
+            }
+
+            AttachPlayers();
+        }
+
+        public static void AttachPlayers()
+        {
+            var players = Object.FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+            for (int i = 0; i < players.Length; i++)
+            {
+                if (players[i] == null)
+                    continue;
+                if (players[i].GetComponent<PlayerCharacterAppearance>() == null)
+                    players[i].gameObject.AddComponent<PlayerCharacterAppearance>();
+            }
+        }
+    }
+}
