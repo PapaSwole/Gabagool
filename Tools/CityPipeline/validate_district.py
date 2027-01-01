@@ -134,7 +134,28 @@ def validate_district(district_id: str) -> str:
     check(SCRIPTS.exists(), "gameplay Scripts folder still present")
 
     attrib = ROOT / "Assets/_Project/City/ATTRIBUTION.md"
-    check(attrib.exists() and "OpenStreetMap" in attrib.read_text() and "ODbL" in attrib.read_text(), "OSM ODbL attribution file")
+    attrib_text = attrib.read_text() if attrib.exists() else ""
+    check(attrib.exists() and "OpenStreetMap" in attrib_text and "ODbL" in attrib_text, "OSM ODbL attribution file")
+    check("CC0" in attrib_text and "ambientCG" in attrib_text and "Poly Haven" in attrib_text, "CC0 texture attribution")
+    check((ROOT / "Assets/_Project/City/Materials/M_City_Asphalt.mat").exists(), "city asphalt PBR material")
+    check((ROOT / "Assets/_Project/City/Materials/M_City_Glass.mat").exists(), "city glass material")
+    check((ROOT / "Assets/_Project/City/Lighting/City_DayProfile.asset").exists(), "day lighting profile")
+    check((ROOT / "Assets/_Project/City/Lighting/City_NightProfile.asset").exists(), "night lighting profile")
+    lod_ok = 0
+    if layout_path.exists():
+        layout = json.loads(layout_path.read_text())
+        prefab_dir = ROOT / cfg["prefabFolder"]
+        for b in layout.get("buildings") or []:
+            text = (prefab_dir / f"Bld_{b['id']}.prefab").read_text()
+            mesh = ROOT / f"Assets/_Project/City/Meshes/Fremont/Bld_{b['id']}_LOD0.obj"
+            if "m_Name: LOD0" in text and "LODGroup:" in text and mesh.exists():
+                lod_ok += 1
+        check(lod_ok == len(layout.get("buildings") or []), f"building LOD0 meshes + LODGroup ({lod_ok})")
+    bootstrap = ROOT / "Assets/_Project/City/City_Bootstrap.unity"
+    if bootstrap.exists():
+        btxt = bootstrap.read_text()
+        check("m_Name: ReflectionProbe_0" in btxt, "bootstrap has reflection probes")
+        check("m_Name: Global Volume" in btxt, "bootstrap has Global Volume")
 
     lines.append("All checks passed (" + str(passed) + ")." if fail == 0 else f"{fail} check(s) failed, {passed} passed.")
     return "\n".join(lines) + "\n"

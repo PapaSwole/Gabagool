@@ -127,6 +127,9 @@ namespace Gabagool.Characters
             return null;
         }
 
+        private static readonly MaterialPropertyBlock ColorBlock = new MaterialPropertyBlock();
+        private static Material _accessoryMaterial;
+
         public static void ApplyColors(GameObject root, CharacterAppearance look)
         {
             var renderers = root.GetComponentsInChildren<Renderer>(true);
@@ -134,16 +137,15 @@ namespace Gabagool.Characters
             {
                 Renderer renderer = renderers[r];
                 Material[] shared = renderer.sharedMaterials;
-                var instanced = new Material[shared.Length];
                 for (int i = 0; i < shared.Length; i++)
                 {
                     Material source = shared[i];
-                    Material mat = source != null ? new Material(source) : new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-                    Color color = ColorForMaterial(mat.name, look);
-                    SetColor(mat, color);
-                    instanced[i] = mat;
+                    Color color = ColorForMaterial(source != null ? source.name : string.Empty, look);
+                    renderer.GetPropertyBlock(ColorBlock, i);
+                    ColorBlock.SetColor("_BaseColor", color);
+                    ColorBlock.SetColor("_Color", color);
+                    renderer.SetPropertyBlock(ColorBlock, i);
                 }
-                renderer.materials = instanced;
             }
         }
 
@@ -172,12 +174,14 @@ namespace Gabagool.Characters
             return value.IndexOf(token, System.StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private static void SetColor(Material mat, Color color)
+        private static Material AccessoryMaterial()
         {
-            if (mat.HasProperty("_BaseColor"))
-                mat.SetColor("_BaseColor", color);
-            if (mat.HasProperty("_Color"))
-                mat.SetColor("_Color", color);
+            if (_accessoryMaterial != null)
+                return _accessoryMaterial;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            _accessoryMaterial = new Material(shader) { name = "M_CharacterAccessory", enableInstancing = true };
+            return _accessoryMaterial;
         }
 
         private static void FitHeight(GameObject root, float targetHeight, float widthScale)
@@ -227,9 +231,11 @@ namespace Gabagool.Characters
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = localScale;
             var renderer = go.GetComponent<Renderer>();
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            SetColor(mat, color);
-            renderer.sharedMaterial = mat;
+            renderer.sharedMaterial = AccessoryMaterial();
+            renderer.GetPropertyBlock(ColorBlock);
+            ColorBlock.SetColor("_BaseColor", color);
+            ColorBlock.SetColor("_Color", color);
+            renderer.SetPropertyBlock(ColorBlock);
         }
 
         private static bool IsNone(string value)

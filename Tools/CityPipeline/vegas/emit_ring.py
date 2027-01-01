@@ -14,11 +14,13 @@ sys.path.insert(0, str(PIPELINE))
 from emit_unity import (  # noqa: E402
     MAT,
     OBSTACLE,
+    OBSTACLE_BATCHED,
     WALKABLE,
     PrefabBuilder,
     SceneBuilder,
     ensure_folder,
     guid_for,
+    load_city_materials,
     write_meta,
     write_prefab,
     write_scene,
@@ -137,7 +139,7 @@ def mesh_renderer_text(fid, go) -> str:
 
 def build_simple_wrapper(name: str, boxes: list, art_key: str | None = None, label: str | None = None) -> tuple[str, int, int]:
     pb = PrefabBuilder(name)
-    root = pb.empty(name, 0, static=OBSTACLE)
+    root = pb.empty(name, 0, static=OBSTACLE_BATCHED)
     visual = pb.empty("Visual", root)
     pb.empty("ArtSwapPoint", root)
     if art_key and art_key in ART:
@@ -145,7 +147,7 @@ def build_simple_wrapper(name: str, boxes: list, art_key: str | None = None, lab
         pb.doc  # keep builder alive
         # Art instance is added after emit via a second pass if needed.
     for box_name, pos, scale, mat in boxes:
-        pb.box(box_name, visual, pos, scale, mat, OBSTACLE)
+        pb.box(box_name, visual, pos, scale, mat, OBSTACLE_BATCHED)
     yaml, go, tr = pb.emit()
     if label:
         # Append a label child with TextMesh. Rebuild YAML simply by suffixing objects.
@@ -231,6 +233,7 @@ def dressing_prefabs() -> dict:
 
 
 def emit_ring(ring_id: str, layout_path: Path) -> None:
+    load_city_materials()
     cfg = load_config()
     ring = ring_by_id(cfg, ring_id)
     layout = json.loads(Path(layout_path).read_text())
@@ -390,7 +393,7 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
                 (b["centerX"], sidewalk_h + b["height"] * 0.5, b["centerZ"]),
                 (b["width"], max(3.2, b["height"]), b["depth"]),
                 "building",
-                OBSTACLE,
+                OBSTACLE_BATCHED,
                 yaw=b["yawDeg"],
             )
         for d in content["dressing"]:
@@ -424,10 +427,16 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
 
 def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None:
     path = ROOT / "Assets/_Project/City/Data/vegas_manifest.json"
+    existing_rings = {}
+    if path.exists():
+        try:
+            existing_rings = {item.get("id"): item for item in json.loads(path.read_text()).get("rings", [])}
+        except json.JSONDecodeError:
+            existing_rings = {}
     rings = []
     for ring in cfg["rings"]:
-        item = dict(ring)
         if ring["id"] == layout["ringId"]:
+            item = dict(ring)
             item["status"] = "generated"
             item["districtSceneName"] = f"{cap}_District"
             item["districtScenePath"] = f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity"
@@ -439,6 +448,10 @@ def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None
             item["fastTravel"] = layout["fastTravel"]
             item["transitStop"] = layout["transitStop"]
             item["spawn"] = layout["spawn"]
+        elif ring["id"] in existing_rings:
+            item = existing_rings[ring["id"]]
+        else:
+            item = dict(ring)
         rings.append(item)
     manifest = {
         "id": "vegas",
