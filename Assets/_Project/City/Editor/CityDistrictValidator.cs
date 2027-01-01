@@ -82,6 +82,7 @@ public static class CityDistrictValidator
                 {
                     Transform doorway = prefab.transform.Find("Doorway");
                     Check(doorway != null, building.id + " has Doorway");
+                    Check(prefab.transform.Find("Visual/LOD0") != null, building.id + " has LOD0 facade");
                     Transform header = prefab.transform.Find("Visual/Wall_Front_Header");
                     Check(header != null && Mathf.Abs(header.localScale.x - 2.4f) < 0.01f, building.id + " doorway width 2.4 m");
                     Check(header != null, building.id + " doorway header present");
@@ -113,6 +114,7 @@ public static class CityDistrictValidator
                 {
                     Check(prefab.transform.Find("Doorway") == null, building.id + " solid facade has no doorway");
                     Check(FindNamed(prefab.transform, "RegisterPoint") == null, building.id + " solid facade has no RegisterPoint");
+                    Check(prefab.transform.Find("Visual/LOD0") != null, building.id + " solid facade has LOD0");
                 }
             }
         }

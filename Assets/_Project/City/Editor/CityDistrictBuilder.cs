@@ -113,15 +113,22 @@ public static class CityDistrictBuilder
     {
         return new MaterialSet
         {
-            Ground = LoadMat("Mat_Ground"),
-            Street = LoadMat("Mat_Street"),
-            Sidewalk = LoadMat("Mat_Sidewalk"),
-            Building = LoadMat("Mat_Building"),
-            Interior = LoadMat("Mat_Interior"),
-            Counter = LoadMat("Mat_Counter"),
-            Roof = LoadMat("Mat_Roof"),
-            Marker = LoadMat("Mat_ScaleCheck"),
+            Ground = LoadCityMat("M_City_Ground", "Mat_Ground"),
+            Street = LoadCityMat("M_City_Asphalt", "Mat_Street"),
+            Sidewalk = LoadCityMat("M_City_Sidewalk", "Mat_Sidewalk"),
+            Building = LoadCityMat("M_City_Concrete", "Mat_Building"),
+            Interior = LoadCityMat("M_City_Interior", "Mat_Interior"),
+            Counter = LoadCityMat("M_City_Counter", "Mat_Counter"),
+            Roof = LoadCityMat("M_City_Roof", "Mat_Roof"),
+            Marker = LoadCityMat("M_City_Sign", "Mat_ScaleCheck"),
         };
+    }
+
+    static Material LoadCityMat(string cityName, string fallback)
+    {
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/City/Materials/" + cityName + ".mat");
+        if (mat != null) return mat;
+        return AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Environment/Materials/" + fallback + ".mat");
     }
 
     static Material LoadMat(string name)
@@ -152,7 +159,7 @@ public static class CityDistrictBuilder
         GameObject root = BuildBuilding(spec, layout, mats);
         root.name = name;
         PrefabUtility.SaveAsPrefabAsset(root, WrapperFolder + "/" + name + ".prefab");
-        Object.DestroyImmediate(root);
+        UnityEngine.Object.DestroyImmediate(root);
     }
 
     static GameObject BuildAndSaveBuilding(CityBuilding building, CityLayout layout, MaterialSet mats, string folder)
@@ -160,7 +167,7 @@ public static class CityDistrictBuilder
         GameObject root = BuildBuilding(building, layout, mats);
         string path = folder + "/Bld_" + building.id + ".prefab";
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
-        Object.DestroyImmediate(root);
+        UnityEngine.Object.DestroyImmediate(root);
         return prefab;
     }
 
@@ -200,8 +207,60 @@ public static class CityDistrictBuilder
             CreateBox("Roof", visual.transform, new Vector3(0f, h + RoofThickness * 0.5f, 0f), new Vector3(w, RoofThickness, d), mats.Roof, ObstacleStaticFlags);
         }
 
+        AttachGeneratedLods(visual.transform, building);
         GameObjectUtility.SetStaticEditorFlags(root, ObstacleStaticFlags);
         return root;
+    }
+
+    static void AttachGeneratedLods(Transform visual, CityBuilding building)
+    {
+        var renderers = new List<Renderer>();
+        for (int lod = 0; lod < 3; lod++)
+        {
+            string path = "Assets/_Project/City/Meshes/Fremont/Bld_" + building.id + "_LOD" + lod + ".obj";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null) continue;
+            var go = new GameObject("LOD" + lod);
+            go.transform.SetParent(visual, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = LoadFacadeMaterials(mesh.subMeshCount, building);
+            GameObjectUtility.SetStaticEditorFlags(go, ObstacleStaticFlags);
+            renderers.Add(mr);
+        }
+        if (renderers.Count == 0) return;
+        LODGroup group = visual.gameObject.GetComponent<LODGroup>();
+        if (group == null) group = visual.gameObject.AddComponent<LODGroup>();
+        var lods = new LOD[renderers.Count];
+        float[] heights = { 0.28f, 0.1f, 0.02f };
+        for (int i = 0; i < renderers.Count; i++)
+        {
+            lods[i] = new LOD(heights[Mathf.Min(i, heights.Length - 1)], new[] { renderers[i] });
+        }
+        group.SetLODs(lods);
+        group.RecalculateBounds();
+        group.fadeMode = LODFadeMode.CrossFade;
+    }
+
+    static Material[] LoadFacadeMaterials(int subMeshCount, CityBuilding building)
+    {
+        Material wall = LoadCityMat("M_City_Stucco", "Mat_Building");
+        if (building.archetype == "tower") wall = LoadCityMat("M_City_Concrete", "Mat_Building");
+        else if ((building.seed & 1) == 0) wall = LoadCityMat("M_City_Brick", "Mat_Building");
+        Material[] slots =
+        {
+            wall,
+            LoadCityMat("M_City_Trim", "Mat_Building"),
+            LoadCityMat("M_City_Glass", "Mat_Building"),
+            LoadCityMat("M_City_Metal", "Mat_Roof"),
+            LoadCityMat("M_City_Roof", "Mat_Roof"),
+            LoadCityMat("M_City_Neon", "Mat_ScaleCheck"),
+            LoadCityMat("M_City_Sign", "Mat_ScaleCheck"),
+        };
+        int n = Mathf.Max(1, subMeshCount);
+        var mats = new Material[n];
+        for (int i = 0; i < n; i++) mats[i] = slots[Mathf.Min(i, slots.Length - 1)];
+        return mats;
     }
 
     static void BuildEnterableVisual(Transform visual, CityBuilding building, CityLayout layout, MaterialSet mats, float w, float d, float h)
@@ -265,7 +324,7 @@ public static class CityDistrictBuilder
         swap.transform.SetParent(root.transform, false);
         GameObjectUtility.SetStaticEditorFlags(root, ObstacleStaticFlags);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, WrapperFolder + "/FastTravel_Marker.prefab");
-        Object.DestroyImmediate(root);
+        UnityEngine.Object.DestroyImmediate(root);
         return prefab;
     }
 
@@ -446,7 +505,8 @@ public static class CityDistrictBuilder
         var volumeGo = new GameObject("Global Volume");
         var volume = volumeGo.AddComponent<UnityEngine.Rendering.Volume>();
         volume.isGlobal = true;
-        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile.asset");
+        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/_Project/City/Lighting/City_DayProfile.asset");
+        if (profile == null) profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile.asset");
         if (profile != null) volume.sharedProfile = profile;
     }
 }
