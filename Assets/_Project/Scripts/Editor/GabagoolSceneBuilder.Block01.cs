@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 using Gabagool.Core;
 using Gabagool.Economy;
 using Gabagool.Networking;
+using Gabagool.World;
 using System.IO;
 using System.Collections.Generic;
 
@@ -152,8 +153,10 @@ namespace Gabagool.Editor
             SceneManager.MoveGameObjectToScene(monitor, play);
             monitor.AddComponent<Block01PlayMonitor>();
 
-            GabagoolPedestrianBuilder.EnsurePlaySceneSetup(play);
             TimeOfDaySceneBuilder.EnsureRigInOpenScene();
+            GabagoolPedestrianBuilder.EnsurePlaySceneSetup(play);
+            PlaceSlotMachinesInBuilding04(play, roots);
+            PlaceTimmyBillboard(play, roots, sidewalkBounds);
 
             EditorSceneManager.SaveScene(play, Block01PlayPath);
             SetGameBuildSettings();
@@ -165,7 +168,35 @@ namespace Gabagool.Editor
         public static void BuildBlock01WindowsDevBatch()
         {
             BuildBlock01Play();
+            BuildMainMenu();
 
+            string buildDir = GetCommandLineArgValue("-buildDir", "C:/Dev/GabagoolBuilds");
+            Directory.CreateDirectory(buildDir);
+            string exePath = Path.Combine(buildDir, "Gabagool.exe");
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.Development
+            };
+            foreach (var s in options.scenes)
+                Debug.Log("[Gabagool] Build scene: " + s);
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError("[Gabagool] Windows Development Build FAILED: " + report.summary.result + " (errors=" + report.summary.totalErrors + ")");
+                EditorApplication.Exit(1);
+                return;
+            }
+            Debug.Log("[Gabagool] Windows Development Build SUCCEEDED: " + exePath + " (" + report.summary.totalSize + " bytes)");
+        }
+
+        // Builds the Windows player from the scenes already in Build Settings, without regenerating any scene.
+        public static void BuildWindowsPlayerOnlyBatch()
+        {
             string buildDir = GetCommandLineArgValue("-buildDir", "C:/Dev/GabagoolBuilds");
             Directory.CreateDirectory(buildDir);
             string exePath = Path.Combine(buildDir, "Gabagool.exe");
@@ -201,33 +232,6 @@ namespace Gabagool.Editor
             return defaultValue;
         }
 
-        // Builds the Windows player from the scenes already in Build Settings, without regenerating any scene.
-        public static void BuildWindowsPlayerOnlyBatch()
-        {
-            string buildDir = "C:/Dev/GabagoolBuilds";
-            Directory.CreateDirectory(buildDir);
-            string exePath = Path.Combine(buildDir, "Gabagool.exe");
-
-            var options = new BuildPlayerOptions
-            {
-                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
-                locationPathName = exePath,
-                target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development
-            };
-            foreach (var s in options.scenes)
-                Debug.Log("[Gabagool] Build scene: " + s);
-
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != BuildResult.Succeeded)
-            {
-                Debug.LogError("[Gabagool] Windows Development Build FAILED: " + report.summary.result + " (errors=" + report.summary.totalErrors + ")");
-                EditorApplication.Exit(1);
-                return;
-            }
-            Debug.Log("[Gabagool] Windows Development Build SUCCEEDED: " + exePath + " (" + report.summary.totalSize + " bytes)");
-        }
-
         private static void SetGameBuildSettings()
         {
             var ordered = new List<string>();
@@ -248,6 +252,79 @@ namespace Gabagool.Editor
                     scenes.Add(existing);
             }
             EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        private static void PlaceSlotMachinesInBuilding04(Scene play, GameObject[] roots)
+        {
+            Transform b4 = FindInRoots(roots, "Building_04");
+            if (b4 == null) return;
+            Transform reg = FindChildNamed(b4, "RegisterPoint");
+            Vector3 anchor = reg != null ? reg.position : b4.position;
+            Vector3 right = reg != null ? reg.right : Vector3.right;
+            Vector3 forward = reg != null ? reg.forward : Vector3.forward;
+
+            if (!File.Exists(CasinoSlotMachineMenu.PrefabPath))
+                CasinoSlotMachineMenu.CreateSlotMachinePrefab();
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CasinoSlotMachineMenu.PrefabPath);
+            if (prefab == null) return;
+
+            for (int k = 0; k < 3; k++)
+            {
+                GameObject slot = (GameObject)PrefabUtility.InstantiatePrefab(prefab, play);
+                slot.name = "SlotMachine_0" + (k + 1);
+                Vector3 pos = anchor + right * (-2.0f + k * 2.0f) + forward * 2.2f;
+                pos.y = 0f;
+                slot.transform.position = pos;
+                slot.transform.rotation = Quaternion.LookRotation(-forward, Vector3.up);
+            }
+            Debug.Log("[Gabagool] Placed 3 slot machines inside Building_04 (Golden Gabagool Club).");
+        }
+
+        private static void PlaceTimmyBillboard(Scene play, GameObject[] roots, Bounds sidewalkBounds)
+        {
+            Transform b4 = FindInRoots(roots, "Building_04");
+            Bounds b4Bounds = new Bounds(b4 != null ? b4.position : new Vector3(18f, 4f, sidewalkBounds.max.z + 8f), new Vector3(10f, 8f, 10f));
+            if (b4 != null)
+            {
+                var renderers = b4.GetComponentsInChildren<Renderer>(true);
+                bool hasBounds = false;
+                foreach (var r in renderers)
+                {
+                    if (!hasBounds) { b4Bounds = r.bounds; hasBounds = true; }
+                    else { b4Bounds.Encapsulate(r.bounds); }
+                }
+            }
+
+            Vector3 spawnSidewalkFront = new Vector3(
+                Mathf.Clamp(b4Bounds.center.x, sidewalkBounds.min.x + 2f, sidewalkBounds.max.x - 2f),
+                sidewalkBounds.max.y,
+                sidewalkBounds.center.z
+            );
+            Vector3 towardStreet = spawnSidewalkFront - new Vector3(b4Bounds.center.x, spawnSidewalkFront.y, b4Bounds.center.z);
+            towardStreet.y = 0f;
+            if (towardStreet.sqrMagnitude < 0.01f) towardStreet = Vector3.back;
+            towardStreet.Normalize();
+
+            var bbObj = new GameObject("TimmyBillboard");
+            SceneManager.MoveGameObjectToScene(bbObj, play);
+            // Mount on top of Building_04 (Golden Gabagool Club) roof near the street-facing front edge
+            Vector3 roofPos = new Vector3(
+                b4Bounds.center.x,
+                b4Bounds.max.y - 0.1f,
+                Mathf.Lerp(b4Bounds.center.z, sidewalkBounds.max.z, 0.35f)
+            );
+            bbObj.transform.position = roofPos;
+            bbObj.transform.rotation = Quaternion.LookRotation(towardStreet, Vector3.up);
+
+            var bb = bbObj.AddComponent<TimmyBillboard>();
+            bb.flyerCenterWorld = spawnSidewalkFront;
+            bb.spawnFlyers = true;
+            bb.flyerCount = 16;
+
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/Billboards/timmy.png");
+            bb.photoTexture = tex;
+            Debug.Log("[Gabagool] Placed TimmyBillboard on Building_04 roof at " + roofPos + " flyersAt=" + spawnSidewalkFront + " photo=" + (tex != null ? tex.name : "none"));
         }
 
         private static Transform FindInRoots(GameObject[] roots, string name)

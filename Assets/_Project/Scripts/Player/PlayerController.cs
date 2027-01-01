@@ -78,7 +78,7 @@ namespace Gabagool.Player
             // back at that recorded origin. Cycling the controller off and on makes it record
             // the current (spawn) position instead. The host creates its player straight at the
             // spawn point, which is why only joining clients were affected.
-            if (IsOwner && !IsServer && _cc != null)
+            if (IsOwner && _cc != null)
             {
                 bool controllerWasEnabled = _cc.enabled;
                 _cc.enabled = false;
