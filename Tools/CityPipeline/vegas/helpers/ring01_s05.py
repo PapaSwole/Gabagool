@@ -977,14 +977,18 @@ def validate() -> str:
     check(found_dress > 0, "a cell has dressing")
 
     extra = []
+    expected_set = set(expected)
     if CELL_DIR.exists():
         for path in CELL_DIR.glob("Vegas_R01_Cell_*.unity"):
             stem = path.stem.replace("Vegas_R01_Cell_", "")
             xs, zs = stem.split("_")
             key = (int(xs), int(zs))
-            if key not in set(expected):
+            if key in expected_set:
+                continue
+            # Other Ring 1 sectors may already be on disk after merging main.
+            if ANGLE_MIN <= cell_angle(*key) < ANGLE_MAX and key not in ring0_cells():
                 extra.append(path.name)
-    check(not extra, "no cell scenes outside sector 05")
+    check(not extra, "no extra sector 05 cell scenes")
 
     attrib = ROOT / "Assets/_Project/City/ATTRIBUTION.md"
     check(attrib.exists() and "OpenStreetMap" in attrib.read_text(), "attribution file")
