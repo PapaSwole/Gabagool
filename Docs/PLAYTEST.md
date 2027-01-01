@@ -52,3 +52,22 @@ Unity is required to generate the menu scene. This branch does not include a han
 8. Press **F1** to open the old IMGUI lobby/debug HUD. Direct Play of `Block01_Play` still shows that HUD without the menu.
 
 Volumes are also available as `GameSettings.MasterVolume`, `GameSettings.MusicVolume`, and `GameSettings.SfxVolume` for a later audio system.
+
+## 7. Business Ownership & Economy Loop (Block01_Play)
+- **Starting Cash:** Each company (Company 0–3) starts with **$10,000** (server-authoritative, synced via `CompanyEconomyManager`).
+- **Block 01 Businesses:**
+  1. **Lucky 7 Diner** (`Building_01`) — **$2,500**, pays **+$250 / 5s**
+  2. **Neon Lounge** (`Building_02`) — **$4,000**, pays **+$450 / 5s**
+  3. **High Roller Pawn** (`Building_03`) — **$6,000**, pays **+$700 / 5s**
+  4. **Golden Gabagool Club** (`Building_04`) — **$8,000**, pays **+$1,000 / 5s**
+- **Buying a Business:** Walk inside any building to within **~2 m** of its counter register. A bottom HUD prompt appears (`Press E to buy <name> for $X`). Press **E** (or Gamepad X/West) to send a server-validated purchase request.
+- **Income Ticks & Ownership Visuals:**
+  - Every **5 seconds**, the server pays each company the combined income of all businesses it owns.
+  - The top-left HUD shows your company cash, business count, and income per 5s tick.
+  - The top-right panel lists all Block 01 businesses with owner color swatches, and each register has a floating **OwnerBeacon** cube that switches from gray to the owner's company color.
+- **Regenerating the Scene:** Run **Gabagool > Build Block01 Play Scene** in Unity; it automatically places `CompanyEconomyManager` and `Business_01..04` at each building's `RegisterPoint` without modifying `Assets/_Project/Environment/`.
+- **Dev CLI Testing (`-autobuy`):**
+  - Pass `-autobuy` (or `-autobuy <0..3>`) alongside `-host` or `-client` to automatically walk the local player to a business register, execute the server-authoritative purchase RPC, and log cash before/after purchase plus synced 5s income ticks.
+  - Example:
+    - Host: `Gabagool.exe -direct -host -autobuy 0 -logFile host.log`
+    - Client: `Gabagool.exe -direct -client 127.0.0.1 -autobuy 1 -logFile client.log`

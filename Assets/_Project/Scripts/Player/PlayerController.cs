@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Gabagool.Audio;
 using Gabagool.Core;
+using Gabagool.Economy;
 using Gabagool.Networking;
 
 namespace Gabagool.Player
@@ -112,6 +113,9 @@ namespace Gabagool.Player
 
                 Renderer[] ownRenderers = GetComponentsInChildren<Renderer>(true);
                 _cameraController.BindToLocalPlayer(transform, cameraPivot, ownRenderers);
+
+                if (gameObject.GetComponent<BusinessInteractor>() == null)
+                    gameObject.AddComponent<BusinessInteractor>();
             }
 
             Debug.Log($"[Gabagool] PlayerSpawned clientId={OwnerClientId} isOwner={IsOwner} companyId={CompanyId.Value} pos={transform.position}");
