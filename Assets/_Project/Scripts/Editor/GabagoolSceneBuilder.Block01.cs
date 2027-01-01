@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using Unity.Cinemachine;
 using Unity.Netcode;
@@ -153,6 +153,7 @@ namespace Gabagool.Editor
             monitor.AddComponent<Block01PlayMonitor>();
 
             TimeOfDaySceneBuilder.EnsureRigInOpenScene();
+            GabagoolPedestrianBuilder.EnsurePlaySceneSetup(play);
 
             EditorSceneManager.SaveScene(play, Block01PlayPath);
             SetGameBuildSettings();
