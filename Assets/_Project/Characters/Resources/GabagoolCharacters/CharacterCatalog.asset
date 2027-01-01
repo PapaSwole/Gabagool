@@ -1,0 +1,241 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae93ea2b2f3b0663fd02f0a803f1c80a, type: 3}
+  m_Name: CharacterCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Gabagool.Characters.CharacterCatalog
+  modularSources:
+  - id: men_casual
+    gender: 0
+    model: {fileID: 919132149155446097, guid: f5b95343eac9985f74557fbcb2154e68, type: 3}
+    outfitTags:
+    - casual
+  - id: men_casual2
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 310a0a15c3c589906e75ad458608be64, type: 3}
+    outfitTags:
+    - casual
+  - id: men_suit
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 907429961986b0b6390cdac5fceab3e6, type: 3}
+    outfitTags:
+    - suit
+    - formal
+  - id: men_worker
+    gender: 0
+    model: {fileID: 919132149155446097, guid: f321c2a8bc072849ba0fcd2fe329aaa0, type: 3}
+    outfitTags:
+    - worker
+  - id: women_casual
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 4ec1431de898fd785e009a9800d5854d, type: 3}
+    outfitTags:
+    - casual
+  - id: women_formal
+    gender: 1
+    model: {fileID: 919132149155446097, guid: aeba3bc386a7e21400337e5da22121a8, type: 3}
+    outfitTags:
+    - formal
+    - suit
+  - id: women_suit
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 254c677cca5463b5248039bf0a25afcb, type: 3}
+    outfitTags:
+    - suit
+    - formal
+  - id: women_worker
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 19ea8ad117cd6e3ecc9b17f4ee8bca78, type: 3}
+    outfitTags:
+    - worker
+  completeSources:
+  - id: BlueSoldier_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 0f8518458721474cee0580ca65b0ebbb, type: 3}
+    outfitTags:
+    - soldier
+    - security
+    importHeight: 1.8
+  - id: BlueSoldier_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: f19f37525cf1f2ea4561c178cda82b50, type: 3}
+    outfitTags:
+    - soldier
+    - security
+    importHeight: 1.8
+  - id: Casual2_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 76effcc057bcc1929588f6463591b38b, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Casual2_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: a0aaeb32e97f71e7af3d6a20063e6b19, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Casual3_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 6ce27266018a631b92c44b0285b7a103, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Casual3_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 371434262755cbf05c69fb57f70efc65, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Casual_Bald
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 5563ace6688c294204c433358782812a, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Casual_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: b621d969c30d55b0733b50681d2637f9, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Casual_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 5c8293298d97ee9b6e0afae2b0ef5175, type: 3}
+    outfitTags:
+    - casual
+    importHeight: 1.8
+  - id: Chef_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 248722da8092ec69475c615bee04636a, type: 3}
+    outfitTags:
+    - chef
+    importHeight: 1.8
+  - id: Chef_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 95b166cab09e1afcf424016aa1e11f86, type: 3}
+    outfitTags:
+    - chef
+    importHeight: 1.8
+  - id: Cowboy_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 0eb04555bd1f2978ef55e79ccd474b99, type: 3}
+    outfitTags:
+    - cowboy
+    importHeight: 1.8
+  - id: Cowboy_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 12c744cf8b47b2b7cffe62640f11efe4, type: 3}
+    outfitTags:
+    - cowboy
+    importHeight: 1.8
+  - id: Doctor_Female_Old
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 9c71665cb647a840fbedfc48c8e35228, type: 3}
+    outfitTags:
+    - doctor
+    importHeight: 1.8
+  - id: Doctor_Female_Young
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 4bab84631de77044647dc191ccd97b53, type: 3}
+    outfitTags:
+    - doctor
+    importHeight: 1.8
+  - id: Doctor_Male_Old
+    gender: 0
+    model: {fileID: 919132149155446097, guid: bd9bad3c355cc7614594e67be0b0bbf0, type: 3}
+    outfitTags:
+    - doctor
+    importHeight: 1.8
+  - id: Doctor_Male_Young
+    gender: 0
+    model: {fileID: 919132149155446097, guid: be1323545cb05990b436662241234ab7, type: 3}
+    outfitTags:
+    - doctor
+    importHeight: 1.8
+  - id: Kimono_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 0882541e130ea77853d81883c4e85924, type: 3}
+    outfitTags:
+    - formal
+    - casual
+    importHeight: 1.8
+  - id: Kimono_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 62fa529c55a9a15f4d5b8013427cefc4, type: 3}
+    outfitTags:
+    - formal
+    - casual
+    importHeight: 1.8
+  - id: OldClassy_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 638d8996295789372ac01b316ed8c079, type: 3}
+    outfitTags:
+    - old
+    - classy
+    importHeight: 1.8
+  - id: OldClassy_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 2eef9e36f22d0eaac8ca5cc58328c456, type: 3}
+    outfitTags:
+    - old
+    - classy
+    importHeight: 1.8
+  - id: Soldier_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: 29026583b9c1b661e70001e8647cf281, type: 3}
+    outfitTags:
+    - soldier
+    - security
+    importHeight: 1.8
+  - id: Soldier_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: dbe7cbe921005360788c80790969ef6c, type: 3}
+    outfitTags:
+    - soldier
+    - security
+    importHeight: 1.8
+  - id: Suit_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: d7c5a6e86134b0bf9482c44668608b88, type: 3}
+    outfitTags:
+    - suit
+    - formal
+    importHeight: 1.8
+  - id: Suit_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 3edca69fee95ff7cf451bfd61412df0d, type: 3}
+    outfitTags:
+    - suit
+    - formal
+    importHeight: 1.8
+  - id: Worker_Female
+    gender: 1
+    model: {fileID: 919132149155446097, guid: e70deac21f1624f7e59dea21666fffab, type: 3}
+    outfitTags:
+    - worker
+    importHeight: 1.8
+  - id: Worker_Male
+    gender: 0
+    model: {fileID: 919132149155446097, guid: 48b0ff045ab7d626d1ad9cbb4c860d58, type: 3}
+    outfitTags:
+    - worker
+    importHeight: 1.8
+  idleClip: {fileID: 3552131155159585165, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  walkClip: {fileID: -8349492526526354690, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  runClip: {fileID: -1139191427167748907, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  sprintClip: {fileID: -9094835232657333338, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  jumpStartClip: {fileID: -2440698234662215085, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  jumpLoopClip: {fileID: 4681931746348046975, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  jumpLandClip: {fileID: -6520880558266426542, guid: 7d4c84c65a2226afe6ba54cb8747bbc0, type: 3}
+  locomotionController: {fileID: 9100000, guid: ee7b3032dcb4a0d4cb8e21378c2b47cd, type: 2}
+  rosterJson: {fileID: 4900000, guid: ad1555b837e49f450504aba163d4921d, type: 3}
+  targetHeight: 1.8
