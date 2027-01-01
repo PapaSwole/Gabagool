@@ -29,7 +29,7 @@ namespace Gabagool.UI
             CollectResolutions();
 
             _root = VegasUi.CreatePanel(canvas, "SettingsPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, VegasUi.Backdrop);
-            var card = VegasUi.CreatePanel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-340f, -420f), new Vector2(340f, 420f), VegasUi.Panel);
+            var card = VegasUi.CreatePanel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-340f, -450f), new Vector2(340f, 450f), VegasUi.Panel);
             var border = VegasUi.CreatePanel(card, "GoldRule", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -6f), Vector2.zero, VegasUi.Gold);
             border.GetComponent<Image>().raycastTarget = false;
 
@@ -47,6 +47,10 @@ namespace Gabagool.UI
             var invert = VegasUi.CreateToggle(card, "InvertY", "Invert Y look", GameSettings.InvertY);
             VegasUi.SetHeight(invert, 36f);
             invert.onValueChanged.AddListener(GameSettings.SetInvertY);
+
+            var vegasCity = VegasUi.CreateToggle(card, "UseVegasCity", "Play streamed Vegas city", GameSettings.UseVegasCity);
+            VegasUi.SetHeight(vegasCity, 36f);
+            vegasCity.onValueChanged.AddListener(GameSettings.SetUseVegasCity);
 
             AddCycleRow(card, "Resolution", out _resolutionLabel, () => CycleResolution(-1), () => CycleResolution(1));
             AddCycleRow(card, "Display", out _fullscreenLabel, () => CycleFullscreen(-1), () => CycleFullscreen(1));

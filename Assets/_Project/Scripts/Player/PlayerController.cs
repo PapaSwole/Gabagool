@@ -3,6 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Gabagool.Audio;
+using Gabagool.City;
 using Gabagool.Core;
 using Gabagool.Economy;
 using Gabagool.Networking;
@@ -80,11 +81,16 @@ namespace Gabagool.Player
             // spawn point, which is why only joining clients were affected.
             if (IsOwner && _cc != null)
             {
-                bool controllerWasEnabled = _cc.enabled;
+                bool controllerWasEnabled = _cc.enabled && !CityPlayFlow.HoldPlayers;
                 _cc.enabled = false;
                 _cc.enabled = controllerWasEnabled;
                 Debug.Log($"[Gabagool] ClientSpawnControllerSynced clientId={OwnerClientId} pos={transform.position}");
             }
+
+            if (CityPlayFlow.HoldPlayers && _cc != null)
+                _cc.enabled = false;
+
+            RegisterCityStreamingAnchor();
 
             if (IsOwner && !IsServer)
                 StartCoroutine(PreserveClientSpawn(transform.position, transform.rotation));
@@ -167,7 +173,21 @@ namespace Gabagool.Player
             if (_runtimeMaterial != null)
                 Destroy(_runtimeMaterial);
 
+            CityPlayFlow.UnregisterPlayerAnchor(transform);
+
             base.OnNetworkDespawn();
+        }
+
+        private void RegisterCityStreamingAnchor()
+        {
+            CityCellStreamer streamer = CityCellStreamer.Instance;
+            if (streamer == null)
+                return;
+
+            NetworkManager nm = NetworkManager.Singleton;
+            bool hostOrStandalone = nm == null || !nm.IsListening || nm.IsServer;
+            if (hostOrStandalone || IsOwner)
+                streamer.RegisterAnchor(transform);
         }
 
         private void OnCompanyIdChanged(int previousValue, int newValue)
@@ -224,6 +244,8 @@ namespace Gabagool.Player
             HandleCursorToggle();
             HandleCameraToggleInput();
             HandleLook();
+            if (CityPlayFlow.HoldPlayers || _cc == null || !_cc.enabled)
+                return;
             HandleMovement();
         }
 

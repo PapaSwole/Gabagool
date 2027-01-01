@@ -9,6 +9,7 @@ namespace Gabagool.Core
         public const string MainMenuSceneName = "MainMenu";
         public const string PlaySceneName = "Block01_Play";
         public const string SandboxSceneName = "Sandbox_Core";
+        public const string CityDistrictSceneName = "Vegas_R00_District";
 
         public static bool ProductFlowActive { get; private set; }
 

@@ -64,9 +64,40 @@ namespace Gabagool.Networking
             Instance = null;
         }
 
-        private void CacheSpawnPoints()
+        public void CacheSpawnPoints()
         {
-            _spawnPoints = FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None);
+            SpawnPoint[] found = FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None);
+            var selected = new List<SpawnPoint>();
+            bool preferCity = CityPlayFlow.ShouldLoadCity();
+            bool citySlotsPresent = false;
+
+            if (preferCity)
+            {
+                for (int i = 0; i < found.Length; i++)
+                {
+                    SpawnPoint point = found[i];
+                    if (point != null && point.gameObject.scene.name == CityPlayFlow.DistrictSceneName)
+                    {
+                        selected.Add(point);
+                        citySlotsPresent = true;
+                    }
+                }
+            }
+
+            if (!citySlotsPresent)
+            {
+                for (int i = 0; i < found.Length; i++)
+                {
+                    SpawnPoint point = found[i];
+                    if (point == null)
+                        continue;
+                    if (point.gameObject.scene.name == CityPlayFlow.DistrictSceneName)
+                        continue;
+                    selected.Add(point);
+                }
+            }
+
+            _spawnPoints = selected.ToArray();
             Array.Sort(_spawnPoints, (a, b) => a.slotIndex.CompareTo(b.slotIndex));
         }
 
@@ -200,6 +231,8 @@ namespace Gabagool.Networking
         {
             yield return null;
             CacheSpawnPoints();
+            if (CityPlayFlow.ShouldLoadCity() && !CityPlayFlow.CityReady)
+                yield break;
             PlaceConnectedPlayersAtSpawns();
         }
 
@@ -210,35 +243,41 @@ namespace Gabagool.Networking
                 return;
 
             foreach (ulong clientId in nm.ConnectedClientsIds)
+                PlaceClientAtSpawn(clientId);
+        }
+
+        public void PlaceClientAtSpawn(ulong clientId)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || !nm.IsServer)
+                return;
+            if (!nm.ConnectedClients.TryGetValue(clientId, out NetworkClient client) || client.PlayerObject == null)
+                return;
+
+            int slot = GetAssignedSlot(clientId);
+            Vector3 spawnPos = new Vector3(-6f + slot * 4f, 0.2f, -10f);
+            Quaternion spawnRot = Quaternion.identity;
+            if (_spawnPoints.Length > 0)
             {
-                if (!nm.ConnectedClients.TryGetValue(clientId, out NetworkClient client) || client.PlayerObject == null)
-                    continue;
-
-                int slot = GetAssignedSlot(clientId);
-                Vector3 spawnPos = new Vector3(-6f + slot * 4f, 0.2f, -10f);
-                Quaternion spawnRot = Quaternion.identity;
-                if (_spawnPoints.Length > 0)
+                SpawnPoint sp = _spawnPoints[slot % _spawnPoints.Length];
+                if (sp != null)
                 {
-                    SpawnPoint sp = _spawnPoints[slot % _spawnPoints.Length];
-                    if (sp != null)
-                    {
-                        spawnPos = sp.transform.position;
-                        spawnRot = sp.transform.rotation;
-                    }
+                    spawnPos = sp.transform.position;
+                    spawnRot = sp.transform.rotation;
                 }
-
-                Transform playerTransform = client.PlayerObject.transform;
-                var cc = client.PlayerObject.GetComponent<CharacterController>();
-                if (cc != null) cc.enabled = false;
-                playerTransform.SetPositionAndRotation(spawnPos, spawnRot);
-                if (cc != null) cc.enabled = true;
-
-                var netTransform = client.PlayerObject.GetComponent<NetworkTransform>();
-                if (netTransform != null)
-                    netTransform.Teleport(spawnPos, spawnRot, playerTransform.localScale);
-
-                Debug.Log($"[Gabagool] Placed clientId={clientId} slot={slot} at {spawnPos}");
             }
+
+            Transform playerTransform = client.PlayerObject.transform;
+            var cc = client.PlayerObject.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            playerTransform.SetPositionAndRotation(spawnPos, spawnRot);
+            if (cc != null && !CityPlayFlow.HoldPlayers) cc.enabled = true;
+
+            var netTransform = client.PlayerObject.GetComponent<NetworkTransform>();
+            if (netTransform != null)
+                netTransform.Teleport(spawnPos, spawnRot, playerTransform.localScale);
+
+            Debug.Log($"[Gabagool] Placed clientId={clientId} slot={slot} at {spawnPos}");
         }
 
         public bool StartHostSession()
@@ -408,6 +447,7 @@ namespace Gabagool.Networking
                 return;
             }
 
+            CacheSpawnPoints();
             int slot = AllocateSlot(request.ClientNetworkId);
             Vector3 spawnPos = new Vector3(-6f + slot * 4f, 0.2f, -10f);
             Quaternion spawnRot = Quaternion.identity;
@@ -474,7 +514,9 @@ namespace Gabagool.Networking
                 ConnectedPlayerCount = nm.ConnectedClientsIds.Count;
                 StatusMessage = $"Hosting ({ConnectedPlayerCount}/{GameConfig.MaxPlayers})";
                 Debug.Log($"[Gabagool] Host saw ClientConnected clientId={clientId} playerCount={ConnectedPlayerCount}");
-                if (clientId == nm.LocalClientId && _spawnPoints.Length > 0) PlaceConnectedPlayersAtSpawns();
+                CacheSpawnPoints();
+                if (!CityPlayFlow.ShouldLoadCity() || CityPlayFlow.CityReady)
+                    PlaceClientAtSpawn(clientId);
             }
             else if (clientId == nm.LocalClientId)
             {

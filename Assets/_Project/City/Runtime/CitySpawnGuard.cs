@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// If Ring 0 is loaded, move spawned players onto Downtown Plaza slots.
-/// Does not edit Assets/_Project/Scripts/. Kota still owns the NGO spawn path.
+/// Networked Host/Join sessions leave plaza placement to GabagoolNetworkController.
 /// </summary>
 public class CitySpawnGuard : MonoBehaviour
 {
@@ -48,9 +48,16 @@ public class CitySpawnGuard : MonoBehaviour
 
     IEnumerator PlaceWhenReady()
     {
-        for (int i = 0; i < 30; i++)
+        var network = Unity.Netcode.NetworkManager.Singleton;
+        if (network != null && network.IsListening)
         {
-            if (FindPlazaSlots().Count > 0 && FindPlayers().Count > 0)
+            yield break;
+        }
+
+        for (int i = 0; i < 120; i++)
+        {
+            List<Transform> slots = FindPlazaSlots();
+            if (slots.Count > 0 && FindPlayers().Count > 0 && HasGround(slots[0].position))
             {
                 PlacePlayers();
                 yield break;
@@ -58,6 +65,11 @@ public class CitySpawnGuard : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    static bool HasGround(Vector3 position)
+    {
+        return Physics.Raycast(position + Vector3.up * 1.5f, Vector3.down, 6f);
     }
 
     static void PlacePlayers()
