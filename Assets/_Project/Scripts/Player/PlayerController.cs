@@ -20,8 +20,8 @@ namespace Gabagool.Player
         [Header("Look")]
         public float mouseSensitivity = 0.18f;
         public float gamepadLookSensitivity = 140f;
-        public float minPitch = -35f;
-        public float maxPitch = 65f;
+        public float minPitch = -65f;
+        public float maxPitch = 75f;
 
         [Header("References")]
         public Transform cameraPivot;
@@ -37,7 +37,7 @@ namespace Gabagool.Player
         private PlayerCameraController _cameraController;
         private float _verticalVelocity;
         private float _yaw;
-        private float _pitch = 10f;
+        private float _pitch = 0f;
         private Material _runtimeMaterial;
 
         private void Awake()
@@ -81,7 +81,8 @@ namespace Gabagool.Player
                 if (_cameraController == null)
                     _cameraController = gameObject.AddComponent<PlayerCameraController>();
 
-                _cameraController.BindToLocalPlayer(transform, cameraPivot);
+                Renderer[] ownRenderers = GetComponentsInChildren<Renderer>(true);
+                _cameraController.BindToLocalPlayer(transform, cameraPivot, ownRenderers);
             }
 
             Debug.Log($"[Gabagool] PlayerSpawned clientId={OwnerClientId} isOwner={IsOwner} companyId={CompanyId.Value} pos={transform.position}");
@@ -235,23 +236,8 @@ namespace Gabagool.Player
             if (moveInput.sqrMagnitude > 1f)
                 moveInput.Normalize();
 
-            Vector3 moveDir;
-            bool isTopDown = _cameraController != null && _cameraController.IsTopDown;
-            if (isTopDown)
-            {
-                moveDir = new Vector3(moveInput.x, 0f, moveInput.y);
-                if (moveDir.sqrMagnitude > 0.01f)
-                {
-                    Quaternion targetRot = Quaternion.LookRotation(moveDir, Vector3.up);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, 12f * Time.deltaTime);
-                    _yaw = transform.eulerAngles.y;
-                }
-            }
-            else
-            {
-                moveDir = (transform.forward * moveInput.y + transform.right * moveInput.x);
-                moveDir.y = 0f;
-            }
+            Vector3 moveDir = transform.forward * moveInput.y + transform.right * moveInput.x;
+            moveDir.y = 0f;
 
             float speed = sprint ? sprintSpeed : walkSpeed;
 
