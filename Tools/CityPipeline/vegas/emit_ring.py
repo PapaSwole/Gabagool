@@ -14,6 +14,7 @@ sys.path.insert(0, str(PIPELINE))
 from emit_unity import (  # noqa: E402
     MAT,
     OBSTACLE,
+    OBSTACLE_BATCHED,
     WALKABLE,
     PrefabBuilder,
     SceneBuilder,
@@ -138,7 +139,7 @@ def mesh_renderer_text(fid, go) -> str:
 
 def build_simple_wrapper(name: str, boxes: list, art_key: str | None = None, label: str | None = None) -> tuple[str, int, int]:
     pb = PrefabBuilder(name)
-    root = pb.empty(name, 0, static=OBSTACLE)
+    root = pb.empty(name, 0, static=OBSTACLE_BATCHED)
     visual = pb.empty("Visual", root)
     pb.empty("ArtSwapPoint", root)
     if art_key and art_key in ART:
@@ -146,7 +147,7 @@ def build_simple_wrapper(name: str, boxes: list, art_key: str | None = None, lab
         pb.doc  # keep builder alive
         # Art instance is added after emit via a second pass if needed.
     for box_name, pos, scale, mat in boxes:
-        pb.box(box_name, visual, pos, scale, mat, OBSTACLE)
+        pb.box(box_name, visual, pos, scale, mat, OBSTACLE_BATCHED)
     yaml, go, tr = pb.emit()
     if label:
         # Append a label child with TextMesh. Rebuild YAML simply by suffixing objects.
@@ -392,7 +393,7 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
                 (b["centerX"], sidewalk_h + b["height"] * 0.5, b["centerZ"]),
                 (b["width"], max(3.2, b["height"]), b["depth"]),
                 "building",
-                OBSTACLE,
+                OBSTACLE_BATCHED,
                 yaw=b["yawDeg"],
             )
         for d in content["dressing"]:

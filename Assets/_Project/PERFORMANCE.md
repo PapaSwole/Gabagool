@@ -1,0 +1,140 @@
+# Gabagool performance: video and memory
+
+This pass keeps the 1:1 Vegas city available without holding every additive cell in memory, and tightens URP, texture, audio, and character costs. Gameplay scripts under `Assets/_Project/Scripts/` and `Block01_Play.unity` were not edited.
+
+Unity Editor was not licensed in the cloud VM that authored this change. Settings that normally need an importer reimport are committed in `.meta` / URP YAML, and Editor menus re-apply them after the project opens.
+
+## What changed
+
+### 1. Distance cell streaming
+
+`CityCellStreamer` (`Assets/_Project/City/Runtime/CityCellStreamer.cs`) reads cell AABBs from `Assets/_Project/City/Resources/GabagoolCity/streaming_catalog.json`.
+
+The catalog is built from:
+
+- `vegas_manifest.json` Ring 0 cells (134)
+- `Data/ring01/s*_layout.json` Ring 1 cells (591)
+- `city_manifest.json` Fremont cells (42, **off by default**)
+
+Default play radius is **384 m** load / **448 m** unload (64 m hysteresis). At most **1 load start per frame** and **2 loads in flight**. Closest cells load first. District shells load with the first wanted cell of that ring and unload after the last cell leaves.
+
+Role split, matching `LOADING.md`:
+
+- **Standalone / host / listen server:** keep cells around every player, registered anchor, and active camera.
+- **Client:** keep cells around the local owned player and local cameras only.
+
+`CityPerformanceBootstrap` installs the streamer automatically when `City_Bootstrap` or any `Vegas_R*` / `Fremont_*` scene is loaded. Kota can also call the API below.
+
+The catalog is rebuilt from the current manifests, Ring 1 sector layouts, and any committed cell scene whose name encodes the 128 m grid. After merging realistic Fremont and the Ring 1 sectors, that is Vegas R00 + R01 plus held Fremont, including `Fremont_Cell_0_2`. A preview that used to additive-open every Vegas scene now keeps a neighborhood: about a 384 m disk on the 128 m grid, typically **25–49 cells** around one downtown camera instead of the full Vegas set.
+
+### 2. Rendering / GPU
+
+| Setting | Before | After |
+| --- | --- | --- |
+| SRP Batcher | On | On (verified) |
+| PC renderer | Deferred | Forward+ (required by GPU Resident Drawer and many city lights) |
+| GPU Resident Drawer | Off | Instanced Drawing on PC, occlusion culling on, small-mesh screen % 1.5 |
+| GPU instancing | Off on older shared materials | On; Fremont PBR materials from main already instanced |
+| PC shadow distance / cascades | 50 m / 4, later 90 m from Fremont lighting | 90 m / 4 kept for the Fremont sun; Low/Medium presets drop this |
+| PC additional lights per object | 4 + shadows | 2, shadows off |
+| Mobile shadow distance / extra lights | 50 m / 4 | 35 m / 1 |
+| `City_Bootstrap` far clip | 2000 | 900 |
+| Small dressing / lamps | Always drawn | Layer cull: dressing 140 m, street lights 220 m, characters 180 m, buildings 850 m |
+
+City street-light prefabs are emissive meshes and do not carry realtime `Light` components. `CityRenderBudget` disables extra realtime lights on streamed dressing and keeps only the closest N additional lights.
+
+Static batching: walkables stay `127`. Regenerated obstacles/dressing now emit `OBSTACLE_BATCHED` (`127`, Batching Static added). Existing prefabs can be updated with **Tools > Gabagool > Performance > Apply All Performance Settings**. GPU Resident Drawer ignores static batching when it is active; the flags remain a fallback.
+
+Occlusion culling is still an Editor bake. After streaming a downtown neighborhood: **Window > Rendering > Occlusion Culling**, smallest occluder 5, smallest hole 0.25, bake the open cells. GPU Resident Drawer occlusion helps dynamic cameras before that bake exists.
+
+### 3. Memory
+
+- Textures under `Assets/_Project`: mipmaps and streaming mipmaps on, Read/Write off. Walls/props stay at 1024. Fremont asphalt/sidewalk maps keep the 2K size from the realistic-facade pass. Quality settings enable mipmap streaming (512 MB PC budget on High).
+- Audio: ambience / loops stream (`loadType: 2`); short SFX stay compressed in memory (`loadType: 1`).
+- FBX Read/Write was already off; the Editor menu re-checks models.
+- Character colors use `MaterialPropertyBlock` on shared materials. Accessory primitives share one instanced material.
+- Pedestrian **visuals** are pooled in `CharacterVisualPool`. Kota's `PedestrianSpawner` still creates walker capsules; this pass cannot edit `Assets/_Project/Scripts/`.
+
+### 4. Quality tiers
+
+`CityQualityPresets.Apply(Low|Medium|High)` sets additional-light counts, a global `ShadowsVolumeOverride` (max distance + cascades), streaming radius, layer culls, and mipmap limits. PlayerPrefs key: `Gabagool.CityQualityTier`. URP 17.7 no longer exposes a writable `shadowDistance` on the pipeline asset, so runtime tiers drive the Shadows volume instead.
+
+The existing settings menu has no quality row. Adding one needs `SettingsPanel` / `GameSettings` under `Assets/_Project/Scripts/`, which this pass must not edit. Kota can hook:
+
+```csharp
+Gabagool.City.CityQualityPresets.Apply(Gabagool.City.CityQualityTier.Medium);
+```
+
+Editor preview: **Tools > Gabagool > Performance > Quality > Low/Medium/High**.
+
+## Drop the streamer into a play scene
+
+Do **not** edit `Block01_Play.unity` from city work. Kota (or a local play scene) can:
+
+1. Open the play scene.
+2. Run **Tools > Gabagool > Performance > Add City Scenes To Build Settings** once (already committed on this branch).
+3. Run **Tools > Gabagool > Performance > Install Streamer In Open Scene**.
+4. Optionally add `CityStreamingAnchor` to the player or camera.
+5. Enter Play. Nearby cells load additively. Do not also additive-open every cell.
+
+Preview without a play scene:
+
+1. Open `Assets/_Project/City/City_Bootstrap.unity` only.
+2. Press Play. The bootstrap sees city content and installs `CityPerformance`.
+3. Move the bootstrap camera; cells stream around it.
+
+Do not load held Fremont cells together with Ring 0. Leave `includeFremont` off unless Fremont is regenerated onto the Vegas grid.
+
+## Kota API
+
+```csharp
+using Gabagool.City;
+
+CityCellStreamer streamer = CityCellStreamer.Instance;
+streamer.RegisterAnchor(playerTransform);
+streamer.SetLoadRadius(384f);
+streamer.SetStreamingEnabled(true);
+int loaded = streamer.LoadedCellCount;
+bool here = streamer.IsCellLoaded("Vegas_R00_Cell_0_0");
+```
+
+`CityCellStreamer` finds cameras and player-like objects on its own if nothing is registered.
+
+## Expected impact
+
+- Memory: resident cells drop from the full Vegas set (~725 scenes) to a radius neighborhood. Texture residency drops further once mipmap streaming is active.
+- CPU: additive load spikes are capped at one scene start per frame.
+- GPU: SRP Batcher + instancing + Forward+ Resident Drawer cut set-pass cost on repeated buildings and dressing. Layer cull removes hydrants, meters, and distant lamps.
+- Characters: no per-pedestrian material instances from the Characters assembler; visuals recycle.
+
+These are design budgets, not Profiler captures. The cloud VM could not enter Play Mode.
+
+## How to profile
+
+1. Open `City_Bootstrap` only, press Play, wait until `CityCellStreamer.LoadedCellCount` stabilizes.
+2. **Window > Analysis > Profiler**
+   - CPU: `Loading.LoadSceneAsync` spikes, `CityCellStreamer.Update`, GC Alloc while walking.
+   - Memory: Scene Memory before/after walking two blocks. Compare against a session that additive-opens every Vegas cell.
+   - Rendering: batches, set-pass calls, triangles.
+3. **Window > Analysis > Frame Debugger**: confirm SRP Batcher batches (`SRP Batch`) and GPU Resident Drawer / instanced draws on buildings and dressing.
+4. **Window > Analysis > Memory Profiler**: snapshot with streaming vs all-cells-open. Check Texture2D, Mesh, and Scene roots.
+5. Stats overlay: batches and tris should stay in a similar band while walking, instead of climbing as more of the city is opened.
+6. After **Apply All Performance Settings**, confirm Console has no missing Build Settings scenes.
+
+## Manual Editor steps
+
+1. Open the project in Unity 6000.7.1f1 and let it import.
+2. **Tools > Gabagool > Performance > Apply All Performance Settings** (reimports textures/audio, enables instancing, adds Batching Static on city prefabs, refreshes the catalog).
+3. Confirm Build Settings lists Vegas/Fremont additive scenes.
+4. Confirm URP PC asset: SRP Batcher on, GPU Resident Drawer Instanced Drawing, Forward+.
+5. Optional: bake occlusion on a streamed downtown neighborhood.
+6. Play `City_Bootstrap` and walk the camera; confirm far cells unload.
+7. Kota: install the streamer on the real play scene and, if wanted, add a quality row that calls `CityQualityPresets.Apply`.
+
+## Rebuild catalog
+
+```bash
+python3 Tools/CityPipeline/build_streaming_catalog.py
+```
+
+`rebuild_vegas.py` also refreshes the catalog after a ring rebuild. After merging a Ring 1 sector, re-run the catalog builder and **Add City Scenes To Build Settings**.

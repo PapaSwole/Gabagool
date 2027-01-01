@@ -1,5 +1,7 @@
 # Fremont realistic city budgets
 
+Runtime streaming, URP budgets, and profiling for the whole 1:1 city live in `Assets/_Project/PERFORMANCE.md`. This file stays the Fremont facade / lighting budget from the realistic-city pass.
+
 Target: 4-player listen server, street-level first/third person, PC URP.
 
 ## Draw / mesh
