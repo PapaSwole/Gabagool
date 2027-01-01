@@ -11,6 +11,7 @@ from classify import classify, parody_name, parse_height, road_width, sidewalk_w
 from fetch_ring import CACHE, load_config, ring_by_id
 from geom import centroid, hash_cell, nearest_road, obb_along_yaw, point_in_poly, polygon_area, seed_from_id
 from projection import LocalTangentPlane
+from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza
 
 ROOT = Path(__file__).resolve().parents[3]
 ROAD_KEEP = {
@@ -498,6 +499,7 @@ def build_ring(ring_id: str) -> Path:
         "fastTravel": marker(cfg["fastTravel"]),
         "transitStop": marker(cfg["transitStop"]),
         "spawn": marker(cfg["spawn"]),
+        "spawnPlaza": None,
         "cells": [
             {
                 "x": cx,
@@ -512,6 +514,10 @@ def build_ring(ring_id: str) -> Path:
         ],
         "attribution": "OpenStreetMap ODbL; City of Las Vegas footprints/heights; Microsoft Global ML Building Footprints.",
     }
+    if ring_id == "ring00":
+        plaza = build_spawn_plaza(layout)
+        layout["spawnPlaza"] = plaza
+        layout["spawn"] = default_spawn_from_plaza(plaza)
     out = ROOT / "Assets/_Project/City/Data" / f"{ring_id}_layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, separators=(",", ":")) + "\n")
