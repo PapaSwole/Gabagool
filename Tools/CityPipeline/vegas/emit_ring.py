@@ -19,6 +19,7 @@ from emit_unity import (  # noqa: E402
     SceneBuilder,
     ensure_folder,
     guid_for,
+    load_city_materials,
     write_meta,
     write_prefab,
     write_scene,
@@ -231,6 +232,7 @@ def dressing_prefabs() -> dict:
 
 
 def emit_ring(ring_id: str, layout_path: Path) -> None:
+    load_city_materials()
     cfg = load_config()
     ring = ring_by_id(cfg, ring_id)
     layout = json.loads(Path(layout_path).read_text())
@@ -424,10 +426,16 @@ def emit_ring(ring_id: str, layout_path: Path) -> None:
 
 def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None:
     path = ROOT / "Assets/_Project/City/Data/vegas_manifest.json"
+    existing_rings = {}
+    if path.exists():
+        try:
+            existing_rings = {item.get("id"): item for item in json.loads(path.read_text()).get("rings", [])}
+        except json.JSONDecodeError:
+            existing_rings = {}
     rings = []
     for ring in cfg["rings"]:
-        item = dict(ring)
         if ring["id"] == layout["ringId"]:
+            item = dict(ring)
             item["status"] = "generated"
             item["districtSceneName"] = f"{cap}_District"
             item["districtScenePath"] = f"Assets/_Project/City/Vegas/{cap}/{cap}_District.unity"
@@ -439,6 +447,10 @@ def write_vegas_manifest(cfg: dict, layout: dict, cells: list, cap: str) -> None
             item["fastTravel"] = layout["fastTravel"]
             item["transitStop"] = layout["transitStop"]
             item["spawn"] = layout["spawn"]
+        elif ring["id"] in existing_rings:
+            item = existing_rings[ring["id"]]
+        else:
+            item = dict(ring)
         rings.append(item)
     manifest = {
         "id": "vegas",
