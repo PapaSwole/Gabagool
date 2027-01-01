@@ -1,6 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 using Gabagool.Core;
+using Gabagool.Economy;
 using Gabagool.Networking;
 using Gabagool.Player;
 
@@ -13,6 +14,15 @@ namespace Gabagool.UI
         private GUIStyle _boxStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _labelStyle;
+        private GUIStyle _promptStyle;
+        private GUIStyle _smallStyle;
+        private Texture2D _swatchTex;
+
+        private void OnDestroy()
+        {
+            if (_swatchTex != null)
+                Destroy(_swatchTex);
+        }
 
         private void EnsureStyles()
         {
@@ -33,6 +43,21 @@ namespace Gabagool.UI
                 fontSize = 13,
                 normal = { textColor = Color.white }
             };
+            _promptStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = Color.white }
+            };
+            _smallStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 12,
+                normal = { textColor = new Color(0.92f, 0.92f, 0.92f) }
+            };
+            _swatchTex = new Texture2D(1, 1);
+            _swatchTex.SetPixel(0, 0, Color.white);
+            _swatchTex.Apply();
         }
 
         private void OnGUI()
@@ -49,6 +74,8 @@ namespace Gabagool.UI
             else
             {
                 DrawInGameHud(net);
+                DrawBusinessesPanel();
+                DrawInteractionPrompt();
             }
         }
 
@@ -122,22 +149,32 @@ namespace Gabagool.UI
                 ? nm.ConnectedClientsIds.Count
                 : Mathf.Max(1, FindObjectsByType<PlayerController>(FindObjectsSortMode.None).Length);
 
-            string companyText = PlayerController.LocalPlayer != null
-                ? GameConfig.GetCompanyName(PlayerController.LocalPlayer.CompanyId.Value)
+            int localCompanyId = PlayerController.LocalPlayer != null
+                ? PlayerController.LocalPlayer.CompanyId.Value
+                : -1;
+
+            string companyText = localCompanyId >= 0
+                ? GameConfig.GetCompanyName(localCompanyId)
                 : "Spawning...";
 
             string camMode = PlayerCameraController.LocalInstance != null
                 ? PlayerCameraController.LocalInstance.CurrentModeLabel
                 : "Third-Person";
 
-            bool isSteamSession = net.ActiveTransportMode == TransportMode.Steam && SteamBootstrap.Instance != null && SteamBootstrap.Instance.CurrentLobbyId != 0;
-            float height = isSteamSession ? 235f : 185f;
+            var economy = CompanyEconomyManager.Instance;
+            int cash = (economy != null && localCompanyId >= 0) ? economy.GetCash(localCompanyId) : 0;
+            int ownedCount = (economy != null && localCompanyId >= 0) ? economy.GetOwnedBusinessCount(localCompanyId) : 0;
+            int incomePerTick = (economy != null && localCompanyId >= 0) ? economy.GetTotalIncomePerTick(localCompanyId) : 0;
 
-            GUILayout.BeginArea(new Rect(16, 16, 380, height), _boxStyle);
+            bool isSteamSession = net.ActiveTransportMode == TransportMode.Steam && SteamBootstrap.Instance != null && SteamBootstrap.Instance.CurrentLobbyId != 0;
+            float height = isSteamSession ? 265f : 215f;
+
+            GUILayout.BeginArea(new Rect(16, 16, 400, height), _boxStyle);
             GUILayout.Label($"GABAGOOL [{role}]  |  Players: {playerCount} / {GameConfig.MaxPlayers}", _headerStyle);
             GUILayout.Label($"Transport: {net.ActiveTransportMode}  |  Company: {companyText}", _labelStyle);
+            GUILayout.Label($"Cash: ${cash:N0}  |  Businesses: {ownedCount} (+${incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)", _headerStyle);
             GUILayout.Label($"Camera: {camMode}  (Press V to toggle)", _labelStyle);
-            GUILayout.Label("Move: WASD | Sprint: Shift | Jump: Space", _labelStyle);
+            GUILayout.Label("Move: WASD | Sprint: Shift | Jump: Space | Buy: E", _labelStyle);
             GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor", _labelStyle);
 
             if (isSteamSession)
@@ -156,6 +193,103 @@ namespace Gabagool.UI
                 net.DisconnectSession();
             }
 
+            GUILayout.EndArea();
+        }
+
+        private void DrawBusinessesPanel()
+        {
+            var businesses = BusinessProperty.All;
+            if (businesses.Count == 0) return;
+
+            float width = 310f;
+            float height = 44f + businesses.Count * 26f;
+            float x = Screen.width - width - 16f;
+
+            GUILayout.BeginArea(new Rect(x, 16, width, height), _boxStyle);
+            GUILayout.Label("Block 01 Businesses", _headerStyle);
+
+            for (int i = 0; i < businesses.Count; i++)
+            {
+                BusinessProperty b = businesses[i];
+                if (b == null) continue;
+
+                int owner = b.OwnerCompanyId.Value;
+                Color swatchColor = owner >= 0
+                    ? GameConfig.GetCompanyColor(owner)
+                    : new Color(0.65f, 0.65f, 0.7f);
+
+                GUILayout.BeginHorizontal();
+                Rect swatchRect = GUILayoutUtility.GetRect(14, 14, GUILayout.Width(14), GUILayout.Height(14));
+                swatchRect.y += 3f;
+                Color prev = GUI.color;
+                GUI.color = swatchColor;
+                GUI.DrawTexture(swatchRect, _swatchTex);
+                GUI.color = prev;
+
+                string ownerLabel = owner >= 0
+                    ? $"Co. {owner}"
+                    : $"${b.purchasePrice:N0}";
+                GUILayout.Label($"{b.businessName} — {ownerLabel} (+${b.incomePerTick}/5s)", _smallStyle);
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.EndArea();
+        }
+
+        private void DrawInteractionPrompt()
+        {
+            var interactor = BusinessInteractor.LocalInstance;
+            if (interactor == null) return;
+
+            BusinessProperty focused = interactor.FocusedBusiness;
+            string feedback = interactor.FeedbackMessage;
+            if (focused == null && string.IsNullOrEmpty(feedback)) return;
+
+            int localCompanyId = PlayerController.LocalPlayer != null
+                ? PlayerController.LocalPlayer.CompanyId.Value
+                : -1;
+
+            string text;
+            if (focused != null)
+            {
+                if (!focused.IsOwned)
+                {
+                    var economy = CompanyEconomyManager.Instance;
+                    int cash = (economy != null && localCompanyId >= 0) ? economy.GetCash(localCompanyId) : 0;
+                    if (cash >= focused.purchasePrice)
+                    {
+                        text = $"Press E to buy {focused.businessName} for ${focused.purchasePrice:N0} (+${focused.incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)";
+                    }
+                    else
+                    {
+                        text = $"{focused.businessName} — ${focused.purchasePrice:N0} (Need ${focused.purchasePrice - cash:N0} more)";
+                    }
+                }
+                else if (focused.OwnerCompanyId.Value == localCompanyId)
+                {
+                    text = $"{focused.businessName} — Owned by You (+${focused.incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)";
+                }
+                else
+                {
+                    text = $"{focused.businessName} — Owned by {GameConfig.GetCompanyName(focused.OwnerCompanyId.Value)}";
+                }
+            }
+            else
+            {
+                text = feedback;
+            }
+
+            float width = 560f;
+            float height = string.IsNullOrEmpty(feedback) || focused == null ? 50f : 74f;
+            float x = (Screen.width - width) * 0.5f;
+            float y = Screen.height - height - 32f;
+
+            GUILayout.BeginArea(new Rect(x, y, width, height), _boxStyle);
+            GUILayout.Label(text, _promptStyle);
+            if (focused != null && !string.IsNullOrEmpty(feedback))
+            {
+                GUILayout.Label(feedback, _smallStyle);
+            }
             GUILayout.EndArea();
         }
     }
