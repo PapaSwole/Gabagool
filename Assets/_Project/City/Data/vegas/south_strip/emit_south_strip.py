@@ -303,15 +303,20 @@ def emit_gap_cells(layout: dict) -> dict:
         root = scene.empty(f"Vegas_SouthStrip_Cell_{cx}_{cz}", 0)
         bld_root = scene.empty("Buildings", root)
         for b in blds:
-            rel = kit_for(b)
+            rel = f"{MESH_ROOT}/{b['id']}_LOD0.obj"
+            if not (ROOT / rel).exists():
+                rel = kit_for(b)
             guid = kit_guid(rel)
-            yaw = float(b.get("yawDeg") or 0.0)
+            # Footprint meshes are authored in world meters. Shared kits stay local.
+            world_mesh = rel.startswith(MESH_ROOT)
+            yaw = 0.0 if world_mesh else float(b.get("yawDeg") or 0.0)
+            pos = (0.0, 0.0, 0.0) if world_mesh else (b["centerX"], 0.0, b["centerZ"])
             scene.mesh_node(
                 f"Bld_{b['id']}",
                 bld_root,
-                (b["centerX"], 0.0, b["centerZ"]),
+                pos,
                 guid,
-                [MAT["stucco"], MAT["glass"], MAT["roof"], MAT["trim"], MAT["metal"]],
+                [MAT["stucco"], MAT["plaster"], MAT["concrete"], MAT["glass"], MAT["trim"], MAT["interior"], MAT["roof"], MAT["metal"]],
                 OBSTACLE_BATCHED,
                 yaw=yaw,
                 collider=False,
@@ -417,6 +422,17 @@ def main() -> None:
             for p in (ROOT / CELL_ROOT).glob("Vegas_SouthStrip_Cell_*.unity")
         ),
         "hideExistingWhenLandmarksLoad": HIDE_EXISTING,
+        "For coordinator": {
+            "note": "South Strip heroes replace these Ring 2 masses visually. Do not edit Ring 2 files from this branch. Hide these objects when Vegas_SouthStrip_Landmarks loads.",
+            "replaceRing2Masses": [
+                {"landmark": "mandalay_bay", "ring2Object": "Bld_way_116660358", "sourceId": "way/116660358", "sceneHint": "Vegas_R02_Cell_-24_-68"},
+                {"landmark": "luxor", "ring2Object": "Bld_way_27858544", "sourceId": "way/27858544", "sceneHint": "Vegas_R02_Cell_-25_-65"},
+                {"landmark": "excalibur", "ring2Object": "Bld_relation_8086330", "sourceId": "relation/8086330", "sceneHint": "Vegas_R02_Cell_-24_-62"},
+                {"landmark": "nyny", "ring2Object": "Bld_way_115661793", "sourceId": "way/115661793", "sceneHint": "Vegas_R02_Cell north of Tropicana"},
+                {"landmark": "mgm_grand", "ring2Object": "Bld_way_116770006", "sourceId": "way/116770006", "sceneHint": "Vegas_R02_Cell north of Tropicana"},
+                {"landmark": "allegiant_stadium", "ring2Object": "Bld_way_691478555", "sourceId": "way/691478555", "sceneHint": "Vegas_R02_Cell_-30_-69"},
+            ],
+        },
     }
     (HERE / "load_catalog.json").write_text(json.dumps(catalog, indent=2) + "\n")
     (HERE / "emit_summary.json").write_text(json.dumps(totals, indent=2) + "\n")

@@ -24,10 +24,14 @@ Inspect `Assets/_Project/City/Vegas/SouthStrip/Previews/*.png` and the hero mesh
 - Allegiant Stadium: bowl, roof ring, plaza west of I-15.
 - T-Mobile Arena and Toshiba Plaza: arena drum, plaza deck, marquee.
 
-## Facades and materials
+## Facades, glass, and interiors
 
-- LOD0 shows recessed windows, frames, sills, cornices, parapets, and rooftop HVAC.
-- Neighboring kit seeds do not share the same window rhythm.
+- LOD0 shows open window reveals, frames, sills, cornices, parapets, and rooftop HVAC. Glass sits behind the wall, not on top of a solid face.
+- Neighboring buildings do not share the same window rhythm.
+- Ground-floor glass shows a lit room: floor, ceiling, and back wall. No black void behind storefront glass.
+- Upper-floor glass uses the interior cards, or `SouthStripInteriorWindow` so rooms shift with view angle.
+- Every enterable storefront door has `LAStorefrontInteriorSlot`. Big Ole Robot's LA kits snap at load.
+- Homes wait on MeatYourMaker `Homes/Vegas` prefabs. Do not substitute plain boxes for those interiors.
 - Surfaces use CC0 PBR maps (albedo, normal, roughness/mask). No untextured gray boxes.
 - Gold glass, travertine, stucco, bronze, and desert asphalt read correctly in sun and shade.
 - Reflection probes pick up glass. SSAO and soft cascaded shadows are on.
@@ -49,3 +53,4 @@ Inspect `Assets/_Project/City/Vegas/SouthStrip/Previews/*.png` and the hero mesh
 ## Offline previews
 
 Hero and kit previews live in `Assets/_Project/City/Vegas/SouthStrip/Previews/`.
+Representative building previews: `building_exterior.png` and `building_interior.png`.
