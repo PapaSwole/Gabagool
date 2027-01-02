@@ -2,6 +2,8 @@
 
 Collected January 1, 2027. All audio below is CC0, public domain, or CC BY 4.0 and may be used commercially, subject to the attribution requirements for CC BY.
 
+Pack 1 loudness note: The 36 original pack 1 files in sfx/ and music/ were loudness-normalized in place on January 1, 2027, targeting -20 LUFS integrated and a maximum true peak of -2 dBTP. Some transient sounds were limited to reach that target. Sources and licenses are unchanged.
+
 - CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
@@ -129,3 +131,43 @@ CC0 and public-domain files do not require attribution. Crediting Kenney (www.ke
 - No recording specific to Fremont Street was found. The city and pedestrian street ambience files are generic urban recordings.
 - sfx/ui/purchase_ka_ching.wav combines the antique cash register recording with coin handling sounds.
 - Original Freesound uploads require login. Where Freesound was used, the files come from its publicly available high-quality Ogg previews of sounds verified as CC0 on their individual source pages. Other files were downloaded from sources that do not require login.
+
+## pack2
+
+Target: -20 LUFS integrated, with a true-peak ceiling of -2 dBTP. Paths below are relative to the audio folder.
+
+| File | Duration | Source page URL | Author | License | Measured LUFS | Normalization |
+|---|---:|---|---|---|---:|---|
+| pack2/car_engine_idle_loop.ogg | 10.00 s | [auto performance car rumbly engine idle close bassy.flac](https://freesound.org/people/kyles/sounds/453741/) | kyles | CC0 1.0 | -20.1 | Two-pass loudnorm (linear). |
+| pack2/car_engine_rev.wav | 4.20 s | [Car Engine Start, Idle, and Revving.wav](https://freesound.org/people/NHumphrey/sounds/200973/) | NHumphrey | CC0 1.0 | -20.2 | Two-pass loudnorm (linear). |
+| pack2/car_horn.wav | 0.78 s | [car horn.aif](https://freesound.org/people/LOVEBURD/sounds/329612/) | LOVEBURD | CC0 1.0 | -20.0 | Two-pass loudnorm (linear). |
+| pack2/cash_register.wav | 3.50 s | [old cash register open and close with a bing](https://freesound.org/people/clubmydia+/sounds/584168/) | clubmydia+ | CC0 1.0 | -20.0 | Two-pass loudnorm (linear). |
+| pack2/fridge_door_open.wav | 1.50 s | [Fridge Door Open, Close.aif](https://freesound.org/people/jasonLON/sounds/125402/) | jasonLON | CC0 1.0 | -20.2 | Two-pass loudnorm (linear). |
+| pack2/fridge_door_close.wav | 1.55 s | [Fridge Door Open, Close.aif](https://freesound.org/people/jasonLON/sounds/125402/) | jasonLON | CC0 1.0 | -20.0 | Transient pre-limiting, then Two-pass loudnorm (linear). |
+| pack2/grill_sizzle_loop.ogg | 14.00 s | [Sizzling Steaks on a Gas Grill](https://freesound.org/people/Urkki69/sounds/587177/) | Urkki69 | CC0 1.0 | -20.5 | Two-pass loudnorm (linear). |
+| pack2/pelican_squawk.wav | 2.80 s | [Pelicans/Baby Pelicans/Waves](https://freesound.org/people/yfjesse/sounds/242083/) | yfjesse | CC0 1.0 | -20.0 | Two-pass loudnorm (linear). |
+| pack2/casino_crowd_ambience_loop.ogg | 30.00 s | [Poker Chips & Walla](https://freesound.org/people/craigsmith/sounds/817149/) | craigsmith | CC0 1.0 | -20.0 | Two-pass loudnorm (linear). |
+| pack2/crosswalk_beep.wav | 2.20 s | [Crosswalk.mp3](https://freesound.org/people/Ciuas/sounds/414417/) | Ciuas | CC0 1.0 | -20.0 | Two-pass loudnorm (linear). |
+| pack2/ui_click.wav | 0.38 s | [Interface Sounds](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 | -21.2 (with silence padding; unpadded -70.0) | True-peak normalization to -9.0 dBTP (under 0.5 s). Peak chosen so the sound, repeated back-to-back for measurement only, is about -21 LUFS. |
+| pack2/ui_hover.wav | 0.16 s | [Interface Sounds](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 | -28.9 (with silence padding; unpadded -70.0) | True-peak normalization to -7.1 dBTP (under 0.5 s). Peak chosen so the sound, repeated back-to-back for measurement only, is about -25 LUFS. Hover is intentionally softer because it can repeat frequently. |
+| pack2/level_up_sting.wav | 1.67 s | [Level Up](https://freesound.org/people/qubodup/sounds/442943/) | qubodup | CC0 1.0 | -20.0 | Two-pass loudnorm (linear). |
+| pack2/mission_complete_sting.wav | 3.43 s | [Level Up / Mission Complete](https://freesound.org/people/Beetlemuse/sounds/528958/) | Beetlemuse | CC0 1.0 | -19.5 | Two-pass loudnorm (linear). |
+
+All pack2 files are CC0 1.0; attribution is optional.
+
+### pack2 editing notes
+
+- pack2/car_engine_idle_loop.ogg: 10 s loop starting at 6 s; 0.5 s crossfade at loop boundary. Public high-quality Freesound preview.
+- pack2/car_engine_rev.wav: Excerpt 33.90–38.10 s, with short fades. Public high-quality Freesound preview.
+- pack2/car_horn.wav: Excerpt 3.47–4.25 s, with short fades. Public high-quality Freesound preview.
+- pack2/cash_register.wav: Excerpt 1.45–4.95 s, with short fades. Public high-quality Freesound preview.
+- pack2/fridge_door_open.wav: Excerpt 0.35–1.85 s, with short fades. Public high-quality Freesound preview.
+- pack2/fridge_door_close.wav: Excerpt 6.35–7.90 s, with short fades; sharp transient pre-limited so the sound can reach the loudness target within the true-peak ceiling. Public high-quality Freesound preview.
+- pack2/grill_sizzle_loop.ogg: 14 s loop starting at 2.5 s; 0.8 s crossfade at loop boundary. Public high-quality Freesound preview.
+- pack2/pelican_squawk.wav: Excerpt 110.80–113.60 s; 250 Hz high-pass to reduce wave noise; short fades. Field recording also contains waves and some seagulls. Public high-quality Freesound preview.
+- pack2/casino_crowd_ambience_loop.ogg: 30 s loop starting at 2 s; 1.2 s crossfade at loop boundary. Public high-quality Freesound preview.
+- pack2/crosswalk_beep.wav: Excerpt 2.00–4.20 s, with short fades. Public high-quality Freesound preview.
+- pack2/ui_click.wav: Converted with minimal end fades. Original file select_003.ogg.
+- pack2/ui_hover.wav: Converted with minimal end fades. Original file pluck_002.ogg.
+- pack2/level_up_sting.wav: Converted with short fades. Public high-quality Freesound preview.
+- pack2/mission_complete_sting.wav: Converted with short fades. Public high-quality Freesound preview.

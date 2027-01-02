@@ -8,6 +8,7 @@ using Gabagool.Phone;
 using Gabagool.Player;
 using Gabagool.UI;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -120,7 +121,10 @@ namespace Gabagool.Audio
             bool check = Array.IndexOf(args, "-audiocheck") >= 0;
             _log = check || Array.IndexOf(args, "-audiolog") >= 0;
             GameSettings.EnsureLoaded();
+            LoadMixer();
             SceneManager.sceneLoaded += OnSceneLoaded;
+            Application.logMessageReceived += OnGameLog;
+            _worldScan = StartCoroutine(ScanWorldAudio());
             Debug.Log("[GabagoolAudio] Loaded " + _clips.Count + " clips.");
             if (check) StartCoroutine(CheckAudio());
         }
@@ -128,6 +132,7 @@ namespace Gabagool.Audio
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            Application.logMessageReceived -= OnGameLog;
             if (Instance == this) Instance = null;
         }
 
@@ -144,6 +149,7 @@ namespace Gabagool.Audio
             a.playOnAwake = false;
             a.dopplerLevel = 0f;
             a.rolloffMode = AudioRolloffMode.Linear;
+            a.outputAudioMixerGroup = MixerGroup(bus);
             var s = new Sound { source = a, bus = bus, started = Time.unscaledTime };
             _sounds.Add(s);
             return s;
@@ -334,6 +340,7 @@ namespace Gabagool.Audio
                 }
             }
             if (mode != Mode.Play) _music = null;
+            ResetPack2();
             _casino.Clear();
             _outdoor.Clear();
             _slots.Clear();
@@ -411,6 +418,7 @@ namespace Gabagool.Audio
 
         private void Scan()
         {
+            RouteLegacyAudio();
             if (_mode == Mode.Menu || _mode == Mode.Play)
             {
                 _buttons.RemoveWhere(b => b == null);
@@ -423,6 +431,7 @@ namespace Gabagool.Audio
                     _buttons.Add(b);
                     Button captured = b;
                     b.onClick.AddListener(() => OnButton(captured));
+                    AddHover(b);
                 }
             }
 
@@ -508,7 +517,7 @@ namespace Gabagool.Audio
                      label == "apply" || label == "confirm")
                 OneShot("ui_confirm", 0.3f, Bus.Ui);
             else
-                OneShot("ui_click_0" + UnityEngine.Random.Range(1, 4), 0.28f, Bus.Ui);
+                OneShot(_clips.ContainsKey("ui_click") ? "ui_click" : "ui_click_0" + UnityEngine.Random.Range(1, 4), 0.28f, Bus.Ui);
         }
 
         private void UpdateCasinoEmitters()
@@ -611,6 +620,7 @@ namespace Gabagool.Audio
         {
             UpdateSteps();
             UpdateSlots();
+            UpdatePack2();
 
             PlayerController player = PlayerController.LocalPlayer;
             Transform anchor = null;
@@ -714,6 +724,9 @@ namespace Gabagool.Audio
                 if (!local && PlayerController.LocalPlayer != null &&
                     Vector3.Distance(PlayerController.LocalPlayer.transform.position, pos) > 25f)
                     continue;
+
+                // Fabio's character audio handles footsteps; never play a second step.
+                if (CharacterAudioRuntime.Instance != null) continue;
 
                 bool indoors = IsIndoors(pos) || (local && _otherInterior);
                 if (!indoors && !local)
@@ -829,7 +842,7 @@ namespace Gabagool.Audio
         private IEnumerator RegisterAfterPurchase()
         {
             yield return new WaitForSecondsRealtime(0.35f);
-            OneShot("cash_register", 0.20f);
+            OneShot(_clips.ContainsKey("pack2_cash_register") ? "pack2_cash_register" : "cash_register", 0.24f);
         }
 
         private void BuildCredits()
@@ -1066,12 +1079,10 @@ namespace Gabagool.Audio
             yield return new WaitForSecondsRealtime(0.4f);
             Dump("jackpot sample");
 
-            float master = AudioListener.volume;
             // Temporarily change only the listener so the saved user preference is preserved.
             AudioListener.volume = 0f;
             yield return new WaitForSecondsRealtime(0.3f);
             Dump("master muted");
-            GameSettings.ApplyAudio();
             GameSettings.ApplyAudio();
 
             PhoneHudGate.SetPhoneOpen(true);
@@ -1087,6 +1098,7 @@ namespace Gabagool.Audio
                 yield return new WaitForSecondsRealtime(1.8f);
                 Dump("music rotation");
             }
+            yield return CheckPack2(player);
             GameFlow.ReturnToMainMenu();
             yield return new WaitForSecondsRealtime(5f);
             Dump("menu");
@@ -1107,5 +1119,486 @@ namespace Gabagool.Audio
                       " screen=" + Screen.width + "x" + Screen.height + " fullscreen=" + Screen.fullScreen);
             Debug.Log("[GabagoolAudioCheck] Complete.");
         }
+
+        // Additional sounds and world emitters.
+        private readonly List<Transform> _crossings = new List<Transform>();
+        private readonly List<Transform> _pelicans = new List<Transform>();
+        private readonly Dictionary<BusinessProperty, int> _tiers = new Dictionary<BusinessProperty, int>();
+        private readonly Dictionary<Bus, AudioMixerGroup> _mixerGroups = new Dictionary<Bus, AudioMixerGroup>();
+        private static readonly System.Reflection.FieldInfo TierField = typeof(BusinessProperty).GetField("Tier");
+        private Sound _crowd;
+        private Sound _grill;
+        private float _nextCrosswalk;
+        private float _nextHover;
+        private float _nextIncome;
+        private float _nextPack2;
+        private float _nextPelican;
+        private float _stingDuckUntil;
+        private int _ownedCount = -1;
+        private int _pelicanSequence;
+        private Coroutine _worldScan;
+
+        private AudioMixerGroup MixerGroup(Bus bus)
+        {
+            _mixerGroups.TryGetValue(bus, out AudioMixerGroup group);
+            return group;
+        }
+
+        private void LoadMixer()
+        {
+            AudioMixer mixer = Resources.Load<AudioMixer>("GabagoolVegasMixer/GabagoolMixer");
+            if (mixer == null)
+            {
+                Debug.LogWarning("[GabagoolAudio] Audio mixer not found.");
+                return;
+            }
+            foreach (Bus bus in Enum.GetValues(typeof(Bus)))
+            {
+                foreach (AudioMixerGroup group in mixer.FindMatchingGroups("Master/" + bus))
+                {
+                    if (group.name == bus.ToString())
+                    {
+                        _mixerGroups[bus] = group;
+                        break;
+                    }
+                }
+            }
+            Debug.Log("[GabagoolAudio] Mixer loaded with " + _mixerGroups.Count + " groups.");
+        }
+
+        private void RouteLegacyAudio()
+        {
+            AudioManager legacy = AudioManager.Instance;
+            if (legacy != null)
+            {
+            legacy.musicGroup = MixerGroup(Bus.Music);
+            legacy.sfxGroup = MixerGroup(Bus.Sfx);
+            legacy.ambienceGroup = MixerGroup(Bus.Ambience);
+            legacy.uiGroup = MixerGroup(Bus.Ui);
+            foreach (AudioSource source in legacy.GetComponentsInChildren<AudioSource>(true))
+            {
+                if (source.name == "MusicA" || source.name == "MusicB")
+                    source.outputAudioMixerGroup = MixerGroup(Bus.Music);
+                else if (source.name == "Ambience")
+                    source.outputAudioMixerGroup = MixerGroup(Bus.Ambience);
+                else
+                    source.outputAudioMixerGroup = MixerGroup(Bus.Sfx);
+            }
+            }
+            // CharacterAudioRuntime also reads AudioManager.sfxGroup for every new voice.
+            CharacterAudioRuntime characters = CharacterAudioRuntime.Instance;
+            if (characters != null)
+                foreach (AudioSource source in characters.GetComponentsInChildren<AudioSource>(true))
+                    source.outputAudioMixerGroup = MixerGroup(Bus.Sfx);
+        }
+
+        private void AddHover(Button button)
+        {
+            UnityEngine.EventSystems.EventTrigger trigger =
+                button.GetComponent<UnityEngine.EventSystems.EventTrigger>();
+            if (trigger == null)
+                trigger = button.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            if (trigger.triggers == null)
+                trigger.triggers = new List<UnityEngine.EventSystems.EventTrigger.Entry>();
+            var entry = new UnityEngine.EventSystems.EventTrigger.Entry
+            {
+                eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter,
+                callback = new UnityEngine.EventSystems.EventTrigger.TriggerEvent()
+            };
+            entry.callback.AddListener(_ =>
+            {
+                if (button == null || !button.isActiveAndEnabled || !button.IsInteractable()) return;
+                if (Time.unscaledTime < _nextHover) return;
+                _nextHover = Time.unscaledTime + 0.12f;
+                OneShot("ui_hover", 0.35f, Bus.Ui);
+            });
+            trigger.triggers.Add(entry);
+        }
+
+        public static void NotifyIncome(int companyId)
+        {
+            if (Instance == null || Instance._mode != Mode.Play) return;
+            PlayerController local = PlayerController.LocalPlayer;
+            if (local != null && local.CompanyId.Value == companyId)
+                Instance.PlayIncome();
+        }
+
+        private void PlayIncome()
+        {
+            // Income arrives every few seconds; keep this occasional and quiet.
+            if (Time.unscaledTime < _nextIncome || Time.unscaledTime - _lastPurchase < 4f) return;
+            _nextIncome = Time.unscaledTime + 12f;
+            OneShot("pack2_cash_register", 0.16f);
+        }
+
+        public static void NotifyLevelUp(int companyId)
+        {
+            if (Instance == null || Instance._mode != Mode.Play) return;
+            PlayerController local = PlayerController.LocalPlayer;
+            if (local == null || local.CompanyId.Value == companyId)
+                Instance.Sting("level_up_sting");
+        }
+
+        public static void NotifyMissionComplete()
+        {
+            if (Instance != null && Instance._mode == Mode.Play)
+                Instance.Sting("mission_complete_sting");
+        }
+
+        private float _lastLevelUp = -10f;
+        private float _lastMission = -10f;
+        private float _progressMuteUntil;
+        private string _progressSaveStatus = "";
+
+        private void Sting(string name)
+        {
+            bool mission = name == "mission_complete_sting";
+            float last = mission ? _lastMission : _lastLevelUp;
+            if (Time.unscaledTime - last < 1.5f) return;
+            if (mission && Time.unscaledTime - _lastLevelUp < 1.5f)
+            {
+                // Queue a mission sting so it doesn't overlap a level-up sting.
+                _lastMission = Time.unscaledTime;
+                StartCoroutine(DelayedMission());
+                return;
+            }
+            if (mission) _lastMission = Time.unscaledTime;
+            else _lastLevelUp = Time.unscaledTime;
+            _stingDuckUntil = Time.unscaledTime + (mission ? 3.4f : 1.7f);
+            OneShot(name, 0.40f);
+        }
+
+        private IEnumerator DelayedMission()
+        {
+            yield return new WaitForSecondsRealtime(1.8f);
+            if (_mode != Mode.Play) yield break;
+            _stingDuckUntil = Time.unscaledTime + 3.4f;
+            OneShot("mission_complete_sting", 0.40f);
+        }
+
+        private void OnGameLog(string message, string stackTrace, LogType type)
+        {
+            // Economy milestones and objectives are local notifications; listen without
+            // creating a dependency on features that may land in a separate change.
+            if (_mode != Mode.Play || string.IsNullOrEmpty(message)) return;
+            if (message.StartsWith("[Gabagool][Objectives] Complete id=", StringComparison.Ordinal))
+            {
+                NotifyMissionComplete();
+            }
+            else if (message.StartsWith("[Gabagool][Milestone] ToastReceived ", StringComparison.Ordinal))
+            {
+                PlayerController local = PlayerController.LocalPlayer;
+                if (local != null &&
+                    message.StartsWith("[Gabagool][Milestone] ToastReceived companyId=" +
+                                       local.CompanyId.Value + " ", StringComparison.Ordinal))
+                    NotifyMissionComplete();
+            }
+        }
+
+        private void ResetPack2()
+        {
+            _crossings.Clear();
+            _pelicans.Clear();
+            _tiers.Clear();
+            _ownedCount = -1;
+            _lastPlayerLevel = -1;
+            _lastQuestBeat = -1;
+            _crowd = null;
+            _grill = null;
+            _nextCrosswalk = Time.unscaledTime + 2f;
+            _nextPelican = Time.unscaledTime + 2f;
+            _progressMuteUntil = Time.unscaledTime + 2f;
+        }
+
+        private IEnumerator ScanWorldAudio()
+        {
+            while (true)
+            {
+                yield return new WaitForSecondsRealtime(3f);
+                if (_mode != Mode.Play) continue;
+                var crossings = new List<Transform>();
+                var pelicans = new List<Transform>();
+                var stack = new List<Transform>();
+                Mode startMode = _mode;
+                int count = 0;
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    Scene scene = SceneManager.GetSceneAt(i);
+                    if (!scene.isLoaded || GameFlow.IsMainMenuScene(scene)) continue;
+                    foreach (GameObject root in scene.GetRootGameObjects())
+                        if (root.activeInHierarchy) stack.Add(root.transform);
+                }
+                while (stack.Count > 0 && _mode == startMode)
+                {
+                    Transform t = stack[stack.Count - 1];
+                    stack.RemoveAt(stack.Count - 1);
+                    if (t == null || !t.gameObject.activeInHierarchy) continue;
+                    string n = t.name;
+                    if (n.StartsWith("crosswalk", StringComparison.OrdinalIgnoreCase) ||
+                        n.StartsWith("traffic_signal", StringComparison.OrdinalIgnoreCase) ||
+                        n.StartsWith("intersection", StringComparison.OrdinalIgnoreCase))
+                        crossings.Add(t);
+                    else if (n.IndexOf("pelican", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                             !n.StartsWith("Sound_", StringComparison.Ordinal))
+                    {
+                        pelicans.Add(t);
+                        // The parent is enough; avoid recording every child under Pelican Meals.
+                        if (++count % 1500 == 0) yield return null;
+                        continue;
+                    }
+                    // Buildings and pedestrians don't contain intersections.
+                    if (n.StartsWith("Bld_", StringComparison.Ordinal))
+                    {
+                        if (++count % 1500 == 0) yield return null;
+                        continue;
+                    }
+                    for (int c = 0; c < t.childCount; c++) stack.Add(t.GetChild(c));
+                    if (++count % 1500 == 0) yield return null;
+                }
+                if (_mode == Mode.Play && startMode == _mode)
+                {
+                    _crossings.Clear();
+                    _crossings.AddRange(crossings);
+                    _pelicans.Clear();
+                    _pelicans.AddRange(pelicans);
+                }
+                yield return new WaitForSecondsRealtime(5f);
+            }
+        }
+
+        private static Transform Nearest(List<Transform> list, Vector3 position, float maxDistance)
+        {
+            Transform best = null;
+            float bestSq = maxDistance * maxDistance;
+            foreach (Transform t in list)
+            {
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
+                float d = (t.position - position).sqrMagnitude;
+                if (d < bestSq)
+                {
+                    bestSq = d;
+                    best = t;
+                }
+            }
+            return best;
+        }
+
+        private int ReadTier(BusinessProperty b)
+        {
+            if (TierField == null) return -1;
+            var tier = TierField.GetValue(b) as Unity.Netcode.NetworkVariable<int>;
+            return tier != null ? tier.Value : -1;
+        }
+
+        private void UpdateProgression(PlayerController player)
+        {
+            var save = Gabagool.Save.SaveManager.Instance;
+            if (save != null)
+            {
+                string status = save.LastStatus ?? "";
+                if (save.IsBusy || (status != _progressSaveStatus && status.StartsWith("Loaded", StringComparison.Ordinal)))
+                    _progressMuteUntil = Time.unscaledTime + 2f;
+                _progressSaveStatus = status;
+            }
+
+            int owned = 0;
+            int total = 0;
+            bool leveled = false;
+            foreach (BusinessProperty b in BusinessProperty.All)
+            {
+                if (b == null || !b.IsSpawned) continue;
+                total++;
+                bool mine = b.OwnerCompanyId.Value == player.CompanyId.Value;
+                if (mine) owned++;
+                if (TierField != null)
+                {
+                    int tier = ReadTier(b);
+                    if (_tiers.TryGetValue(b, out int previous) && mine && tier > previous)
+                        leveled = true;
+                    _tiers[b] = tier;
+                }
+            }
+
+            bool audible = Time.unscaledTime >= _progressMuteUntil;
+            if (audible && _ownedCount >= 0)
+            {
+                // The first purchase is celebrated by the purchase sound.
+                if (owned >= 2 && owned > _ownedCount) leveled = true;
+                if (leveled) Sting("level_up_sting");
+                if (total >= 2 && owned >= total && _ownedCount < total)
+                    Sting("mission_complete_sting");
+            }
+            _ownedCount = owned;
+
+            if (Gabagool.Progression.ProgressionQuery.TryGetLocal(out var progress))
+            {
+                if (audible && _lastPlayerLevel > 0 && progress.Level > _lastPlayerLevel)
+                    Sting("level_up_sting");
+                _lastPlayerLevel = progress.Level;
+            }
+
+            var quest = Gabagool.Story.Cast.StoryCastQuestDirector.Instance;
+            if (quest != null)
+            {
+                int beat = quest.BeatIndex;
+                if (audible && _lastQuestBeat >= 0 && beat > _lastQuestBeat)
+                    NotifyMissionComplete();
+                _lastQuestBeat = beat;
+            }
+        }
+
+        private int _lastPlayerLevel = -1;
+        private int _lastQuestBeat = -1;
+
+        private void UpdatePack2()
+        {
+            float now = Time.unscaledTime;
+            if (_music != null && !_music.stopAfterFade)
+            {
+                float target = now < _stingDuckUntil ? 0.65f : 1f;
+                _music.targetFade = target;
+                _music.fadeSpeed = 1.5f;
+            }
+
+            if (now < _nextPack2 || _mode != Mode.Play) return;
+            _nextPack2 = now + 0.25f;
+            PlayerController player = PlayerController.LocalPlayer;
+            if (player == null) return;
+            Vector3 pos = player.transform.position;
+            UpdateProgression(player);
+
+            if (_casino.Count > 0 && _casino[0].source != null)
+            {
+                Vector3 casino = _casino[0].source.transform.position + Vector3.left * 3f;
+                if (_crowd == null || _crowd.source == null || !_sounds.Contains(_crowd))
+                    _crowd = Loop("casino_crowd_ambience_loop", 0.22f, casino, 6f, 28f);
+                else
+                    _crowd.source.transform.position = casino;
+            }
+
+            if (now >= _nextCrosswalk && !_localIndoors)
+            {
+                Transform crossing = Nearest(_crossings, pos, 18f);
+                if (crossing != null)
+                {
+                    Vector3 at = crossing.position;
+                    var renderer = crossing.GetComponentInChildren<Renderer>();
+                    if (renderer != null) at = renderer.bounds.center;
+                    at.y = pos.y + 1f;
+                    OneShot("crosswalk_beep", 0.22f, Bus.Ambience, at);
+                    _nextCrosswalk = now + UnityEngine.Random.Range(9f, 14f);
+                }
+            }
+
+            Transform pelican = Nearest(_pelicans, pos, 22f);
+            if (pelican != null)
+            {
+                Vector3 at = pelican.position;
+                var renderer = pelican.GetComponentInChildren<Renderer>();
+                if (renderer != null) at = renderer.bounds.center;
+                else at += Vector3.up;
+                if (_grill == null || _grill.source == null || !_sounds.Contains(_grill) || _grill.stopAfterFade)
+                    _grill = Loop("grill_sizzle_loop", 0.30f, at, 3f, 22f);
+                else
+                    _grill.source.transform.position = at;
+
+                if (now >= _nextPelican)
+                {
+                    string[] sounds = { "pelican_squawk", "fridge_door_open", "fridge_door_close" };
+                    OneShot(sounds[_pelicanSequence % sounds.Length], 0.32f, Bus.Ambience, at);
+                    _nextPelican = now + (_pelicanSequence % sounds.Length == 1 ? 2.5f :
+                                          UnityEngine.Random.Range(7f, 12f));
+                    _pelicanSequence++;
+                }
+            }
+            else if (_grill != null)
+            {
+                FadeOut(_grill, 1f);
+                _grill = null;
+            }
+        }
+
+        private IEnumerator CheckPack2(PlayerController player)
+        {
+            Debug.Log("[GabagoolAudioCheck] Pack2 world crossings=" + _crossings.Count +
+                      " pelicans=" + _pelicans.Count + " mixerGroups=" + _mixerGroups.Count);
+            if (_crossings.Count > 0)
+            {
+                Transform nearest = Nearest(_crossings, player.transform.position, 100000f);
+                if (nearest != null)
+                {
+                    Vector3 at = nearest.position;
+                    var renderer = nearest.GetComponentInChildren<Renderer>();
+                    if (renderer != null) at = renderer.bounds.center;
+                    MovePlayer(player, new Vector3(at.x, Mathf.Max(0.2f, nearest.position.y), at.z));
+                    _nextCrosswalk = 0f;
+                    yield return new WaitForSecondsRealtime(1f);
+                    Dump("crosswalk");
+                }
+            }
+
+            PlayerController local = PlayerController.LocalPlayer;
+            if (local != null)
+            {
+                _nextIncome = 0f;
+                NotifyIncome(local.CompanyId.Value);
+            }
+            Sting("level_up_sting");
+            Sting("mission_complete_sting");
+
+            // Use a temporary test location only to verify the Pelican Meals audio path.
+            bool realPelican = _pelicans.Count > 0;
+            GameObject temporary = null;
+            if (!realPelican)
+            {
+                temporary = new GameObject("PelicanMeals_AudioTest");
+                temporary.transform.position = player.transform.position;
+                _pelicans.Add(temporary.transform);
+            }
+            else
+            {
+                Transform p = Nearest(_pelicans, player.transform.position, 100000f);
+                if (p != null) MovePlayer(player, p.position);
+            }
+            _nextPelican = 0f;
+            yield return new WaitForSecondsRealtime(1f);
+            Dump(realPelican ? "pelican" : "pelican test location");
+            if (temporary != null)
+            {
+                _pelicans.Remove(temporary.transform);
+                Destroy(temporary);
+            }
+            yield return new WaitForSecondsRealtime(1f);
+
+            int total = 0, routed = 0;
+            foreach (Sound s in _sounds)
+            {
+                if (s.source == null) continue;
+                total++;
+                if (s.source.outputAudioMixerGroup != null) routed++;
+            }
+            CharacterAudioRuntime characters = CharacterAudioRuntime.Instance;
+            if (characters != null)
+            {
+                AudioSource[] sources = characters.GetComponentsInChildren<AudioSource>(true);
+                int characterRouted = 0;
+                foreach (AudioSource source in sources)
+                    if (source.outputAudioMixerGroup != null && source.outputAudioMixerGroup == MixerGroup(Bus.Sfx))
+                        characterRouted++;
+                AudioManager legacy = AudioManager.Instance;
+                Debug.Log("[GabagoolAudioCheck] Character audio routed " + characterRouted + "/" + sources.Length +
+                          " characterSfxGain=" + characters.SfxGain.ToString("0.00") +
+                          " linkedSfxGroup=" + (legacy != null && legacy.sfxGroup == MixerGroup(Bus.Sfx)) +
+                          " playerCharacterFootsteps=" +
+                          (player != null && player.GetComponent<CharacterFootsteps>() != null));
+            }
+            Debug.Log("[GabagoolAudioCheck] Mixer routing " + routed + "/" + total +
+                      " master=" + GameSettings.MasterVolume.ToString("0.00") +
+                      " music=" + GameSettings.MusicVolume.ToString("0.00") +
+                      " sfx=" + GameSettings.SfxVolume.ToString("0.00") +
+                      " listener=" + AudioListener.volume.ToString("0.00") +
+                      " migration=" + PlayerPrefs.GetInt("Gabagool.QuietVolumeDefaults.v1", 0));
+        }
+
     }
 }
