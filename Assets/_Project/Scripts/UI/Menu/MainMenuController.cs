@@ -35,8 +35,45 @@ namespace Gabagool.UI
         {
             GameFlow.MarkProductFlow();
             GameSettings.EnsureLoaded();
+            RestoreMenuInput();
+        }
+
+        /// <summary>
+        /// The main menu must always be clickable: free and show the cursor, make sure the
+        /// EventSystem and its UI input module are enabled, and never leave the full-screen
+        /// quit confirmation (added in 0e90150c6) covering the menu.
+        /// </summary>
+        private void RestoreMenuInput()
+        {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
+            var es = EventSystem.current;
+            if (es != null)
+            {
+                if (!es.enabled) es.enabled = true;
+                var module = es.currentInputModule != null ? es.currentInputModule : es.GetComponent<UnityEngine.EventSystems.BaseInputModule>();
+                if (module != null && !module.enabled) module.enabled = true;
+            }
+
+            if (_quitConfirmRoot != null && _quitConfirmRoot.gameObject.activeSelf)
+                _quitConfirmRoot.gameObject.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnMenuSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnMenuSceneLoaded;
+        }
+
+        private void OnMenuSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (GameFlow.IsMainMenuScene(scene) && mode == LoadSceneMode.Single)
+                RestoreMenuInput();
         }
 
         private void Start()
