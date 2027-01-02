@@ -77,10 +77,9 @@ SKIP_KIT_PARTS = (
 )
 
 WALK_TARGET_NAMES = (
+    "counteranchor",
     "counter",
     "register",
-    "bar",
-    "desk",
     "mainroom",
     "walktarget",
     "reception",
@@ -450,12 +449,13 @@ def collider_hits_clear_zone(col: dict, socket: dict) -> bool:
     max_y = max(p[1] for p in locals_)
     min_z = min(p[2] for p in locals_)
     max_z = max(p[2] for p in locals_)
-    # Clear zone: x in [-1.2, 1.2], z in [0.02, 1.5], y in [0.05, 2.8]
-    if max_x < -CLEAR_WIDTH * 0.5 or min_x > CLEAR_WIDTH * 0.5:
+    # Match Core metrics: ignore 2 cm of contact on the doorway jambs, header, and depth lip.
+    inset = 0.02
+    if max_x < -CLEAR_WIDTH * 0.5 + inset or min_x > CLEAR_WIDTH * 0.5 - inset:
         return False
-    if max_z < 0.02 or min_z > CLEAR_DEPTH:
+    if max_z < inset or min_z > CLEAR_DEPTH - inset:
         return False
-    if max_y < 0.05 or min_y > DOOR_H:
+    if max_y < 0.05 or min_y > DOOR_H - inset:
         return False
     return True
 
@@ -616,7 +616,7 @@ def validate_kit(report: Report, path: Path, text: str, require_hook: bool) -> N
     targets = []
     for name, pos in named:
         key = re.sub(r"[^a-z]", "", name.lower())
-        if any(token in key for token in WALK_TARGET_NAMES):
+        if key in WALK_TARGET_NAMES or key.endswith("counteranchor") or key == "counter":
             targets.append((name, pos))
     if not targets and sockets:
         # Default main-room sample: 60% of the interior depth along the main socket.
