@@ -101,7 +101,13 @@ namespace Gabagool.Characters.Lod
                 Tagline = source.Tagline,
                 Barks = source.Barks,
                 HeightScale = source.HeightScale,
-                WidthScale = source.WidthScale
+                WidthScale = source.WidthScale,
+                FaceIndex = source.FaceIndex,
+                TopIndex = source.TopIndex,
+                BottomIndex = source.BottomIndex,
+                ShoesIndex = source.ShoesIndex,
+                ShoeColor = source.ShoeColor,
+                PlayerDetailed = source.PlayerDetailed
             };
         }
 
