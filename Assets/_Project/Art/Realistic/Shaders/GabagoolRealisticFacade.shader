@@ -260,6 +260,9 @@ Shader "Gabagool/Realistic Facade"
                         glassMask = max(glassMask, glassy);
                     }
 
+                    // Dim upper windows to a soft, warm interior glow.
+                    emission *= half3(0.58, 0.46, 0.32);
+
                     // Ground floor storefront band.
                     if (_Storefront > 0.5 && h < _StorefrontHeight && h > -0.5)
                     {
@@ -288,7 +291,13 @@ Shader "Gabagool/Realistic Facade"
                         mask.a = lerp(mask.a, 0.92, glassPart);
                         mask.r = lerp(mask.r, 0.5, glassPart);
                         mask.a = lerp(mask.a, 0.3, band * (1 - glassPart));
-                        emission += glassPart * 0.35 * _EmissionColor.rgb;
+                        // Replace (rather than add to) the wall glow behind the shop front.
+                        float shopId = floor(u / (bay * 2.0));
+                        float shopVariation = lerp(0.75, 1.0, Hash11(shopId * 1.37 + seed * 31.0));
+                        float shopHeight = saturate((h - 0.45) / max(top - 1.15, 0.1));
+                        half3 shopWarm = half3(1.0, 0.60, 0.28);
+                        half3 shopGlow = glassPart * shopWarm * lerp(0.14, 0.24, shopHeight) * shopVariation;
+                        emission = lerp(emission, shopGlow, band);
                         glassMask = max(glassMask, glassPart);
                     }
                 }
@@ -359,7 +368,7 @@ Shader "Gabagool/Realistic Facade"
                 SurfaceData sd; InputData id;
                 ComputeSurface(i, sd, id);
                 half4 color = UniversalFragmentPBR(id, sd);
-                color.rgb = MixFog(color.rgb, inp.fogCoord);
+                color.rgb = MixFog(color.rgb, id.fogCoord);
                 return color;
             }
             ENDHLSL
@@ -527,6 +536,9 @@ Shader "Gabagool/Realistic Facade"
                         glassMask = max(glassMask, glassy);
                     }
 
+                    // Dim upper windows to a soft, warm interior glow.
+                    emission *= half3(0.58, 0.46, 0.32);
+
                     // Ground floor storefront band.
                     if (_Storefront > 0.5 && h < _StorefrontHeight && h > -0.5)
                     {
@@ -555,7 +567,13 @@ Shader "Gabagool/Realistic Facade"
                         mask.a = lerp(mask.a, 0.92, glassPart);
                         mask.r = lerp(mask.r, 0.5, glassPart);
                         mask.a = lerp(mask.a, 0.3, band * (1 - glassPart));
-                        emission += glassPart * 0.35 * _EmissionColor.rgb;
+                        // Replace (rather than add to) the wall glow behind the shop front.
+                        float shopId = floor(u / (bay * 2.0));
+                        float shopVariation = lerp(0.75, 1.0, Hash11(shopId * 1.37 + seed * 31.0));
+                        float shopHeight = saturate((h - 0.45) / max(top - 1.15, 0.1));
+                        half3 shopWarm = half3(1.0, 0.60, 0.28);
+                        half3 shopGlow = glassPart * shopWarm * lerp(0.14, 0.24, shopHeight) * shopVariation;
+                        emission = lerp(emission, shopGlow, band);
                         glassMask = max(glassMask, glassPart);
                     }
                 }

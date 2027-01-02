@@ -16,11 +16,11 @@ namespace Gabagool.Audio
         public const string Ambience = "vol_ambience";
         public const string Ui = "vol_ui";
 
-        public const float DefaultMaster = 1f;
-        public const float DefaultMusic = 0.7f;
-        public const float DefaultSfx = 1f;
-        public const float DefaultAmbience = 0.55f;
-        public const float DefaultUi = 1f;
+        public const float DefaultMaster = 1f; // GameSettings applies master volume through AudioListener.
+        public const float DefaultMusic = 0.10f;
+        public const float DefaultSfx = 0.20f;
+        public const float DefaultAmbience = 0.20f;
+        public const float DefaultUi = 0.20f;
 
         public static float Read(string key, float fallback)
         {

@@ -66,7 +66,15 @@ Ring 1 used ten 36-degree sectors by cell-center angle (`atan2(cz, cx)`, 0 = eas
 
 ## Ring 2 helper split
 
-Ring 2 is planned, not generated. Proposed cells are `x` in `[-24, -10]`, `z` in `[-37, -15]`, excluding any cell already in rings 0-1. That is 345 cells covering the North Strip and Strat / Sky-needle area, from about Sahara south to the north Strip gateway.
+Ring 2 proposed cells are `x` in `[-24, -10]`, `z` in `[-37, -15]`, excluding any cell already in rings 0-1. That is 345 cells covering the North Strip and Strat / Sky-needle area, from about Sahara south to the north Strip gateway.
+
+The north half is generated: cells `x` in `[-24, -10]`, `z` in `[-26, -15]` (180 cells), from the Ring 1 south edge through the Strat. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_north.py`.
+
+The mid-Strip gap between Flamingo Road and that north half is `x` in `[-30, -10]`, `z` in `[-48, -27]`. It meets PR #42 at `z = -49` and the north half at `z = -26`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_gap.py`.
+
+The south Strip half is generated south of Flamingo Road: cells `x` in `[-30, -16]`, `z` in `[-74, -49]`, through Russell Road / Mandala Bay. It meets the mid-Strip gap at `z = -48`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_south.py --skip-fetch`.
+
+Two seam holes remained after those Strip sections landed. The west hole is `x` in `[-30, -25]`, `z` in `[-26, -15]`: the gap widened to `x = -30` while the north half stayed at `x >= -24`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_west.py`. The south-east hole is `x` in `[-15, -10]`, `z` in `[-74, -49]`: the south half stopped at `x = -16` while the gap continued to `x = -10`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_southeast.py`.
 
 Because this ring sits south of downtown, helpers split by south-to-north cell bands instead of origin angle:
 
@@ -92,6 +100,7 @@ Start a Ring 2 helper with `python3 Tools/CityPipeline/vegas/helpers/ring02_s01.
 - Resorts expose `BusinessSlot_*` children.
 - Streamed scenes are additive and contain no camera, global lights/volumes, EventSystem, or NetworkManager.
 - Do not edit `Assets/_Project/Scripts/` or `Block01_Play.unity`.
+- Roads stay clear of buildings. Validate with `python3 Tools/CityPipeline/vegas/validate_road_buildings.py` or **Tools > Gabagool > Validate Vegas 1:1 > Road Building Intersections**.
 
 ## Street dressing
 
@@ -100,8 +109,9 @@ Every ring gets dressing from the shared pipeline:
 - Street name signs at intersections, labeled with real OSM street names
 - Traffic signals, stop signs, and crosswalks from OSM nodes
 - Lane markings, curbs, and sidewalks sized from OSM width/lanes
-- Street lights along roads
+- Street lights along roads, with lamp heads on `M_City_Lamp` so they read as lit at night
 - Hydrants, benches, trash cans, bus stops, downtown parking meters, palms, newspaper boxes
+- Ring 1 cells that shipped without those four sidewalk props are filled at runtime by `CityStreetProps` (sidewalks only; doors, roads, and spawn stay clear)
 
 Dressing wrappers live in `Assets/_Project/City/Prefabs/VegasDressing/` with a `Visual` child and `ArtSwapPoint`. CC0 `Art_*` street pieces can replace `Visual` later.
 

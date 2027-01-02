@@ -29,9 +29,25 @@ namespace Gabagool.Core
 
         public static event Action Changed;
 
-        public static float MasterVolume { get; private set; } = 1f;
-        public static float MusicVolume { get; private set; } = 0.8f;
-        public static float SfxVolume { get; private set; } = 1f;
+        public const float DefaultMasterVolume = 0.15f;
+        public const float DefaultMusicVolume = 0.10f;
+        public const float DefaultSfxVolume = 0.20f;
+        private const string PrefQuietVolumeMigration = "Gabagool.QuietVolumeDefaults.v1";
+
+        public static float MasterVolume { get; private set; } = DefaultMasterVolume;
+        public static float MusicVolume { get; private set; } = DefaultMusicVolume;
+        public static float SfxVolume { get; private set; } = DefaultSfxVolume;
+
+        public static bool LaunchMuted
+        {
+            get
+            {
+                foreach (string arg in Environment.GetCommandLineArgs())
+                    if (string.Equals(arg, "-mute", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                return false;
+            }
+        }
         public static float MouseSensitivity { get; private set; } = DefaultMouseSensitivity;
         public static bool InvertY { get; private set; }
         public static string DisplayName { get; private set; } = "Boss";
@@ -44,9 +60,22 @@ namespace Gabagool.Core
 
         public static void Load()
         {
-            MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMasterVolume, 1f));
-            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMusicVolume, 0.8f));
-            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefSfxVolume, 1f));
+            if (PlayerPrefs.GetInt(PrefQuietVolumeMigration, 0) == 0)
+            {
+                PlayerPrefs.SetFloat(PrefMasterVolume, DefaultMasterVolume);
+                PlayerPrefs.SetFloat(PrefMusicVolume, DefaultMusicVolume);
+                PlayerPrefs.SetFloat(PrefSfxVolume, DefaultSfxVolume);
+                PlayerPrefs.SetFloat("vol_master", 1f);
+                PlayerPrefs.SetFloat("vol_music", DefaultMusicVolume);
+                PlayerPrefs.SetFloat("vol_sfx", DefaultSfxVolume);
+                PlayerPrefs.DeleteKey("vol_ambience");
+                PlayerPrefs.DeleteKey("vol_ui");
+                PlayerPrefs.SetInt(PrefQuietVolumeMigration, 1);
+                PlayerPrefs.Save();
+            }
+            MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMasterVolume, DefaultMasterVolume));
+            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMusicVolume, DefaultMusicVolume));
+            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefSfxVolume, DefaultSfxVolume));
             MouseSensitivity = Mathf.Clamp(
                 PlayerPrefs.GetFloat(PrefMouseSensitivity, DefaultMouseSensitivity),
                 MinMouseSensitivity,
@@ -81,7 +110,14 @@ namespace Gabagool.Core
         public static void ApplyAudio()
         {
             EnsureLoaded();
-            AudioListener.volume = MasterVolume;
+            AudioListener.volume = LaunchMuted ? 0f : MasterVolume;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+        private static void ApplyAudioBeforeStartup()
+        {
+            Load();
+            ApplyAudio();
         }
 
         public static void ApplyDisplay()

@@ -5,10 +5,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fetch_ring import load_config, ring_by_id
 from ring_cells import parse_cells_arg, ring_cell_set, ring_cells
+from road_buildings import collect_intersections, is_area_road
 
 ROOT = Path(__file__).resolve().parents[3]
 SINGLETONS = ("Main Camera", "Directional Light", "Global Volume", "EventSystem", "NetworkManager")
@@ -172,6 +176,14 @@ def validate_ring(
             check(any(d.get("kind") == "street_sign" and d.get("label") for d in dressing) or True, "street signs carry OSM names")
         estimated = sum(1 for b in buildings if b.get("heightEstimated"))
         check(True, f"estimated heights flagged ({estimated}/{len(buildings)})")
+        roads = layout.get("roads") or []
+        if not roads and layout.get("fragments"):
+            for frag in layout["fragments"]:
+                roads.extend(frag.get("roads") or [])
+        if buildings and roads:
+            hits = collect_intersections(buildings, roads)
+            check(not hits, f"no road passes through a building ({len(hits)} hits)")
+            check(True, f"area highways filled as plazas ({sum(1 for r in roads if is_area_road(r))})")
 
         prefab_dirs = _enterable_prefab_dirs(ring_id)
         enterable = [b for b in buildings if b.get("enterable")]

@@ -1312,6 +1312,7 @@ def load_city_materials() -> None:
             "lane": guids["M_City_Lane"],
             "lamp": guids["M_City_Lamp"],
             "curb": guids["M_City_Curb"],
+            "foliage": guids.get("M_City_Foliage", guids["M_City_Ground"]),
         }
     )
 

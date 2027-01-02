@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Iterable
 
 CLEARANCE_METERS = 2.0
@@ -66,6 +67,30 @@ def _mall_roads(layout: dict) -> list[dict]:
     return roads
 
 
+def _area_interior_samples(road: dict) -> list[tuple[float, float, float, float]]:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vegas_geom", Path(__file__).resolve().parent / "geom.py")
+    geom = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(geom)
+    point_in_poly = geom.point_in_poly
+
+    pts = [(float(p["x"]), float(p["z"])) for p in road.get("points") or []]
+    if len(pts) < 3:
+        return []
+    xs = [p[0] for p in pts]
+    zs = [p[1] for p in pts]
+    samples = []
+    x = min(xs) + 2.0
+    while x <= max(xs):
+        z = min(zs) + 2.0
+        while z <= max(zs):
+            if point_in_poly(x, z, pts):
+                samples.append((x, z, 1.0, 0.0))
+            z += 4.0
+        x += 4.0
+    return samples
+
+
 def _slot_offsets() -> list[tuple[float, float]]:
     offsets = []
     for across in (-SLOT_ACROSS, SLOT_ACROSS):
@@ -73,6 +98,14 @@ def _slot_offsets() -> list[tuple[float, float]]:
             along = (col - 1.5) * SLOT_ALONG
             offsets.append((along, across))
     return offsets
+
+
+def _held_fremont_buildings() -> list[dict]:
+    path = Path(__file__).resolve().parents[3] / "Assets/_Project/City/Data/fremont_layout.json"
+    if not path.exists():
+        return []
+    import json
+    return json.loads(path.read_text()).get("buildings") or []
 
 
 def _slots_clear(cx, cz, tx, tz, buildings) -> tuple[bool, float]:
@@ -89,31 +122,35 @@ def _slots_clear(cx, cz, tx, tz, buildings) -> tuple[bool, float]:
 
 
 def build_spawn_plaza(layout: dict) -> dict:
-    buildings = layout.get("buildings") or []
+    buildings = list(layout.get("buildings") or []) + _held_fremont_buildings()
     best = None
     for road in _mall_roads(layout):
         pts = road.get("points") or []
         width = float(road.get("width") or 12.0)
-        for i in range(len(pts) - 1):
-            ax, az = float(pts[i]["x"]), float(pts[i]["z"])
-            bx, bz = float(pts[i + 1]["x"]), float(pts[i + 1]["z"])
-            length = math.hypot(bx - ax, bz - az)
-            if length < 1.0:
-                continue
-            tx, tz = (bx - ax) / length, (bz - az) / length
-            steps = max(1, int(length / 2.0))
-            for step in range(steps + 1):
-                t = step / steps
-                cx = ax + (bx - ax) * t
-                cz = az + (bz - az) * t
-                ok, worst = _slots_clear(cx, cz, tx, tz, buildings)
-                if not ok or worst < PREFERRED_CLEARANCE:
+        candidates = []
+        if road.get("area") and len(pts) >= 3:
+            candidates.extend(_area_interior_samples(road))
+        else:
+            for i in range(len(pts) - 1):
+                ax, az = float(pts[i]["x"]), float(pts[i]["z"])
+                bx, bz = float(pts[i + 1]["x"]), float(pts[i + 1]["z"])
+                length = math.hypot(bx - ax, bz - az)
+                if length < 1.0:
                     continue
-                origin_dist = math.hypot(cx, cz)
-                # Prefer open mall pavement near the downtown origin.
-                score = (origin_dist, -worst)
-                if best is None or score < best[0]:
-                    best = (score, cx, cz, tx, tz, width, road.get("name") or "Fremont Street Experience", worst)
+                tx, tz = (bx - ax) / length, (bz - az) / length
+                steps = max(1, int(length / 2.0))
+                for step in range(steps + 1):
+                    t = step / steps
+                    candidates.append((ax + (bx - ax) * t, az + (bz - az) * t, tx, tz))
+        for cx, cz, tx, tz in candidates:
+            ok, worst = _slots_clear(cx, cz, tx, tz, buildings)
+            if not ok or worst < PREFERRED_CLEARANCE:
+                continue
+            origin_dist = math.hypot(cx, cz)
+            # Prefer open mall pavement near the downtown origin.
+            score = (origin_dist, -worst)
+            if best is None or score < best[0]:
+                best = (score, cx, cz, tx, tz, width, road.get("name") or "Fremont Street Experience", worst)
 
     if best is None:
         raise RuntimeError("No open Fremont Street Experience plaza with 8 clear spawn slots.")
