@@ -36,6 +36,7 @@ Road / building clearance:
 ```bash
 python3 Tools/CityPipeline/vegas/validate_road_buildings.py
 python3 Tools/CityPipeline/vegas/repair_road_buildings.py
+python3 Tools/CityPipeline/vegas/validate_overlaps.py
 ```
 
-OSM `area=yes` highways such as Fremont Street Experience are filled as plazas instead of stroked along the building line. Building OBBs are measured in the same facing yaw used to place doorways.
+OSM `area=yes` highways such as Fremont Street Experience are filled as plazas instead of stroked along the building line. Building OBBs are measured in the same facing yaw used to place doorways. `validate_overlaps.py` reads the committed cell scenes and fails if a building box intersects another building or a road. Editor menu: Tools > Gabagool > Validate Vegas 1:1 > Building Overlaps.
