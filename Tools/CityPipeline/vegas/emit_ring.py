@@ -316,12 +316,12 @@ def emit_ring(
         else:
             emit_district_shell_plain(cap)
 
-    cells = {}
+    buckets = {}
     def bucket(cx, cz):
         key = (cx, cz)
-        if key not in cells:
-            cells[key] = {"streets": [], "walks": [], "curbs": [], "lanes": [], "buildings": [], "dressing": []}
-        return cells[key]
+        if key not in buckets:
+            buckets[key] = {"streets": [], "walks": [], "curbs": [], "lanes": [], "buildings": [], "dressing": []}
+        return buckets[key]
 
     street_i = walk_i = 0
     fill_i = 0
@@ -410,7 +410,7 @@ def emit_ring(
     if cells:
         occupied = set(cells)
     for cx, cz in sorted(occupied):
-        content = cells.get((cx, cz), {"streets": [], "walks": [], "curbs": [], "lanes": [], "buildings": [], "dressing": []})
+        content = buckets.get((cx, cz), {"streets": [], "walks": [], "curbs": [], "lanes": [], "buildings": [], "dressing": []})
         scene = SceneBuilder()
         root = scene.empty(f"{cap}_Cell_{cx}_{cz}", 0)
         roads_root = scene.empty("Roads", root)

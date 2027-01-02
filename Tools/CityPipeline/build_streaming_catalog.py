@@ -158,7 +158,6 @@ def discover_disk_cells(districts: list[dict]) -> None:
     by_id = {d["id"]: d for d in districts}
     scans = [
         ("vegas", ROOT / "Assets/_Project/City/Vegas"),
-        ("fremont", ROOT / "Assets/_Project/City/Fremont/Cells"),
     ]
     for kind, folder in scans:
         if not folder.exists():
@@ -235,9 +234,7 @@ def main() -> int:
     ring01 = ring01_district(existing)
     if ring01 is not None:
         districts.append(ring01)
-    fremont = fremont_district(city)
-    if fremont is not None:
-        districts.append(fremont)
+    # Held Fremont cells share the downtown origin with Ring 0 and stay out of streaming.
     discover_disk_cells(districts)
 
     missing = []

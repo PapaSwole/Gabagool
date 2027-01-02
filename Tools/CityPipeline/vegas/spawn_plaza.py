@@ -121,6 +121,15 @@ def _slots_clear(cx, cz, tx, tz, buildings) -> tuple[bool, float]:
     return True, worst
 
 
+def _held_fremont_buildings() -> list[dict]:
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[3] / "Assets/_Project/City/Data/fremont_layout.json"
+    if not path.exists():
+        return []
+    import json
+    return json.loads(path.read_text()).get("buildings") or []
+
+
 def build_spawn_plaza(layout: dict) -> dict:
     buildings = list(layout.get("buildings") or []) + _held_fremont_buildings()
     best = None

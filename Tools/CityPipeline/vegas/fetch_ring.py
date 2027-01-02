@@ -231,14 +231,32 @@ def fetch_ring(ring_id: str, skip_fetch: bool = False) -> Path:
         osm_path.write_text(json.dumps(osm))
         print(f"Fetched {ring_id} OSM elements: {len(osm.get('elements', []))} via {osm.get('_endpoint')}")
 
-    if skip_fetch and land_path.exists():
+    land_bbox_path = CACHE / "city_landuse_bbox.json"
+    cached_land_bbox = json.loads(land_bbox_path.read_text()) if land_bbox_path.exists() else None
+    land_covers = bool(
+        cached_land_bbox
+        and cached_land_bbox["south"] <= bbox["south"]
+        and cached_land_bbox["west"] <= bbox["west"]
+        and cached_land_bbox["north"] >= bbox["north"]
+        and cached_land_bbox["east"] >= bbox["east"]
+    )
+    if land_path.exists() and land_covers:
         print(f"Reusing cached city landuse {land_path}")
     else:
-        land = fetch_arcgis(CITY_LANDUSE, bbox)
+        fetch_bbox = dict(bbox)
+        if cached_land_bbox:
+            fetch_bbox = {
+                "south": min(bbox["south"], cached_land_bbox["south"]),
+                "west": min(bbox["west"], cached_land_bbox["west"]),
+                "north": max(bbox["north"], cached_land_bbox["north"]),
+                "east": max(bbox["east"], cached_land_bbox["east"]),
+            }
+        land = fetch_arcgis(CITY_LANDUSE, fetch_bbox)
         land_path.write_text(json.dumps(land))
+        land_bbox_path.write_text(json.dumps(fetch_bbox, indent=2) + "\n")
         print(f"Fetched city landuse footprints: {len(land.get('features', []))}")
 
-    if skip_fetch and height_path.exists():
+    if height_path.exists() and (skip_fetch or land_covers):
         print(f"Reusing cached downtown heights {height_path}")
     else:
         try:

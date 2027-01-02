@@ -11,6 +11,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fetch_ring import load_config, ring_by_id
+from overlap import (
+    assemble_ring01_layout,
+    building_road_hits,
+    dressing_violations,
+    duplicate_ids,
+    intersecting_building_pairs,
+    road_polygons,
+)
 from ring_cells import parse_cells_arg, ring_cell_set, ring_cells
 from road_buildings import collect_intersections, is_area_road
 
@@ -176,14 +184,39 @@ def validate_ring(
             check(any(d.get("kind") == "street_sign" and d.get("label") for d in dressing) or True, "street signs carry OSM names")
         estimated = sum(1 for b in buildings if b.get("heightEstimated"))
         check(True, f"estimated heights flagged ({estimated}/{len(buildings)})")
-        roads = layout.get("roads") or []
-        if not roads and layout.get("fragments"):
+        roads_for_hits = layout.get("roads") or []
+        if not roads_for_hits and layout.get("fragments"):
             for frag in layout["fragments"]:
-                roads.extend(frag.get("roads") or [])
-        if buildings and roads:
-            hits = collect_intersections(buildings, roads)
+                roads_for_hits.extend(frag.get("roads") or [])
+        if buildings and roads_for_hits:
+            hits = collect_intersections(buildings, roads_for_hits)
             check(not hits, f"no road passes through a building ({len(hits)} hits)")
-            check(True, f"area highways filled as plazas ({sum(1 for r in roads if is_area_road(r))})")
+            check(True, f"area highways filled as plazas ({sum(1 for r in roads_for_hits if is_area_road(r))})")
+        if buildings and not fragment:
+            check(not duplicate_ids(buildings), f"no duplicate building ids ({len(duplicate_ids(buildings))})")
+            pairs = intersecting_building_pairs(buildings)
+            check(not pairs, f"no intersecting building volumes ({len(pairs)} pairs)")
+            roads, walks = road_polygons(layout if layout.get("roads") else {"roads": roads_for_hits})
+            if not roads and ring_id == "ring01":
+                assembled = assemble_ring01_layout()
+                roads, walks = road_polygons(assembled)
+            overlap_hits = building_road_hits(buildings, roads, walks)
+            check(not overlap_hits["roadBuildings"], f"no building intersects a road ({len(overlap_hits['roadBuildings'])})")
+            check(not overlap_hits["walkBuildings"], f"no building intersects a sidewalk ({len(overlap_hits['walkBuildings'])})")
+            dress = dressing_violations(dressing, buildings, roads, walks)
+            check(not dress["inBuilding"], f"dressing stays out of buildings ({len(dress['inBuilding'])})")
+            check(not dress["inLane"], f"dressing stays out of lanes ({len(dress['inLane'])})")
+            check(not dress["offSidewalk"], f"sidewalk dressing sits on sidewalks ({len(dress['offSidewalk'])})")
+            catalog_path = ROOT / "Assets/StreamingAssets/GabagoolCity/streaming_catalog.json"
+            if catalog_path.exists() and not cells:
+                catalog = json.loads(catalog_path.read_text())
+                fremont = [d for d in catalog.get("districts") or [] if d.get("kind") == "fremont" or d.get("id") == "fremont"]
+                check(not fremont, "streaming catalog excludes held Fremont cells")
+            load_cfg_path = ROOT / "Assets/_Project/City/Data/city_load_config.json"
+            if load_cfg_path.exists() and ring_id == "ring00":
+                load_cfg = json.loads(load_cfg_path.read_text())
+                check(load_cfg.get("loadFremontAtStart") is False, "city start does not load Fremont")
+                check(load_cfg.get("attachCityToPlayScene") is False, "city is not attached on top of Block01_Play")
 
         prefab_dirs = _enterable_prefab_dirs(ring_id)
         enterable = [b for b in buildings if b.get("enterable")]
