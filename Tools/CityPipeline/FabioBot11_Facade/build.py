@@ -21,7 +21,6 @@ from modules import (  # noqa: E402
     emit_cornice,
     emit_door_surround,
     emit_floor_ledge,
-    emit_parapet,
     emit_recessed_window,
     emit_storefront_bay,
     emit_wall_with_holes,
@@ -198,8 +197,7 @@ def _emit_face(mesh: MeshBuf, building: dict, face: str, lod: int, params: Facad
                 mesh, params.trim_slot, origin, u_axis, normal, span, s * floor_h, params.ledge_depth, params.ledge_height
             )
     emit_cornice(mesh, params.trim_slot, origin, u_axis, normal, span, wall_h, params.cornice_overhang, params.cornice_height)
-    if lod <= 1:
-        emit_parapet(mesh, params.wall_slot, origin, u_axis, v_axis, normal, span, wall_h + params.cornice_height * 0.2, params.parapet_height)
+    # Parapets, HVAC, vents, and water towers belong to fabio_bot_12 / RooftopPropPlacer.
     if face == "front" and enterable and lod <= 1:
         emit_door_surround(mesh, params.trim_slot, origin, u_axis, normal, span, door_w, door_h)
 

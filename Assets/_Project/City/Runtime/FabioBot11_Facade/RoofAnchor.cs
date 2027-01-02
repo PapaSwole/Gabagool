@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Gabagool.City
 {
     /// <summary>
-    /// Empty roof hook for the rooftop-props bot. This slice does not spawn
-    /// HVAC, exhaust vents, water towers, or other roof clutter.
+    /// Roof hook for PR #49. FacadeModuleSystem calls
+    /// RooftopPropPlacer.PlaceOnRoof on this transform when the rooftop
+    /// dresser has not already placed props for the building.
     /// </summary>
     public class RoofAnchor : MonoBehaviour
     {

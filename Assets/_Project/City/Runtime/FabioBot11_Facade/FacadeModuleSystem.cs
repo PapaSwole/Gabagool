@@ -27,7 +27,7 @@ namespace Gabagool.City
 
         public static Transform Apply(Transform building, FacadeArchetypeParams parameters = null)
         {
-            if (building == null || AlreadyApplied(building))
+            if (building == null || AlreadyApplied(building) || OwnedByAnotherFacadePass(building))
                 return null;
 
             if (!TryMeasure(building, out FacadeBuildingSpec spec, out bool solidCube, out Material sourceWall))
@@ -71,7 +71,62 @@ namespace Gabagool.City
             anchor.buildingId = spec.id;
 
             HideBoxVisuals(building, solidCube);
+            HookRooftopProps(building, anchorGo.transform, spec);
             return holder;
+        }
+
+        static bool OwnedByAnotherFacadePass(Transform building)
+        {
+            if (building.Find("FabioBot15Downtown") != null)
+                return true;
+            if (building.Find("FabioBot16_CommercialStrip") != null)
+                return true;
+            if (building.Find("RickyBot1Facade") != null || building.Find("Ricky-bot-1") != null)
+                return true;
+            Transform parent = building.parent;
+            if (parent != null && parent.Find(building.name + "_RickyBot1Facade") != null)
+                return true;
+            return false;
+        }
+
+        static void HookRooftopProps(Transform building, Transform anchor, FacadeBuildingSpec spec)
+        {
+            if (anchor == null)
+                return;
+            Transform buildings = building.parent;
+            if (buildings != null && buildings.Find("RooftopHolder_" + building.name) != null)
+                return;
+            if (building.Find("RooftopProps") != null || anchor.Find("RooftopProps") != null)
+                return;
+
+            var footprint = new Gabagool.City.RooftopProps.RoofFootprint
+            {
+                Width = spec.width,
+                Depth = spec.depth,
+                Height = spec.height,
+                Archetype = spec.archetype,
+                Seed = StableHash(building.name),
+                Enterable = spec.enterable,
+                ReserveFacadeClutter = false
+            };
+            Gabagool.City.RooftopProps.RooftopPropPlacer.PlaceOnRoof(anchor, footprint);
+        }
+
+        static uint StableHash(string s)
+        {
+            unchecked
+            {
+                uint h = 2166136261u;
+                if (s != null)
+                {
+                    for (int i = 0; i < s.Length; i++)
+                    {
+                        h ^= s[i];
+                        h *= 16777619u;
+                    }
+                }
+                return h;
+            }
         }
 
         static float ScreenRelative(float size, float fallback)

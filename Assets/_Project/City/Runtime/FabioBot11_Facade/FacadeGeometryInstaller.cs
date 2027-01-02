@@ -5,41 +5,65 @@ namespace Gabagool.City
 {
     /// <summary>
     /// When a Vegas ring cell loads, replace flat box building visuals with the
-    /// Fabio-bot-11 facade modules. Does not edit cell scenes, prefabs, neon
-    /// signs, the Fremont canopy, cars, street props, or business interiors.
+    /// Fabio-bot-11 facade modules. Runs after downtown, commercial-strip, and
+    /// rooftop dressers so those merged passes stay in charge of their slices.
     /// Launch with -nofacadegeom to skip.
     /// </summary>
-    public static class FacadeGeometryInstaller
+    [DefaultExecutionOrder(-80)]
+    public class FacadeGeometryInstaller : MonoBehaviour
     {
         public static bool Enabled = true;
         public static int BuildingsTouched { get; private set; }
 
-        static bool _hooked;
+        static FacadeGeometryInstaller _instance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Init()
+        static void ReadFlags()
         {
             foreach (string arg in System.Environment.GetCommandLineArgs())
             {
                 if (arg == "-nofacadegeom")
                     Enabled = false;
             }
-            if (_hooked)
-                return;
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            _hooked = true;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void AfterFirst()
+        static void Boot()
+        {
+            if (_instance != null)
+                return;
+            var go = new GameObject("FacadeGeometryInstaller");
+            DontDestroyOnLoad(go);
+            go.hideFlags = HideFlags.DontSave;
+            _instance = go.AddComponent<FacadeGeometryInstaller>();
+        }
+
+        void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            ApplyLoaded();
+        }
+
+        void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        void OnDestroy()
+        {
+            if (_instance == this)
+                _instance = null;
+        }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            ApplyToScene(scene);
+        }
+
+        void ApplyLoaded()
         {
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 ApplyToScene(SceneManager.GetSceneAt(i));
-        }
-
-        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            ApplyToScene(scene);
         }
 
         public static bool IsVegasScene(Scene scene)

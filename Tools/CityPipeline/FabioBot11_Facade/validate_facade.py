@@ -126,9 +126,13 @@ def main() -> int:
     builder = (RUNTIME / "FacadeMeshBuilder.cs").read_text() if (RUNTIME / "FacadeMeshBuilder.cs").exists() else ""
     params_cs = (RUNTIME / "FacadeArchetypeParams.cs").read_text() if (RUNTIME / "FacadeArchetypeParams.cs").exists() else ""
     check("RoofAnchor" in system and "RoofAnchor" in roof, "runtime leaves a RoofAnchor hook")
+    check("PlaceOnRoof" in system, "roof anchor hooks RooftopPropPlacer.PlaceOnRoof")
+    check("FabioBot15Downtown" in system, "downtown Art Deco / glass towers stay with Fabio-bot-15")
+    check("FabioBot16_CommercialStrip" in system, "commercial strip malls stay with Fabio-bot-16")
     check("LODGroup" in system, "runtime builds LODGroups")
     check("DoorWidth = 2.4f" in builder and "DoorHeight = 2.8f" in builder, "runtime keeps the 2.4 x 2.8 m doorway")
     check("HVAC" not in installer and "water tower" not in installer.lower(), "runtime leaves rooftop props to the other bot")
+    check("emit_parapet" not in (HERE / "build.py").read_text(), "facade builder leaves parapets to rooftop props")
     check("downtown_deco" in params_cs and "strip_mall" in params_cs, "C# presets include archetype-bot style hooks")
     check("FacadeModuleSystem.Apply" in installer, "installer calls the reusable module system")
 
@@ -185,8 +189,8 @@ def main() -> int:
                         f"{building['id']} storefront bay is recessed",
                     )
 
-        # No rooftop clutter above the parapet except cornice/parapet trim.
-        high = [p for p in pts0 if p[1] > wall_h + params.parapet_height + 0.35]
+        # Cornice may sit just above the wall. Rooftop props are not in this mesh.
+        high = [p for p in pts0 if p[1] > wall_h + params.cornice_height + 0.35]
         check(len(high) == 0, f"{building['id']} has no rooftop props ({len(high)} high verts)")
 
         anchor = roof_anchor(building)

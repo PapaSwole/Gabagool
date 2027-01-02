@@ -98,12 +98,7 @@ namespace Gabagool.City
             }
 
             OrientedBox(buf, SlotTrim, origin, uAxis, normal, span * 0.5f, wallH + p.corniceHeight * 0.35f, p.corniceOverhang * 0.4f, span + p.corniceOverhang, p.corniceHeight, p.corniceOverhang);
-            if (lod <= 1 && p.parapetHeight >= 0.08f)
-            {
-                float parapetBase = wallH + p.corniceHeight * 0.2f;
-                OrientedQuad(buf, SlotWall, origin, uAxis, vAxis, normal, 0f, span, wallH, parapetBase + p.parapetHeight, WallSkin);
-                OrientedBox(buf, SlotWall, origin, uAxis, normal, span * 0.5f, parapetBase + p.parapetHeight + 0.03f, 0.05f, span + 0.04f, 0.06f, 0.12f);
-            }
+            // Parapets are placed by RooftopPropPlacer.PlaceOnRoof.
 
             if (face == "front" && spec.enterable && lod <= 1)
             {
