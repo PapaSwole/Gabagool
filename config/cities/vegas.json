@@ -1,0 +1,53 @@
+{
+  "id": "vegas",
+  "displayName": "Las Vegas Valley 1:1",
+  "south": 36.0,
+  "west": -115.38,
+  "north": 36.34,
+  "east": -115.02,
+  "originLat": 36.17005,
+  "originLon": -115.14155,
+  "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+  "projection": "WGS84 local tangent plane, east = +X meters, north = +Z meters, up = +Y",
+  "units": "meters",
+  "cellSizeMeters": 128,
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "sidewalkWidthDefault": 3.0,
+  "sidewalkHeight": 0.15,
+  "worldOffset": { "x": 0, "y": 0, "z": 0 },
+  "crs": {
+    "geographic": "EPSG:4326",
+    "datum": "WGS84",
+    "local": "local tangent plane",
+    "unity": "+X east, +Z north, +Y up",
+    "units": "meters",
+    "metersPerUnit": 1
+  },
+  "load": {
+    "upFront": true,
+    "runtimeCellStreaming": false
+  },
+  "freeways": {
+    "refs": ["15", "95", "215", "515", "11", "93"],
+    "names": [
+      "I-15",
+      "US-95",
+      "I-11",
+      "I-515",
+      "CC-215",
+      "Oran K. Gragson Freeway",
+      "Las Vegas Freeway",
+      "Bruce Woodbury Beltway",
+      "Airport Connector"
+    ],
+    "interchanges": [
+      "Spaghetti Bowl I-15/US-95",
+      "I-15/I-215",
+      "Tropicana Avenue ramps",
+      "Flamingo Road ramps",
+      "Airport Connector tunnel"
+    ]
+  },
+  "notes": "Same geographic anchor as Tools/CityPipeline/vegas/config.json and existing Ring 0-2 content. LA configs stay in place unused."
+}
