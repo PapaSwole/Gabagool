@@ -5,6 +5,8 @@ Cloud VMs cannot open the Unity Editor. After import, verify the following in Un
 ## Scene load
 
 - Open `Assets/_Project/City/Vegas/SouthStrip/Vegas_SouthStrip.unity` additively with existing `Vegas_R02` cells.
+- Also load every scene listed in `Assets/_Project/City/Data/vegas/south_strip/load_catalog.json`, including gap cells `Vegas_SouthStrip_Cell_-22_-77` and `Vegas_SouthStrip_Cell_-31_-68` through `-31_-70`.
+- When the landmark scene is loaded, hide the older Ring 2 masses named in `hideExistingWhenLandmarksLoad` so the detailed hero mesh is the only visible resort.
 - Confirm the full South Strip loads up front. No runtime cell streaming.
 - Confirm no Main Camera, Directional Light, Global Volume, EventSystem, or NetworkManager in South Strip cell scenes.
 

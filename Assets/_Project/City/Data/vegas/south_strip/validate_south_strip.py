@@ -103,6 +103,37 @@ def main() -> int:
         if needed not in landmarks:
             errors.append(f"missing landmark {needed}")
 
+    for cx, cz in ((-22, -77), (-31, -68), (-31, -69), (-31, -70)):
+        path = ROOT / f"Assets/_Project/City/Vegas/SouthStrip/Cells/Vegas_SouthStrip_Cell_{cx}_{cz}.unity"
+        if not path.exists():
+            errors.append(f"missing coverage cell {cx}_{cz}")
+
+    landmark_scene = ROOT / "Assets/_Project/City/Vegas/SouthStrip/Vegas_SouthStrip_Landmarks.unity"
+    if landmark_scene.exists():
+        text = landmark_scene.read_text()
+        if "SphinxBody" in text or "StadiumBowl" in text or "SignFace" in text:
+            errors.append("landmark scene still uses proxy boxes")
+        for hero in ("luxor", "mandalay_bay", "excalibur", "nyny", "mgm_grand", "tropicana", "welcome_sign", "allegiant_stadium", "tmobile_arena"):
+            meta = ROOT / f"Assets/_Project/City/Vegas/SouthStrip/Heroes/{hero}.obj.meta"
+            if not meta.exists():
+                errors.append(f"missing hero meta {hero}")
+            else:
+                guid = ""
+                for line in meta.read_text().splitlines():
+                    if line.startswith("guid: "):
+                        guid = line.split("guid: ", 1)[1].strip()
+                if guid and guid not in text:
+                    errors.append(f"landmark scene missing hero mesh {hero}")
+    else:
+        errors.append("missing landmark scene")
+
+    slot_scene = ROOT / "Assets/_Project/City/Vegas/SouthStrip/Vegas_SouthStrip_Slots.unity"
+    if not slot_scene.exists() or "032cbc88d48f3b644762706ee6f93fc4" not in slot_scene.read_text():
+        errors.append("interior slots missing LAStorefrontInteriorSlot")
+    palm_scene = ROOT / "Assets/_Project/City/Vegas/SouthStrip/Vegas_SouthStrip_Palms.unity"
+    if not palm_scene.exists() or "9f11315486fc827b3126566175e5935f" not in palm_scene.read_text():
+        errors.append("palm scene missing Dress_Palm prefab")
+
     print(json.dumps({
         "buildings": len(buildings),
         "reused": layout.get("reusedCount"),
