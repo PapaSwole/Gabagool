@@ -21,7 +21,6 @@ namespace Gabagool.City.FabioBot16
 
         readonly HashSet<string> _dressedScenes = new HashSet<string>();
         float _nextNightTick;
-        float _nextMaterialTick;
         float _appliedNight = -1f;
         bool _hooked;
 
@@ -58,11 +57,6 @@ namespace Gabagool.City.FabioBot16
                 return;
             _nextNightTick = Time.unscaledTime + 0.25f;
             ApplyNightGlow();
-            if (Time.unscaledTime >= _nextMaterialTick)
-            {
-                _nextMaterialTick = Time.unscaledTime + 1.0f;
-                ReapplyDressedMaterials();
-            }
         }
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)

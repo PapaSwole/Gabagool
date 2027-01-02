@@ -157,11 +157,28 @@ These are design budgets, not Profiler captures. The cloud VM could not enter Pl
 5. Stats overlay: batches and tris should stay in a similar band while walking, instead of climbing as more of the city is opened.
 6. After **Apply All Performance Settings**, confirm Console has no missing Build Settings scenes.
 
+## Player-proximity streaming (Fabio-bot-22)
+
+Profile of the committed 1:1 city, from `python3 Tools/CityPipeline/profile_city_load.py`. These are YAML / catalog counts, not a Unity Profiler capture.
+
+| Scope | Scenes | Scene YAML | MeshRenderers |
+| --- | --- | --- | --- |
+| Whole Vegas map (R00+R01+R02) | 2047 | 1116 MB | 317004 |
+| Downtown Plaza, 384 m load radius | 41 | 31 MB | 7878 |
+
+Catalog buildings: Ring 0 614, Ring 1 5650, Ring 2 3147. City prefabs: 7189. Only 113 of 3737 building prefabs currently carry a `LODGroup`, so distant cells also use `CityBuildingLodBudget`.
+
+Before this pass, each streamed cell could retrigger city-wide work: weathering `ApplyAllLoaded` three times, PBR cache clears, CC0 swaps of every loaded scene, casino neon rescans, and commercial-strip material reapply. After: those passes run once per cell and stay cached until unload. Dresser work per frame is night-glow ticks only.
+
+Expected resident set around one downtown player: about 25–49 cells, ~8k scene renderers before runtime dressing, versus 317k if the whole map stayed open. `-nostreaming` restores the whole-map load.
+
 ## View-aware streaming and rendering
 
 `CityCellStreamer` now keeps:
 - cells inside the local camera frustum, expanded by a quality-tier margin, out to the load radius
+- a forward bias so cells in front of the camera load farther than cells behind it
 - a small always-on ring around every streamed player so turning around does not show empty ground
+- Downtown Plaza spawn cells until `CitySpawnLoadGate` opens
 
 Host still loads cells around remote players. View tests use the local camera only. Out-of-view cells unload after a delay with the existing radius hysteresis.
 
