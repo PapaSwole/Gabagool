@@ -30,3 +30,12 @@ python3 Tools/CityPipeline/vegas/merge_rings.py
 ```
 
 `fetch_ring.py` downloads OSM plus City of Las Vegas landuse footprints, downtown heights, and Microsoft footprints, with ArcGIS pagination. `emit_ring.py` reuses shared dressing and building prefabs. Partial emits should pass `--cells` and `--no-manifest`.
+
+Road / building clearance:
+
+```bash
+python3 Tools/CityPipeline/vegas/validate_road_buildings.py
+python3 Tools/CityPipeline/vegas/repair_road_buildings.py
+```
+
+OSM `area=yes` highways such as Fremont Street Experience are filled as plazas instead of stroked along the building line. Building OBBs are measured in the same facing yaw used to place doorways.

@@ -9,7 +9,8 @@ from pathlib import Path
 
 from classify import classify, parody_name, parse_height, road_width, sidewalk_width
 from fetch_ring import CACHE, load_config, ring_by_id
-from geom import centroid, hash_cell, nearest_road, obb_along_yaw, point_in_poly, polygon_area, seed_from_id
+from geom import centroid, hash_cell, nearest_road, point_in_poly, polygon_area, seed_from_id
+from road_buildings import fit_obb_to_facing, mark_area_roads_from_osm_tags, resolve_layout
 from projection import LocalTangentPlane
 from ring_cells import cell_of, meters_fit, palms_fit, ring_cell_set
 from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza
@@ -148,7 +149,7 @@ def load_ms_gap(proj: LocalTangentPlane, ring: dict, allowed: set[tuple[int, int
                     continue
                 pts = [proj.to_local(p[1], p[0]) for p in ring_ll]
                 area = polygon_area(pts)
-                if area < 18:
+                if area < 18 or area > 40000:
                     continue
                 cx, cz = centroid(pts)
                 if not in_ring(cx, cz, ring, proj, allowed):
@@ -196,6 +197,7 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
                 "points": [{"x": round(p[0], 3), "z": round(p[1], 3)} for p in pts],
                 "nodeIds": way.get("nodes") or [],
             }
+            mark_area_roads_from_osm_tags(road, tags, pts)
             roads.append(road)
             if road["name"]:
                 for nid in road["nodeIds"]:
@@ -250,10 +252,9 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
         if math.hypot(to_street_x, to_street_z) < 0.05:
             to_street_x, to_street_z = math.sin(street_yaw), math.cos(street_yaw)
         yaw = math.degrees(math.atan2(-to_street_x, -to_street_z))
-        align_yaw = street_yaw if road is not None else math.radians(yaw) + math.pi
-        ocx, ocz, width, depth = obb_along_yaw(pts, align_yaw)
-        if width < cfg["doorWidth"] + 1.2:
-            width = cfg["doorWidth"] + 1.2
+        # Measure the OBB in the same facing yaw used to place the building.
+        # Street-tangent OBBs swap width/depth once the doorway is rotated to the road.
+        ocx, ocz, width, depth = fit_obb_to_facing(pts, yaw, cfg["doorWidth"])
         enterable = archetype in {"commercial", "tower", "resort"}
         buildings.append({
             "id": source_id.replace("/", "_"),
@@ -523,6 +524,7 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
         ],
         "attribution": "OpenStreetMap ODbL; City of Las Vegas footprints/heights; Microsoft Global ML Building Footprints.",
     }
+    resolve_layout(layout)
     if ring_id == "ring00":
         plaza = build_spawn_plaza(layout)
         layout["spawnPlaza"] = plaza
