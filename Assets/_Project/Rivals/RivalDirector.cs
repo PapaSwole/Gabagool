@@ -34,7 +34,7 @@ namespace Gabagool.Rivals
 
         private readonly int[] _cash = new int[RivalIds.Count];
         private readonly NetworkList<int> _syncedCash = new NetworkList<int>();
-        private readonly NetworkList<int> _askingPrice = new NetworkList<int>();
+        private readonly NetworkList<long> _askingPrice = new NetworkList<long>();
         private readonly Dictionary<int, int> _askingByBusiness = new Dictionary<int, int>();
         private readonly List<RivalAgent> _agents = new List<RivalAgent>();
 
@@ -771,16 +771,22 @@ namespace Gabagool.Rivals
             return 0;
         }
 
-        private static int PackAsking(int businessIndex, int price)
+        // Asking prices sync as one long per business: business id in the low 24 bits
+        // (ids up to 16,777,215, valley ids reach 9090+), price in the next 21 bits.
+        private const int AskingIndexBits = 24;
+        private const long AskingIndexMask = (1L << AskingIndexBits) - 1L;
+        private const int AskingMaxPrice = 2000000;
+
+        private static long PackAsking(int businessIndex, int price)
         {
-            int clampedPrice = Mathf.Clamp(price, 0, 2000000);
-            return (businessIndex & 0x3FF) | (clampedPrice << 10);
+            int clampedPrice = Mathf.Clamp(price, 0, AskingMaxPrice);
+            return ((long)businessIndex & AskingIndexMask) | ((long)clampedPrice << AskingIndexBits);
         }
 
-        private static void UnpackAsking(int packed, out int businessIndex, out int price)
+        private static void UnpackAsking(long packed, out int businessIndex, out int price)
         {
-            businessIndex = packed & 0x3FF;
-            price = packed >> 10;
+            businessIndex = (int)(packed & AskingIndexMask);
+            price = (int)((packed >> AskingIndexBits) & 0x1FFFFF);
         }
 
         private void ApplyLocalVisibility()
@@ -830,7 +836,7 @@ namespace Gabagool.Rivals
                 ApplyHostSettingsToSession();
         }
 
-        private void OnAskingChanged(NetworkListEvent<int> changeEvent)
+        private void OnAskingChanged(NetworkListEvent<long> changeEvent)
         {
             _askingByBusiness.Clear();
             for (int i = 0; i < _askingPrice.Count; i++)
