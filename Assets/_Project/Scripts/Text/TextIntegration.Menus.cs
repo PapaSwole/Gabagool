@@ -36,9 +36,9 @@ namespace Gabagool.Writing
                 "Return to Main Menu","pause_quit_to_menu",
                 "Quit to Menu","pause_quit_to_menu",
                 "Quit Game","pause_quit_game",
-                "Leave Session?","confirm_quit_to_menu.title",
-                "Leaving the Table?","confirm_quit_to_menu.title",
-                "Return to the main menu and disconnect from this session?","confirm_quit_to_menu.body",
+                "Leave Session?","r3_confirm_quit_to_menu_title",
+                "Leaving the Table?","r3_confirm_quit_to_menu_title",
+                "Return to the main menu and disconnect from this session?","r3_confirm_quit_to_menu_body",
                 "Yes, return to menu","pause_quit_to_menu",
                 "Quit to the main menu?","confirm_quit_to_menu",
                 "Cancel","common_cancel",
@@ -51,7 +51,7 @@ namespace Gabagool.Writing
                 "Map","pause_map",
                 "Businesses","pause_businesses",
                 "Players","pause_players",
-                "Controls","pause_controls",
+                "Controls","settings_controls",
                 "Save/Load","pause_save_load",
                 "Audio","settings_audio",
                 "General","settings_general",
@@ -167,7 +167,6 @@ namespace Gabagool.Writing
             }
 
             if (!MenuKeys.TryGetValue(baseText, out string key)) return;
-            if (key == "pause_settings" && (t.name == "Title")) key = "settings_title";
 
             string value = TextDB.Menu(key, baseText) + suffix;
             if (value != current) t.text = value;

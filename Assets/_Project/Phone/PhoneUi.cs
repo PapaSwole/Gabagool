@@ -405,7 +405,7 @@ namespace Gabagool.Phone
             }, new Color(0.28f, 0.34f, 0.52f));
             PlaceTop(load.GetComponent<RectTransform>(), ref y, 34f);
 
-            var disconnect = CreateButton(parent, "Disconnect", TextDB.Get("settings_disconnect", "Disconnect"), () =>
+            var disconnect = CreateButton(parent, "Disconnect", TextDB.Get("r3_confirm_disconnect_confirm", "Disconnect"), () =>
             {
                 var net = GabagoolNetworkController.Instance;
                 if (net == null)
@@ -526,14 +526,14 @@ namespace Gabagool.Phone
             var sb = new StringBuilder();
             sb.AppendLine(companyId >= 0 ? GameConfig.GetCompanyName(companyId) : "Spawning...");
             sb.AppendLine(TextDB.Format("bank_balance_value", "Balance  ${amount}", "amount", cash.ToString("N0")));
-            sb.AppendLine(TextDB.Format("businesses_owned_count", "Owned businesses  {count}", "count", owned.ToString()));
-            sb.AppendLine(TextDB.Format("businesses_income_tick", "Income  +${amount} / {seconds}s",
+            sb.AppendLine(TextDB.Format("r5_phone_apps_businesses_income_summary_businesses_owned_count", "Owned businesses  {count}", "count", owned.ToString()));
+            sb.AppendLine(TextDB.Format("r5_phone_apps_businesses_income_summary_businesses_income_tick", "Income  +${amount} / {seconds}s",
                     "amount", income.ToString("N0"), "seconds", GameConfig.IncomeTickIntervalSeconds.ToString("0")));
             sb.AppendLine();
             sb.AppendLine(TextDB.Get("bank_recent_activity", "Recent activity"));
             if (feed == null || feed.Ledger.Count == 0)
             {
-                sb.AppendLine(TextDB.Get("bank_empty", "No transactions yet."));
+                sb.AppendLine(TextDB.Get("r5_phone_apps_bank_empty_states_bank_empty", "No transactions yet."));
             }
             else
             {
@@ -557,7 +557,7 @@ namespace Gabagool.Phone
             var businesses = BusinessProperty.All;
             if (businesses.Count == 0)
             {
-                sb.AppendLine(TextDB.Get("businesses_none_spawned", "No businesses spawned yet."));
+                sb.AppendLine(TextDB.Get("r5_phone_apps_businesses_empty_states_businesses_none_spawned", "No businesses spawned yet."));
                 return sb.ToString();
             }
 
@@ -817,7 +817,7 @@ namespace Gabagool.Phone
                 case PhoneAppId.Clock: return "Clock";
                 case PhoneAppId.Players: return "Players";
                 case PhoneAppId.Messages: return "Messages";
-                case PhoneAppId.Settings: return TextDB.Get("settings_title", "Settings");
+                case PhoneAppId.Settings: return TextDB.Get("pause_settings", "Settings");
                 default: return "Home";
             }
         }
@@ -829,7 +829,7 @@ namespace Gabagool.Phone
                 case PhoneAppId.Wallet: return "bank_title";
                 case PhoneAppId.Businesses: return "pause_businesses";
                 case PhoneAppId.Map: return "pause_map";
-                case PhoneAppId.Settings: return "settings_title";
+                case PhoneAppId.Settings: return "pause_settings";
                 default: return null;
             }
         }

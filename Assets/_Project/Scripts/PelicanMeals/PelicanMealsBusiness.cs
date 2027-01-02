@@ -734,7 +734,7 @@ namespace Gabagool.PelicanMeals
             else if (!string.IsNullOrEmpty(_pendingPrompt))
             {
                 string extra = _pendingPrompt.StartsWith("Warm me first", StringComparison.Ordinal)
-                    ? Gabagool.Writing.TextDB.Get("r4_pelican.order_texts.prep.needs_warming", "")
+                    ? Gabagool.Writing.TextDB.Get("r4_pelican_meals_order_texts_prep_needs_warming", "")
                     : Gabagool.Writing.PelicanText.PromptExtra(this, _pendingAction);
                 if (!string.IsNullOrEmpty(extra)) line = _pendingPrompt + "\n" + extra;
             }

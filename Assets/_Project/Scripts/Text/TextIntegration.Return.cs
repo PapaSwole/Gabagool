@@ -246,7 +246,7 @@ namespace Gabagool.Writing
                     _transactionOwners[b] = owner;
                     if (owner == company)
                     {
-                        string description = TextDB.Format("bank_tx_purchase", "Bought {name}.", "name", b.businessName);
+                        string description = TextDB.Format("r5_phone_apps_bank_transactions_bank_tx_purchase", "Bought {name}.", "name", b.businessName);
                         if (PhoneLabelRecentExpense(company, description)) continue;
                         if (b.purchasePrice > 0)
                             PhoneFeed.DescribeTransaction(company, -b.purchasePrice, description);
@@ -309,14 +309,14 @@ namespace Gabagool.Writing
             {
                 int net = payout - _txSlotBet;
                 if (net > 0)
-                    PhoneFeed.DescribeTransaction(company, net, TextDB.Get("bank_tx_slot_win", "Slot winnings"));
+                    PhoneFeed.DescribeTransaction(company, net, TextDB.Get("r5_phone_apps_bank_transactions_bank_tx_slot_win", "Slot winnings"));
                 else if (net < 0 && _txSlotBet > 0)
-                    PhoneFeed.DescribeTransaction(company, net, TextDB.Get("bank_tx_slot_wager", "Slot machine wager"));
+                    PhoneFeed.DescribeTransaction(company, net, TextDB.Get("r5_phone_apps_bank_transactions_bank_tx_slot_wager", "Slot machine wager"));
                 _txSlotBet = 0;
             }
             else if (slot == "No win" && _txSlotBet > 0)
             {
-                PhoneFeed.DescribeTransaction(company, -_txSlotBet, TextDB.Get("bank_tx_slot_wager", "Slot machine wager"));
+                PhoneFeed.DescribeTransaction(company, -_txSlotBet, TextDB.Get("r5_phone_apps_bank_transactions_bank_tx_slot_wager", "Slot machine wager"));
                 _txSlotBet = 0;
             }
         }
@@ -328,7 +328,7 @@ namespace Gabagool.Writing
 
         private static void DescribePelicanTransaction(PelicanMealsBusiness p, int company, string feedback)
         {
-            string upgrade = TextDB.Format("bank_tx_upgrade", "Upgraded {name}.", "name", "Pelican Meals");
+            string upgrade = TextDB.Format("r5_phone_apps_bank_transactions_bank_tx_upgrade", "Upgraded {name}.", "name", "Pelican Meals");
             Match m;
             if (feedback.StartsWith("Bought fridge upgrade ", StringComparison.Ordinal) ||
                 feedback.StartsWith("Bought warmer ", StringComparison.Ordinal))
@@ -353,7 +353,7 @@ namespace Gabagool.Writing
                 if (m.Success && ParseMoney(m.Groups[1].Value, out int payout))
                 {
                     int amount = p.OwnerCompany == company ? payout : Mathf.FloorToInt(payout * 0.4f);
-                    PhoneFeed.DescribeTransaction(company, amount, TextDB.Get("bank_tx_pelican_payout", "Pelican Meals payout"));
+                    PhoneFeed.DescribeTransaction(company, amount, TextDB.Get("r5_phone_apps_bank_transactions_bank_tx_pelican_payout", "Pelican Meals payout"));
                 }
             }
         }
@@ -391,7 +391,7 @@ namespace Gabagool.Writing
             if (count == 0) return;
             if (count > 1) name = "your businesses";
             feed.SetTransactionDescription(company, income,
-                TextDB.Format("bank_tx_business_income", "Business income from {name}.", "name", name));
+                TextDB.Format("r5_phone_apps_bank_transactions_bank_tx_business_income", "Business income from {name}.", "name", name));
         }
 
         private void ResetRoundFive(bool full)
