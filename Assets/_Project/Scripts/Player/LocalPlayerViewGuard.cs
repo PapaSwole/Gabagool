@@ -4,11 +4,8 @@ using UnityEngine;
 namespace Gabagool.Player
 {
     /// <summary>
-    /// Makes sure the local player's view is the camera that renders.
-    /// Block01_Play's Main Camera is a fixed high overview shot driven by a CinemachineBrain.
-    /// If the brain never picks up the runtime player cameras, the overview stays on screen.
-    /// This guard drives the view camera directly from the local player's camera pivot and
-    /// switches off any other camera or extra audio listener.
+    /// Drives the local player's camera directly from the camera pivot with instant wall
+    /// pull-in, smooth ease-back-out, smooth 1P/3P blend, and instant snap on spawn/teleport.
     /// </summary>
     [DefaultExecutionOrder(10000)]
     public class LocalPlayerViewGuard : MonoBehaviour
@@ -17,6 +14,9 @@ namespace Gabagool.Player
         private Camera _view;
         private float _nextScan;
         private bool _logged;
+        private bool _snapNextFrame = true;
+        private float _currentArmDistance = 3.6f;
+        private float _modeBlend = 1f; // 1 = third-person, 0 = first-person
         private readonly RaycastHit[] _hits = new RaycastHit[16];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -28,6 +28,12 @@ namespace Gabagool.Player
             _instance = go.AddComponent<LocalPlayerViewGuard>();
         }
 
+        public static void SnapNextFrame()
+        {
+            if (_instance != null)
+                _instance._snapNextFrame = true;
+        }
+
         private void LateUpdate()
         {
             PlayerController player = PlayerController.LocalPlayer;
@@ -35,6 +41,7 @@ namespace Gabagool.Player
             if (player == null || camCtrl == null || !player.IsSpawned)
             {
                 _logged = false;
+                _snapNextFrame = true;
                 return;
             }
 
@@ -48,29 +55,36 @@ namespace Gabagool.Player
 
             if (_view == null) return;
 
-            // Stop the brain from fighting this camera if it ever starts driving it elsewhere.
             CinemachineBrain brain = _view.GetComponent<CinemachineBrain>();
             if (brain != null && brain.enabled) brain.enabled = false;
 
             Transform pivot = player.cameraPivot != null ? player.cameraPivot : player.transform;
             Transform vt = _view.transform;
 
-            if (camCtrl.IsFirstPerson)
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            float targetMode = camCtrl.IsFirstPerson ? 0f : 1f;
+            if (_snapNextFrame)
+                _modeBlend = targetMode;
+            else
+                _modeBlend = Mathf.MoveTowards(_modeBlend, targetMode, dt / 0.22f);
+
+            if (_modeBlend <= 0.001f)
             {
                 vt.SetPositionAndRotation(pivot.position, pivot.rotation);
+                _currentArmDistance = 0f;
             }
             else
             {
-                Vector3 offset = camCtrl.thirdPersonOffset;
+                Vector3 offset = camCtrl.thirdPersonOffset * _modeBlend;
                 Vector3 desired = pivot.TransformPoint(offset);
                 Vector3 origin = pivot.position;
                 Vector3 dir = desired - origin;
-                float dist = dir.magnitude;
-                if (dist > 0.01f)
+                float targetDist = dir.magnitude;
+                if (targetDist > 0.01f)
                 {
-                    dir /= dist;
-                    int count = Physics.SphereCastNonAlloc(origin, 0.2f, dir, _hits, dist, ~0, QueryTriggerInteraction.Ignore);
-                    float best = dist;
+                    dir /= targetDist;
+                    int count = Physics.SphereCastNonAlloc(origin, 0.22f, dir, _hits, targetDist, ~0, QueryTriggerInteraction.Ignore);
+                    float best = targetDist;
                     for (int i = 0; i < count; i++)
                     {
                         Collider c = _hits[i].collider;
@@ -80,11 +94,20 @@ namespace Gabagool.Player
                         if (_hits[i].distance <= 0.01f) continue;
                         if (_hits[i].distance < best) best = _hits[i].distance;
                     }
-                    desired = origin + dir * Mathf.Max(0.4f, best - 0.05f);
+
+                    float safeDist = Mathf.Max(0.35f, best - 0.08f);
+                    if (_snapNextFrame || safeDist < _currentArmDistance)
+                        _currentArmDistance = safeDist; // Pull in immediately against walls
+                    else
+                        _currentArmDistance = Mathf.Lerp(_currentArmDistance, safeDist, 1f - Mathf.Exp(-8f * dt));
+
+                    desired = origin + dir * _currentArmDistance;
                 }
                 vt.position = desired;
                 vt.rotation = pivot.rotation;
             }
+
+            _snapNextFrame = false;
 
             if (!_logged)
             {
@@ -120,20 +143,9 @@ namespace Gabagool.Player
                 Camera c = cams[i];
                 if (c == null || c == view || c.targetTexture != null) continue;
                 if (c.gameObject.scene.name == "MainMenu") continue;
-                Debug.Log("[Gabagool] LocalPlayerViewGuard disabling extra camera '" + c.name + "' scene=" + c.gameObject.scene.name + " depth=" + c.depth);
                 c.enabled = false;
-                AudioListener other = c.GetComponent<AudioListener>();
-                if (other != null) other.enabled = false;
-            }
-
-            AudioListener keep = view.GetComponent<AudioListener>();
-            if (keep == null) keep = view.gameObject.AddComponent<AudioListener>();
-            keep.enabled = true;
-            AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
-            for (int i = 0; i < listeners.Length; i++)
-            {
-                if (listeners[i] != null && listeners[i] != keep && listeners[i].enabled)
-                    listeners[i].enabled = false;
+                AudioListener listener = c.GetComponent<AudioListener>();
+                if (listener != null) listener.enabled = false;
             }
         }
     }

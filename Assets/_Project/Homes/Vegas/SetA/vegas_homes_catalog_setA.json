@@ -1,0 +1,592 @@
+{
+  "id": "vegas_homes_set_a",
+  "displayName": "Las Vegas homes Set A",
+  "owner": "MeatYourMaker",
+  "units": "meters",
+  "axes": "+X east, +Y up, +Z north",
+  "georeference": {
+    "vegasJson": "Tools/CityPipeline/city/vegas.json",
+    "readWhenPresent": true,
+    "originLat": 36.17005,
+    "originLon": -115.14155,
+    "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "pipelineOriginLat": 36.17005,
+    "pipelineOriginLon": -115.14155,
+    "pipelineOriginName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "fallbackLat": 36.17005,
+    "fallbackLon": -115.14155,
+    "fallbackName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "fallbackProjection": "WGS84 local tangent plane",
+    "projection": "WGS84 local tangent plane, east = +X meters, north = +Z meters, up = +Y",
+    "checkPoint": {
+      "name": "legacy Strip reference",
+      "lat": 36.1147,
+      "lon": -115.1728,
+      "worldX": -2811.556,
+      "worldZ": -6141.754
+    },
+    "note": "Use vegas.json origin/projection when present. Otherwise Fremont Street origin 36.17005, -115.14155. +X east, +Z north, 1 unit = 1 m. Legacy Strip point 36.1147, -115.1728 maps to world x=-2811.556, z=-6141.754."
+  },
+  "placement": {
+    "prefabRoot": "Assets/_Project/Homes/Vegas/SetA/Prefabs",
+    "entry": "Entry_FrontDoor / LaHomeEntryMarker",
+    "lot": "LotFootprint / LaHomeLotMarker",
+    "interiorCulling": "LaHomeInteriorCuller from Homes/LA/Core",
+    "roads": "Sample lots sit on residential parcels. clear_footprint stays off road centerlines."
+  },
+  "styles": {
+    "summerlin_tract": {
+      "displayName": "Summerlin stucco tract",
+      "prefabs": [
+        "Home_Summerlin_A",
+        "Home_Summerlin_B",
+        "Home_Summerlin_C"
+      ]
+    },
+    "henderson_mediterranean": {
+      "displayName": "Henderson Mediterranean",
+      "prefabs": [
+        "Home_Henderson_A",
+        "Home_Henderson_B"
+      ]
+    },
+    "mid_century_ranch": {
+      "displayName": "Mid-century ranch",
+      "prefabs": [
+        "Home_Ranch_A",
+        "Home_Ranch_B"
+      ]
+    }
+  },
+  "areas": {
+    "summerlin": {
+      "displayName": "Summerlin",
+      "priceMultiplier": 1.25,
+      "lat": 36.1685,
+      "lon": -115.332,
+      "setAStyles": [
+        "summerlin_tract"
+      ],
+      "buyable": true,
+      "rentable": true
+    },
+    "henderson": {
+      "displayName": "Henderson",
+      "priceMultiplier": 1.1,
+      "lat": 36.0397,
+      "lon": -114.9819,
+      "setAStyles": [
+        "henderson_mediterranean"
+      ],
+      "buyable": true,
+      "rentable": true
+    },
+    "green_valley": {
+      "displayName": "Green Valley",
+      "priceMultiplier": 1.18,
+      "lat": 36.0272,
+      "lon": -115.085,
+      "setAStyles": [
+        "henderson_mediterranean"
+      ],
+      "buyable": true,
+      "rentable": true
+    },
+    "downtown_huntridge": {
+      "displayName": "Downtown / Huntridge",
+      "priceMultiplier": 1.0,
+      "lat": 36.1548,
+      "lon": -115.1395,
+      "setAStyles": [
+        "mid_century_ranch"
+      ],
+      "buyable": true,
+      "rentable": true
+    },
+    "spring_valley": {
+      "displayName": "Spring Valley",
+      "priceMultiplier": 1.05,
+      "lat": 36.1084,
+      "lon": -115.245,
+      "setAStyles": [
+        "summerlin_tract",
+        "henderson_mediterranean"
+      ],
+      "buyable": true,
+      "rentable": true
+    },
+    "enterprise": {
+      "displayName": "Enterprise",
+      "priceMultiplier": 0.95,
+      "lat": 36.0254,
+      "lon": -115.241,
+      "setAStyles": [
+        "summerlin_tract",
+        "henderson_mediterranean"
+      ],
+      "buyable": true,
+      "rentable": true
+    },
+    "north_las_vegas": {
+      "displayName": "North Las Vegas",
+      "priceMultiplier": 0.85,
+      "lat": 36.1989,
+      "lon": -115.1175,
+      "setAStyles": [
+        "mid_century_ranch",
+        "summerlin_tract"
+      ],
+      "buyable": true,
+      "rentable": true
+    }
+  },
+  "prefabs": [
+    {
+      "id": "Home_Summerlin_A",
+      "name": "Summerlin Tile Ranch",
+      "style": "summerlin_tract",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Summerlin_A.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Summerlin_A.asset",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "stories": 1,
+      "sqm": 118,
+      "suggestedBuyPrice": 28000,
+      "suggestedMonthlyRent": 460,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "summerlin",
+        "spring_valley",
+        "enterprise"
+      ],
+      "lodTriangles": {
+        "lod0": 258,
+        "lod1": 138,
+        "lod2": 24,
+        "interior": 348
+      },
+      "footprint_m": {
+        "width": 18,
+        "depth": 24
+      },
+      "height_m": 4.2
+    },
+    {
+      "id": "Home_Summerlin_B",
+      "name": "Summerlin Two-Story",
+      "style": "summerlin_tract",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Summerlin_B.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Summerlin_B.asset",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "stories": 2,
+      "sqm": 168,
+      "suggestedBuyPrice": 36000,
+      "suggestedMonthlyRent": 560,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "summerlin",
+        "spring_valley",
+        "enterprise"
+      ],
+      "lodTriangles": {
+        "lod0": 282,
+        "lod1": 138,
+        "lod2": 24,
+        "interior": 648
+      },
+      "footprint_m": {
+        "width": 20,
+        "depth": 24
+      },
+      "height_m": 7.2
+    },
+    {
+      "id": "Home_Summerlin_C",
+      "name": "Summerlin Family Tract",
+      "style": "summerlin_tract",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Summerlin_C.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Summerlin_C.asset",
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "stories": 2,
+      "sqm": 198,
+      "suggestedBuyPrice": 42000,
+      "suggestedMonthlyRent": 640,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "summerlin",
+        "spring_valley"
+      ],
+      "lodTriangles": {
+        "lod0": 282,
+        "lod1": 138,
+        "lod2": 24,
+        "interior": 648
+      },
+      "footprint_m": {
+        "width": 20,
+        "depth": 24
+      },
+      "height_m": 7.4
+    },
+    {
+      "id": "Home_Henderson_A",
+      "name": "Henderson Casa",
+      "style": "henderson_mediterranean",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Henderson_A.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Henderson_A.asset",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "stories": 2,
+      "sqm": 172,
+      "suggestedBuyPrice": 34000,
+      "suggestedMonthlyRent": 530,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "henderson",
+        "green_valley",
+        "enterprise"
+      ],
+      "lodTriangles": {
+        "lod0": 256,
+        "lod1": 138,
+        "lod2": 24,
+        "interior": 648
+      },
+      "footprint_m": {
+        "width": 20,
+        "depth": 24
+      },
+      "height_m": 7.1
+    },
+    {
+      "id": "Home_Henderson_B",
+      "name": "Green Valley Villa",
+      "style": "henderson_mediterranean",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Henderson_B.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Henderson_B.asset",
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "stories": 2,
+      "sqm": 206,
+      "suggestedBuyPrice": 41000,
+      "suggestedMonthlyRent": 620,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "henderson",
+        "green_valley"
+      ],
+      "lodTriangles": {
+        "lod0": 256,
+        "lod1": 138,
+        "lod2": 24,
+        "interior": 648
+      },
+      "footprint_m": {
+        "width": 20,
+        "depth": 24
+      },
+      "height_m": 7.3
+    },
+    {
+      "id": "Home_Ranch_A",
+      "name": "Huntridge Ranch",
+      "style": "mid_century_ranch",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Ranch_A.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Ranch_A.asset",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "stories": 1,
+      "sqm": 108,
+      "suggestedBuyPrice": 22000,
+      "suggestedMonthlyRent": 380,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "downtown_huntridge",
+        "north_las_vegas",
+        "spring_valley"
+      ],
+      "lodTriangles": {
+        "lod0": 204,
+        "lod1": 144,
+        "lod2": 24,
+        "interior": 348
+      },
+      "footprint_m": {
+        "width": 20,
+        "depth": 24
+      },
+      "height_m": 3.2
+    },
+    {
+      "id": "Home_Ranch_B",
+      "name": "Beverly Green Ranch",
+      "style": "mid_century_ranch",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Ranch_B.prefab",
+      "definition": "Assets/_Project/Homes/Vegas/SetA/Definitions/Home_Ranch_B.asset",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "stories": 1,
+      "sqm": 136,
+      "suggestedBuyPrice": 26000,
+      "suggestedMonthlyRent": 430,
+      "canBuy": true,
+      "canRent": true,
+      "areas": [
+        "downtown_huntridge",
+        "north_las_vegas"
+      ],
+      "lodTriangles": {
+        "lod0": 204,
+        "lod1": 144,
+        "lod2": 24,
+        "interior": 384
+      },
+      "footprint_m": {
+        "width": 20,
+        "depth": 24
+      },
+      "height_m": 3.3
+    }
+  ],
+  "placements": [
+    {
+      "id": "vegas.home.summerlin.sample",
+      "name": "Summerlin sample Summerlin Two-Story",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Summerlin_B.prefab",
+      "areaId": "summerlin",
+      "lat": 36.1712,
+      "lon": -115.3284,
+      "heading_deg": 18,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 7.2,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    },
+    {
+      "id": "vegas.home.henderson.sample",
+      "name": "Henderson sample Henderson Casa",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Henderson_A.prefab",
+      "areaId": "henderson",
+      "lat": 36.0421,
+      "lon": -114.9788,
+      "heading_deg": 90,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 7.1,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    },
+    {
+      "id": "vegas.home.green_valley.sample",
+      "name": "Green Valley sample Green Valley Villa",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Henderson_B.prefab",
+      "areaId": "green_valley",
+      "lat": 36.029,
+      "lon": -115.0822,
+      "heading_deg": 0,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 7.3,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    },
+    {
+      "id": "vegas.home.downtown_huntridge.sample",
+      "name": "Downtown / Huntridge sample Huntridge Ranch",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Ranch_A.prefab",
+      "areaId": "downtown_huntridge",
+      "lat": 36.1536,
+      "lon": -115.1378,
+      "heading_deg": 180,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 3.2,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    },
+    {
+      "id": "vegas.home.spring_valley.sample",
+      "name": "Spring Valley sample Summerlin Tile Ranch",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Summerlin_A.prefab",
+      "areaId": "spring_valley",
+      "lat": 36.1102,
+      "lon": -115.2422,
+      "heading_deg": 270,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 4.2,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    },
+    {
+      "id": "vegas.home.enterprise.sample",
+      "name": "Enterprise sample Henderson Casa",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Henderson_A.prefab",
+      "areaId": "enterprise",
+      "lat": 36.0278,
+      "lon": -115.2384,
+      "heading_deg": 45,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 7.1,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    },
+    {
+      "id": "vegas.home.north_las_vegas.sample",
+      "name": "North Las Vegas sample Beverly Green Ranch",
+      "prefab": "Assets/_Project/Homes/Vegas/SetA/Prefabs/Home_Ranch_B.prefab",
+      "areaId": "north_las_vegas",
+      "lat": 36.1966,
+      "lon": -115.1152,
+      "heading_deg": 90,
+      "footprint_m": {
+        "width": 20.0,
+        "depth": 26.0
+      },
+      "height_m": 3.3,
+      "clear_footprint": [
+        [
+          -8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          -10.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          -8.0,
+          10.0
+        ]
+      ],
+      "blocksRoads": false
+    }
+  ]
+}

@@ -58,8 +58,11 @@ namespace Gabagool.Phone
                 ClosePhone(restoreCursor: false);
             }
 
-            if (_open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (_open && !GameplayInputGate.EscapeConsumedThisFrame && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                GameplayInputGate.ConsumeEscapeThisFrame();
                 ClosePhone(restoreCursor: true);
+            }
 
             _ui.Tick(_feed);
             SyncLocalNetworkFlag();
@@ -72,6 +75,9 @@ namespace Gabagool.Phone
 
         private void HandleToggleInput()
         {
+            if (GameplayInputGate.IsPauseMenuOpen || GameplayInputGate.IsModalOpen)
+                return;
+
             bool pressed = false;
             Keyboard kb = Keyboard.current;
             if (kb != null && (kb.tabKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame))

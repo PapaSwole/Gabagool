@@ -10,6 +10,11 @@ namespace Gabagool.Interiors.LA
         Retail = 5,
         Office = 6,
         Warehouse = 7,
-        SupplyHub = 8
+        SupplyHub = 8,
+        Casino = 9,
+        Showroom = 10,
+        Buffet = 11,
+        WeddingChapel = 12,
+        PawnShop = 13
     }
 }
