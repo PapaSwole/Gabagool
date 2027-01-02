@@ -36,6 +36,35 @@ namespace Gabagool.Characters
             ApplyFirstPersonHide();
         }
 
+        private void LateUpdate()
+        {
+            // PlayerCameraController.BindToLocalPlayer re-enables every renderer under the player
+            // (including the brown capsule placeholder) after this component may already have built
+            // the human model. Keep the placeholder hidden whenever a human model is showing.
+            if (_host == null || _host.VisualRoot == null)
+                return;
+            if (_player != null && _player.IsSpawned && _player.IsOwner)
+            {
+                PlayerCameraController camera = PlayerCameraController.LocalInstance;
+                if (camera != null && camera.IsFirstPerson)
+                    return;
+            }
+            HidePlaceholder();
+        }
+
+        private void HidePlaceholder()
+        {
+            Transform visual = transform.Find("Visual");
+            if (visual == null)
+                return;
+            var renderers = visual.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null && renderers[i].enabled)
+                    renderers[i].enabled = false;
+            }
+        }
+
         private void TryBuild()
         {
             if (_player == null)
@@ -54,6 +83,8 @@ namespace Gabagool.Characters
 
             CharacterAppearance look = CharacterAppearanceBuilder.ForPlayer(clientId, companyId, catalog);
             _host.Apply(look, catalog);
+            if (!_built)
+                Debug.Log("[Gabagool Characters] Player appearance applied clientId=" + clientId + " visual=" + (_host.VisualRoot != null ? _host.VisualRoot.name : "null"));
             _appliedClient = clientId;
             _appliedCompany = companyId;
             _built = true;

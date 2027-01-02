@@ -95,6 +95,12 @@ namespace Gabagool.World
 
         private static bool LooksLikePlayableScene()
         {
+            // The main menu owns a NetworkManager but no TimeOfDay. Creating the rig there makes a
+            // runtime NetworkObject with GlobalObjectIdHash 0, which NGO rejects with an error when
+            // the host starts. The play scene already contains a valid in-scene TimeOfDay.
+            Scene active = SceneManager.GetActiveScene();
+            if (active.IsValid() && active.name == "MainMenu") return false;
+
             if (GameObject.Find("NetworkManager") != null) return true;
             if (GameObject.Find("Sidewalk_North") != null) return true;
             return false;
