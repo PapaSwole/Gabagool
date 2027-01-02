@@ -260,7 +260,7 @@ namespace Gabagool.Characters
             if (animator == null)
                 animator = root.AddComponent<Animator>();
             animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (catalog.locomotionController != null)
                 animator.runtimeAnimatorController = catalog.locomotionController;
         }

@@ -76,6 +76,10 @@ namespace Gabagool.Characters
                 v.y = 0f;
                 speed = v.magnitude;
                 grounded = _controller.isGrounded;
+                // isGrounded reads false while standing still or while the controller is
+                // disabled (city spawn hold), which showed the airborne pose on idle players.
+                if (!grounded && (!_controller.enabled || Mathf.Abs(_controller.velocity.y) < 0.35f))
+                    grounded = true;
             }
 
             _cycle += Time.deltaTime * Mathf.Lerp(1.4f, 8.5f, Mathf.Clamp01(speed / 8f));
