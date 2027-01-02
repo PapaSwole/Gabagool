@@ -248,22 +248,19 @@ def _emit_facade(
 def _roof_and_clutter(mesh: MeshBuf, building: dict, wall_h: float, lod: int, rng: Rng):
     w, d = building["width"], building["depth"]
     mesh.add_box(MAT_ROOF, 0.0, wall_h + 0.04, 0.0, w - 0.1, 0.08, d - 0.1, uv_scale=3.0)
+    # Fabio-bot-12: HVAC, vents, water towers, parapets. Keep this hook tiny.
+    try:
+        from fabio_bot_12 import apply_rooftop_props_to_mesh
+    except ImportError:
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from fabio_bot_12 import apply_rooftop_props_to_mesh
+
+    apply_rooftop_props_to_mesh(mesh, building, wall_h, lod, rng)
     if lod == 2:
         return
-    # HVAC
-    n_hvac = 1 + (rng.next() % (3 if building["archetype"] in ("resort", "tower") else 2))
-    for i in range(n_hvac):
-        x = rng.randf(-w * 0.3, w * 0.3)
-        z = rng.randf(-d * 0.3, d * 0.3)
-        mesh.add_box(MAT_METAL, x, wall_h + 0.55, z, rng.randf(1.2, 2.2), 0.9, rng.randf(0.9, 1.6), uv_scale=1.0)
-        if lod == 0:
-            mesh.add_cylinder(MAT_METAL, x, wall_h + 1.0, z, 0.18, 0.25, segments=8)
-    # water tank on larger roofs
-    if w * d > 180 or building["archetype"] in ("resort", "tower"):
-        tx = rng.randf(-w * 0.25, w * 0.25)
-        tz = rng.randf(-d * 0.25, d * 0.25)
-        mesh.add_cylinder(MAT_METAL, tx, wall_h + 0.1, tz, 0.85, 1.8, segments=10 if lod == 0 else 6)
-        mesh.add_box(MAT_METAL, tx, wall_h + 0.15, tz, 1.9, 0.12, 1.9)
     # stair bulkhead
     mesh.add_box(MAT_WALL, w * 0.28, wall_h + 1.15, d * 0.22, 2.4, 2.2, 2.6, uv_scale=2.0)
     mesh.add_box(MAT_ROOF, w * 0.28, wall_h + 2.3, d * 0.22, 2.6, 0.1, 2.8)
