@@ -14,7 +14,7 @@ This guide explains how to open the project, playtest locally on one PC or over 
 - **Shift** (or Left Stick Press): Sprint
 - **Space** (or Gamepad South / A): Jump
 - **V** (or Gamepad North / Y): Toggle camera between **First-Person** and **Third-Person (Over-the-Shoulder)** (only changes your own view)
-- **F9**: Reopen the character creator
+- **F7**: Reopen the character creator
 - **1 / 2 / 3 / 4** (or D-pad): Wave, cheer, dance, thumbs up
 - **Hold Q**: Emote radial
 - **C** (or left shoulder): Sit or stand

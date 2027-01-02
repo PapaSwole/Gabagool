@@ -107,13 +107,6 @@ namespace Gabagool.City
 
         private void Update()
         {
-            if (Time.unscaledTime >= _nextScan)
-            {
-                _nextScan = Time.unscaledTime + 0.75f;
-                ScanLoadedScenes();
-                CullOrphanSigns();
-            }
-
             ApplyNightGlow(EvaluateOnAmount(CurrentHours()));
         }
 

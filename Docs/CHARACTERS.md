@@ -25,7 +25,7 @@ Company color stays as a shirt, belt, and tie accent so the four players remain 
 
 ## Character creator
 
-After Host or Join, `CharacterCreatorScreen` opens with a rotating live preview. Pick gender, body type, skin, face, hair style and color, facial hair, top, bottom, shoes, hat, eyewear, and accessory. **Randomize** rolls a new look. **Enter the city** saves to PlayerPrefs (`Gabagool.PlayerLook`) and loads that look next session. **F9** reopens the creator.
+After Host or Join, `CharacterCreatorScreen` opens with a rotating live preview. Pick gender, body type, skin, face, hair style and color, facial hair, top, bottom, shoes, hat, eyewear, and accessory. **Randomize** rolls a new look. **Enter the city** saves to PlayerPrefs (`Gabagool.PlayerLook`) and loads that look next session. **F7** reopens the creator.
 
 The graphics picker from the performance pass still appears after Host/Join. Finish the creator, then pick a graphics tier if that panel is open.
 
