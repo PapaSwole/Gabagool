@@ -4,6 +4,8 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using Gabagool.Core;
 using Gabagool.Networking;
 
@@ -24,6 +26,10 @@ namespace Gabagool.UI
         private Button _joinSteamButton;
         private bool _busy;
         internal bool IsBusy => _busy;
+        private Button _hostButton;
+        private Button _quitButton;
+        private RectTransform _quitConfirmRoot;
+        private Button _quitCancelButton;
 
         private void Awake()
         {
@@ -133,10 +139,17 @@ namespace Gabagool.UI
             _hostRoot = BuildColumn("HostColumn");
             _joinRoot = BuildColumn("JoinColumn");
 
-            VegasUi.CreateButton(_homeRoot, "Host", "HOST", ShowHost);
+            _hostButton = VegasUi.CreateButton(_homeRoot, "Host", "HOST", ShowHost);
             VegasUi.CreateButton(_homeRoot, "Join", "JOIN", ShowJoin);
             VegasUi.CreateButton(_homeRoot, "Settings", "SETTINGS", () => _settings.Show());
-            VegasUi.CreateButton(_homeRoot, "Quit", "QUIT", QuitGame, VegasUi.Danger);
+            _quitButton = VegasUi.CreateButton(_homeRoot, "Quit", "QUIT", ShowQuitConfirm, VegasUi.Danger);
+            // Quit can never be reached by keyboard/gamepad navigation, so a stray
+            // Submit (Enter, Space, gamepad A) can never land on it.
+            var quitNav = _quitButton.navigation;
+            quitNav.mode = Navigation.Mode.None;
+            _quitButton.navigation = quitNav;
+
+            BuildQuitConfirm();
 
             _hostSteamButton = VegasUi.CreateButton(_hostRoot, "HostSteam", "HOST STEAM LOBBY", StartSteamHost);
             VegasUi.CreateButton(_hostRoot, "HostDirect", "HOST DIRECT IP", StartDirectHost);
@@ -192,18 +205,21 @@ namespace Gabagool.UI
         {
             _busy = false;
             SetColumn(_homeRoot);
+            SelectDefault(_hostButton);
             _status.text = "Press F1 for the debug lobby HUD.";
         }
 
         private void ShowHost()
         {
             SetColumn(_hostRoot);
+            SelectDefault(_hostSteamButton != null && _hostSteamButton.interactable ? _hostSteamButton : FindButton(_hostRoot, "HostDirect"));
             _status.text = "Host a Steam friends lobby or a Direct IP session.";
         }
 
         private void ShowJoin()
         {
             SetColumn(_joinRoot);
+            SelectDefault(FindButton(_joinRoot, "JoinDirect"));
             _status.text = "Join with a Steam Lobby ID or the host's IP address.";
         }
 
@@ -399,8 +415,79 @@ namespace Gabagool.UI
             return false;
         }
 
+        private static Button FindButton(RectTransform root, string name)
+        {
+            if (root == null) return null;
+            Transform t = root.Find(name);
+            return t != null ? t.GetComponent<Button>() : null;
+        }
+
+        private static void SelectDefault(Button button)
+        {
+            if (EventSystem.current == null || button == null || !button.gameObject.activeInHierarchy)
+                return;
+            EventSystem.current.SetSelectedGameObject(button.gameObject);
+        }
+
+        private void BuildQuitConfirm()
+        {
+            _quitConfirmRoot = VegasUi.CreatePanel(_canvas.transform, "QuitConfirm", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.75f));
+            var card = VegasUi.CreatePanel(_quitConfirmRoot, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-260f, -130f), new Vector2(260f, 130f), new Color(0.08f, 0.06f, 0.07f, 1f));
+            VegasUi.AddVerticalLayout(card, 18, 12f);
+            var question = VegasUi.CreateText(card, "Question", "Quit Gabagool?", 30, VegasUi.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            VegasUi.SetHeight(question, 60f);
+            var yes = VegasUi.CreateButton(card, "QuitYes", "YES, QUIT", QuitGame, VegasUi.Danger);
+            _quitCancelButton = VegasUi.CreateButton(card, "QuitNo", "CANCEL", HideQuitConfirm);
+            _quitConfirmRoot.gameObject.SetActive(false);
+        }
+
+        private bool QuitConfirmOpen
+        {
+            get { return _quitConfirmRoot != null && _quitConfirmRoot.gameObject.activeSelf; }
+        }
+
+        private void ShowQuitConfirm()
+        {
+            if (_quitConfirmRoot == null) return;
+            _quitConfirmRoot.gameObject.SetActive(true);
+            _quitConfirmRoot.SetAsLastSibling();
+            SelectDefault(_quitCancelButton);
+            Debug.Log("[Gabagool] Quit requested from the menu; waiting for confirmation.");
+        }
+
+        private void HideQuitConfirm()
+        {
+            if (_quitConfirmRoot == null) return;
+            _quitConfirmRoot.gameObject.SetActive(false);
+            SelectDefault(_hostButton);
+        }
+
+        private void LateUpdate()
+        {
+            // Keep a sensible default selection: Host on the home screen, Cancel on the
+            // quit prompt. Never let Quit itself become the selected (Submit-able) button.
+            if (EventSystem.current == null || _homeRoot == null)
+                return;
+            if (_settings != null && _settings.IsOpen)
+                return;
+            GameObject selected = EventSystem.current.currentSelectedGameObject;
+            bool bad = selected == null || !selected.activeInHierarchy || (_quitButton != null && selected == _quitButton.gameObject);
+            if (QuitConfirmOpen)
+            {
+                if (bad || !selected.transform.IsChildOf(_quitConfirmRoot))
+                    SelectDefault(_quitCancelButton);
+                var kb = Keyboard.current;
+                if (kb != null && kb.escapeKey.wasPressedThisFrame)
+                    HideQuitConfirm();
+                return;
+            }
+            if (bad && _homeRoot.gameObject.activeSelf)
+                SelectDefault(_hostButton);
+        }
+
         private static void QuitGame()
         {
+            Debug.Log("[Gabagool] Quit confirmed from the main menu.");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
