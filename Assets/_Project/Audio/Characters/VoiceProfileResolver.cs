@@ -17,7 +17,7 @@ namespace Gabagool.Audio
             if (speaker == null)
                 return VoiceProfile.Default();
 
-            int seed = speaker.GetInstanceID();
+            int seed = speaker.GetHashCode();
             VoiceGender gender = VoiceGender.Neutral;
             VoiceAge age = VoiceAge.Adult;
             string archetypeId = null;
@@ -80,7 +80,7 @@ namespace Gabagool.Audio
                     personality = PersonalityFromArchetype(archetype);
             }
 
-            if (seed == speaker.GetInstanceID() && !string.IsNullOrEmpty(displayName))
+            if (seed == speaker.GetHashCode() && !string.IsNullOrEmpty(displayName))
                 seed = CharacterSeed.HashString(displayName, 0x51A7);
 
             return FromTraits(seed, gender, age, archetypeId, personality, height, bodyType);

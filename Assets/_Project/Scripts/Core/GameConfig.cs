@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Gabagool.Core
@@ -40,14 +41,35 @@ namespace Gabagool.Core
             "Company 3 (Emerald)"
         };
 
+        /// <summary>
+        /// Optional lookup so later systems (rival tycoons) can label company ids
+        /// outside the 0-3 player range without rewriting callers.
+        /// </summary>
+        public static Func<int, string> ExtraCompanyNameLookup;
+        public static Func<int, Color?> ExtraCompanyColorLookup;
+
         public static Color GetCompanyColor(int companyId)
         {
+            if (ExtraCompanyColorLookup != null)
+            {
+                Color? extra = ExtraCompanyColorLookup(companyId);
+                if (extra.HasValue)
+                    return extra.Value;
+            }
+
             int idx = Mathf.Abs(companyId) % CompanyColors.Length;
             return CompanyColors[idx];
         }
 
         public static string GetCompanyName(int companyId)
         {
+            if (ExtraCompanyNameLookup != null)
+            {
+                string extra = ExtraCompanyNameLookup(companyId);
+                if (!string.IsNullOrEmpty(extra))
+                    return extra;
+            }
+
             int idx = Mathf.Abs(companyId) % CompanyNames.Length;
             return CompanyNames[idx];
         }

@@ -63,7 +63,7 @@ namespace Gabagool.Audio
                 return;
 
             CharacterVoiceSession session;
-            if (Sessions.TryGetValue(speaker.GetInstanceID(), out session) && session != null)
+            if (Sessions.TryGetValue(speaker.GetHashCode(), out session) && session != null)
                 session.StopSpeaking();
 
             if (ActiveSpeaker == speaker)
@@ -86,7 +86,7 @@ namespace Gabagool.Audio
             if (speaker == null)
                 return false;
             CharacterVoiceSession session;
-            return Sessions.TryGetValue(speaker.GetInstanceID(), out session) && session != null && session.IsActive;
+            return Sessions.TryGetValue(speaker.GetHashCode(), out session) && session != null && session.IsActive;
         }
 
         public static void SetActiveSpeaker(GameObject speaker)
@@ -134,7 +134,7 @@ namespace Gabagool.Audio
 
         private static CharacterVoiceSession GetOrAddSession(GameObject speaker)
         {
-            int id = speaker.GetInstanceID();
+            int id = speaker.GetHashCode();
             CharacterVoiceSession session;
             if (Sessions.TryGetValue(id, out session) && session != null)
                 return session;

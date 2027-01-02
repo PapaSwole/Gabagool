@@ -86,6 +86,7 @@ namespace Gabagool.Art.FabioPbrWeathered
         public static void ApplyToScene(Scene scene)
         {
             if (!Enabled || !scene.isLoaded || !IsCityScene(scene)) return;
+            Gabagool.Art.RealisticFacadeApplier.ApplyToScene(scene);
             string key = (scene.path ?? "") + "|" + (scene.name ?? "");
             if (_doneScenes.Contains(key)) return;
             var lib = LoadLibrary();
@@ -162,6 +163,7 @@ namespace Gabagool.Art.FabioPbrWeathered
         static Material MapMaterial(Material current, string rendererName, Material wall, Material roof, FabioPbrWeatheredLibrary lib)
         {
             if (current == null) return wall;
+            if (IsRealisticFacade(current)) return current;
             string n = current.name ?? "";
             bool wallRenderer = rendererName.StartsWith("Wall_") || rendererName == "UpperFacade" || rendererName.StartsWith("Bld_") || rendererName.StartsWith("LOD");
             if (IsProtectedMaterial(n) && !wallRenderer) return current;
@@ -181,10 +183,18 @@ namespace Gabagool.Art.FabioPbrWeathered
             return current;
         }
 
+        static bool IsRealisticFacade(Material current)
+        {
+            if (current == null) return false;
+            string n = current.name ?? "";
+            if (n.StartsWith("MAT_RF_") || n.Contains("MAT_RF_")) return true;
+            return current.shader != null && current.shader.name == "Gabagool/Realistic Facade";
+        }
+
         static bool IsWallMaterial(string n)
         {
             return n.Contains("Stucco") || n.Contains("Plaster") || n.Contains("Concrete") || n.Contains("Brick")
-                || n.Contains("MAT_RF_") || n.StartsWith("M_City_Stucco") || n.StartsWith("M_City_Plaster")
+                || n.StartsWith("M_City_Stucco") || n.StartsWith("M_City_Plaster")
                 || n.StartsWith("M_City_Concrete") || n.StartsWith("M_Pbr_");
         }
 

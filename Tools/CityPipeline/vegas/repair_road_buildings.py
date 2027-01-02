@@ -15,7 +15,15 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(VEGAS))
 sys.path.insert(0, str(PIPELINE))
 
-from emit_unity import build_building_prefab, guid_for, load_city_materials, write_prefab  # noqa: E402
+from emit_unity import (  # noqa: E402
+    FLOOR_T,
+    GROUND_FLOOR_H,
+    ROOF_T,
+    WALL,
+    guid_for,
+    load_city_materials,
+    write_prefab,
+)
 from projection import LocalTangentPlane  # noqa: E402
 from road_buildings import centroid  # noqa: E402
 from road_buildings import (  # noqa: E402
@@ -160,15 +168,66 @@ def find_prefab(building_id: str, ring: str = "ring00") -> Path | None:
     return None
 
 
+def _set_named_box(text: str, name: str, pos: tuple[float, float, float], scale: tuple[float, float, float]) -> str:
+    pattern = (
+        rf"(m_Name: {re.escape(name)}\n(?:.*\n){{0,24}}?  m_LocalPosition: \{{x: )([^,]+)(, y: )([^,]+)(, z: )([^}}]+)(\}}\n"
+        rf"  m_LocalScale: \{{x: )([^,]+)(, y: )([^,]+)(, z: )([^}}]+)(\}})"
+    )
+
+    def repl(match):
+        return (
+            f"{match.group(1)}{fmt(pos[0])}{match.group(3)}{fmt(pos[1])}{match.group(5)}{fmt(pos[2])}"
+            f"{match.group(7)}{fmt(scale[0])}{match.group(9)}{fmt(scale[1])}{match.group(11)}{fmt(scale[2])}{match.group(13)}"
+        )
+
+    new, n = re.subn(pattern, repl, text, count=1)
+    return new if n else text
+
+
+def patch_enterable_prefab(text: str, building: dict, door_w: float = 2.4, door_h: float = 2.8) -> str:
+    """Resize an existing enterable prefab in place. Materials and UpperFacade stay."""
+    width = float(building["width"])
+    depth = float(building["depth"])
+    height = float(building["height"])
+    archetype = building.get("archetype") or "commercial"
+    half_w, half_d = width * 0.5, depth * 0.5
+    wall_h = GROUND_FLOOR_H if archetype in ("tower", "resort") else max(GROUND_FLOOR_H, min(height, 8.0))
+    if archetype == "commercial":
+        wall_h = max(3.2, min(height, 8.0))
+    interior_h = wall_h - ROOF_T
+    text = _set_named_box(text, "Floor", (0.0, -FLOOR_T * 0.5, 0.0), (width, FLOOR_T, depth))
+    text = _set_named_box(text, "Roof", (0.0, interior_h + ROOF_T * 0.5, 0.0), (width, ROOF_T, depth))
+    text = _set_named_box(text, "Wall_Back", (0.0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL))
+    text = _set_named_box(
+        text, "Wall_Left", (-half_w + WALL * 0.5, interior_h * 0.5, 0.0), (WALL, interior_h, max(0.2, depth - WALL * 2))
+    )
+    text = _set_named_box(
+        text, "Wall_Right", (half_w - WALL * 0.5, interior_h * 0.5, 0.0), (WALL, interior_h, max(0.2, depth - WALL * 2))
+    )
+    side = max(0.2, half_w - door_w * 0.5)
+    front_z = -half_d + WALL * 0.5
+    text = _set_named_box(text, "Wall_Front_Left", (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL))
+    text = _set_named_box(text, "Wall_Front_Right", (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL))
+    header_h = max(0.2, interior_h - door_h)
+    text = _set_named_box(text, "Wall_Front_Header", (0.0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL))
+    if "m_Name: UpperFacade" in text and archetype in ("tower", "resort") and height > wall_h + 0.5:
+        upper_h = height - wall_h
+        text = _set_named_box(text, "UpperFacade", (0.0, wall_h + upper_h * 0.5, 0.0), (width, upper_h, depth))
+    text = _set_named_box(text, "Doorway", (0.0, door_h * 0.5, -half_d), (1.0, 1.0, 1.0))
+    return text
+
+
 def regenerate_prefab(building: dict, ring: str = "ring00") -> None:
+    """Patch transforms of an existing enterable prefab. Do not rewrite materials."""
     if not building.get("enterable"):
         return
     path = find_prefab(building["id"], ring)
     if path is None:
         return
-    rel = str(path.relative_to(ROOT)).replace("\\", "/")
-    yaml, _, _ = build_building_prefab(building, 2.4, 2.8)
-    write_prefab(rel, yaml)
+    original = path.read_text()
+    patched = patch_enterable_prefab(original, building)
+    if patched != original:
+        path.write_text(patched)
 
 
 def yaw_quat(yaw_deg: float) -> tuple[float, float, float, float]:
