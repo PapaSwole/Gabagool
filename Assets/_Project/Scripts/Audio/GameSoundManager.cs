@@ -353,7 +353,7 @@ namespace Gabagool.Audio
             if (mode == Mode.Menu)
             {
                 _music = CreateSound("Music", Bus.Music);
-                StartSound(_music, "menu_backbay_lounge_loop", 0.32f);
+                StartSound(_music, "menu_backbay_lounge_loop", 0.6f);
                 BeginFadeIn(_music);
             }
             else if (mode == Mode.Play)
@@ -389,7 +389,7 @@ namespace Gabagool.Audio
             if (_music != null) FadeOut(_music, 1.4f);
             _track = (_track + 1) % _playlist.Length;
             _music = CreateSound("Music", Bus.Music);
-            StartSound(_music, _playlist[_track], 0.27f);
+            StartSound(_music, _playlist[_track], 1f);
             BeginFadeIn(_music);
             _musicTime = 0f;
         }
@@ -1066,12 +1066,12 @@ namespace Gabagool.Audio
             yield return new WaitForSecondsRealtime(0.4f);
             Dump("jackpot sample");
 
-            float master = GameSettings.MasterVolume;
+            float master = AudioListener.volume;
             // Temporarily change only the listener so the saved user preference is preserved.
             AudioListener.volume = 0f;
             yield return new WaitForSecondsRealtime(0.3f);
             Dump("master muted");
-            AudioListener.volume = master;
+            GameSettings.ApplyAudio();
             GameSettings.ApplyAudio();
 
             PhoneHudGate.SetPhoneOpen(true);
