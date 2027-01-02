@@ -20,3 +20,16 @@ ambientCG: https://ambientcg.com — CC0
 Poly Haven: https://polyhaven.com — CC0  
 
 Credit is not required by CC0. This file records provenance for the swarm.
+
+## Fabio-LA-int-3 Vegas restaurant + retail
+
+Restaurant and retail kits reuse the same CC0 packs and project materials listed above. No new third-party downloads were added.
+
+| Source | Use |
+| --- | --- |
+| Quaternius Ultimate House Interior | chairs, stools, tables, cabinets, shelves, ceiling lights, windows |
+| Kenney Mini Shop | cash registers, gondolas, gift displays |
+| Interiors/Materials diner, lounge, casino, neon, steel, chrome | diner, steakhouse, boutique dressing |
+| Fabio PBR stucco / terracotta | taco-burger and souvenir walls and floors |
+
+Tint-only URP Lit materials live under `Interiors/LA/Restaurant/Materials` and `Interiors/LA/Retail/Materials`.
