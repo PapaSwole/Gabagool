@@ -44,6 +44,40 @@ namespace Gabagool.Editor
             BuildBusinessInteriors();
         }
 
+        /// <summary>
+        /// Rebuilds only High Roller Pawn (Building_03) so other interiors stay untouched.
+        /// </summary>
+        public static void BuildPawnInteriorBatch()
+        {
+            EnsureFolders();
+            _mats = new Dictionary<string, Material>();
+
+            Scene play = EditorSceneManager.OpenScene(PlayScenePath, OpenSceneMode.Single);
+            GameObject root = FindRoot(play, RootName);
+            if (root == null)
+                throw new System.Exception(RootName + " not found in " + PlayScenePath);
+
+            Transform building = FindInScene(play, "Building_03");
+            if (building == null)
+                throw new System.Exception("Building_03 not found in " + PlayScenePath);
+
+            Transform existing = root.transform.Find("Interior_Building_03");
+            if (existing != null)
+                Object.DestroyImmediate(existing.gameObject);
+
+            var holder = new GameObject("Interior_Building_03");
+            holder.transform.SetParent(root.transform, false);
+            holder.transform.SetPositionAndRotation(building.position, building.rotation);
+            BuildShell(holder.transform, 2);
+            BuildPawn(holder.transform);
+            SavePrefab(holder, PrefabFolder + "/Interior_Building_03.prefab");
+
+            EditorSceneManager.MarkSceneDirty(play);
+            EditorSceneManager.SaveScene(play, PlayScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Gabagool] Rebuilt High Roller Pawn interior children=" + CountDescendants(holder.transform));
+        }
+
         public static void BuildBusinessInteriors()
         {
             EnsureFolders();
@@ -333,12 +367,27 @@ namespace Gabagool.Editor
             DisplayCase(h, "DisplayCase_FrontL", new Vector3(-3.6f, 0f, -2.6f), glass, caseFrame, item);
             DisplayCase(h, "DisplayCase_FrontR", new Vector3(3.6f, 0f, -2.6f), glass, caseFrame, item);
 
-            // Wall racks / shelves
-            Model(h, Kenney + "shelf-boxes.fbx", "WallRack_L1", new Vector3(-InnerHalfX + 0.5f, 0f, -0.6f), 90f, 1f, true, true);
-            Model(h, Kenney + "shelf-bags.fbx", "WallRack_L2", new Vector3(-InnerHalfX + 0.5f, 0f, 1.4f), 90f, 1f, true, true);
-            Model(h, Quat + "Shelf_Large.fbx", "WallRack_R1", new Vector3(InnerHalfX - 0.45f, 0f, -0.4f), 0f, 1f, true, true, 90f);
-            Model(h, Kenney + "shelf-end.fbx", "WallRack_R2", new Vector3(InnerHalfX - 0.55f, 0f, 1.8f), -90f, 0.9f, true, true);
-            Model(h, Quat + "Bookshelf.fbx", "Bookshelf_L", new Vector3(-InnerHalfX + 0.45f, 0f, -3.4f), 0f, 0.8f, true, true, 90f);
+            // Wall racks: matching bays, backs flush to the side-wall liners, goods seated on the shelves.
+            Material rackMetal = Mat("Pawn_RackMetal", new Color(0.18f, 0.18f, 0.20f), Color.black, 0f, 0.55f);
+            Material rackShelf = Mat("Pawn_CaseFrame", new Color(0.25f, 0.18f, 0.10f), Color.black, 0f, 0.4f);
+            Material goodsGold = Mat("Pawn_Item", new Color(0.9f, 0.75f, 0.3f), new Color(0.6f, 0.45f, 0.1f), 0.4f, 0.8f);
+            Material goodsSilver = Mat("Pawn_GoodsSilver", new Color(0.72f, 0.74f, 0.78f), Color.black, 0f, 0.85f);
+            Material goodsDark = Mat("Pawn_GoodsDark", new Color(0.12f, 0.12f, 0.14f), Color.black, 0f, 0.45f);
+            Material goodsBox = Mat("Pawn_GoodsBox", new Color(0.42f, 0.28f, 0.16f), Color.black, 0f, 0.3f);
+            Material[] goods = { goodsGold, goodsSilver, goodsDark, goodsBox };
+
+            const float rackDepth = 0.40f;
+            const float wallGap = 0.015f;
+            float leftX = -InnerHalfX + 0.04f + wallGap + rackDepth * 0.5f;
+            float rightX = InnerHalfX - 0.04f - wallGap - rackDepth * 0.5f;
+            // Left wall: three even bays between the front cases and the back-office partition (z = 2.45).
+            float[] leftZ = { -3.12f, -1.18f, 0.76f };
+            for (int i = 0; i < leftZ.Length; i++)
+                PawnWallRack(h, "WallRack_L" + (i + 1), new Vector3(leftX, 0f, leftZ[i]), 90f, rackMetal, rackShelf, goods, i);
+            // Right wall: two even bays clear of the WE BUY GOLD sign and the back display.
+            float[] rightZ = { -1.18f, 0.76f };
+            for (int i = 0; i < rightZ.Length; i++)
+                PawnWallRack(h, "WallRack_R" + (i + 1), new Vector3(rightX, 0f, rightZ[i]), -90f, rackMetal, rackShelf, goods, i + 1);
 
             // Register on the counter
             Model(h, Kenney + "cash-register.fbx", "PawnRegister", new Vector3(0.9f, 1.05f, 3.9f), 180f, 0.32f, false, false);
@@ -356,6 +405,73 @@ namespace Gabagool.Editor
             NeonSign(h, "Neon_Pawn", new Vector3(2.2f, 2.75f, InnerBackZ - 0.08f), 0f, "HIGH ROLLER PAWN", neonGreen);
             NeonSign(h, "Neon_WeBuy", new Vector3(InnerHalfX - 0.08f, 2.6f, -3.3f), 90f, "WE BUY GOLD", gold);
             Model(h, Kenney + "display-cans.fbx", "PawnGoods_Back", new Vector3(3.6f, 0f, 4.0f), 180f, 0.8f, true, true);
+        }
+
+        /// <summary>
+        /// Floor-standing pawn wall rack. Local +Z faces into the room; the back sits on local -Z.
+        /// Merchandise is parented to the shelf tops so nothing floats or clips the wall.
+        /// </summary>
+        private static void PawnWallRack(Transform h, string name, Vector3 pos, float yaw, Material metal, Material shelfMat, Material[] goods, int seed)
+        {
+            const float width = 1.72f;
+            const float depth = 0.40f;
+            const float height = 2.28f;
+            const float post = 0.045f;
+            const float shelfT = 0.035f;
+            const float backT = 0.02f;
+            float[] shelfY = { 0.22f, 0.74f, 1.26f, 1.78f };
+
+            var rack = new GameObject(name);
+            rack.transform.SetParent(h, false);
+            rack.transform.localPosition = pos;
+            rack.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+            Box(rack.transform, "Back", new Vector3(0f, height * 0.5f, -depth * 0.5f + backT * 0.5f), new Vector3(width, height, backT), metal, false);
+            Box(rack.transform, "Post_L", new Vector3(-width * 0.5f + post * 0.5f, height * 0.5f, 0f), new Vector3(post, height, depth), metal, false);
+            Box(rack.transform, "Post_R", new Vector3(width * 0.5f - post * 0.5f, height * 0.5f, 0f), new Vector3(post, height, depth), metal, false);
+            Box(rack.transform, "Cap", new Vector3(0f, height - shelfT * 0.5f, 0f), new Vector3(width, shelfT, depth), metal, false);
+            Box(rack.transform, "Plinth", new Vector3(0f, 0.04f, 0f), new Vector3(width, 0.08f, depth), metal, false);
+
+            float innerW = width - post * 2f - 0.04f;
+            for (int s = 0; s < shelfY.Length; s++)
+            {
+                float y = shelfY[s];
+                Box(rack.transform, "Shelf_" + s, new Vector3(0f, y, 0.01f), new Vector3(innerW, shelfT, depth - 0.04f), shelfMat, false);
+
+                int count = 4;
+                float span = innerW - 0.16f;
+                float step = span / (count - 1);
+                float x0 = -span * 0.5f;
+                for (int k = 0; k < count; k++)
+                {
+                    int kind = (seed + s + k) % 4;
+                    Material mat = goods[kind];
+                    float x = x0 + k * step;
+                    float shelfTop = y + shelfT * 0.5f;
+                    if (kind == 0)
+                    {
+                        // Gold lot: low tray with a smaller piece centered on it.
+                        Box(rack.transform, "Goods_" + s + "_" + k, new Vector3(x, shelfTop + 0.025f, 0.02f), new Vector3(0.22f, 0.05f, 0.16f), mat, false);
+                        Box(rack.transform, "GoodsTop_" + s + "_" + k, new Vector3(x, shelfTop + 0.07f, 0.02f), new Vector3(0.10f, 0.04f, 0.08f), mat, false);
+                    }
+                    else if (kind == 1)
+                    {
+                        Cyl(rack.transform, "Goods_" + s + "_" + k, new Vector3(x, shelfTop + 0.07f, 0.02f), new Vector3(0.09f, 0.07f, 0.09f), mat, false);
+                    }
+                    else if (kind == 2)
+                    {
+                        Box(rack.transform, "Goods_" + s + "_" + k, new Vector3(x, shelfTop + 0.08f, 0.02f), new Vector3(0.20f, 0.16f, 0.14f), mat, false);
+                    }
+                    else
+                    {
+                        Box(rack.transform, "Goods_" + s + "_" + k, new Vector3(x, shelfTop + 0.06f, 0.02f), new Vector3(0.24f, 0.12f, 0.16f), mat, false);
+                    }
+                }
+            }
+
+            var bc = rack.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0f, height * 0.5f, 0f);
+            bc.size = new Vector3(width, height, depth);
         }
 
         private static void DisplayCase(Transform h, string name, Vector3 pos, Material glass, Material frame, Material item)
@@ -774,6 +890,43 @@ namespace Gabagool.Editor
             }
             Object.DestroyImmediate(camObj);
             Debug.Log("[Gabagool] Interior screenshots written to " + outDir);
+        }
+
+        public static void CapturePawnRacksBatch()
+        {
+            string outDir = "Logs/pawn-racks";
+            foreach (var arg in System.Environment.GetCommandLineArgs())
+            {
+                if (arg.StartsWith("-shotDir=")) outDir = arg.Substring("-shotDir=".Length);
+            }
+            Directory.CreateDirectory(outDir);
+            Scene play = EditorSceneManager.OpenScene(PlayScenePath, OpenSceneMode.Single);
+            Transform b = FindInScene(play, "Building_03");
+            if (b == null)
+                throw new System.Exception("Building_03 not found in " + PlayScenePath);
+
+            var camObj = new GameObject("PawnRackShotCamera");
+            var cam = camObj.AddComponent<Camera>();
+            cam.fieldOfView = 65f;
+            cam.nearClipPlane = 0.05f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+
+            void Shot(string file, Vector3 localEye, Vector3 localTarget)
+            {
+                Vector3 eye = b.TransformPoint(localEye);
+                Vector3 target = b.TransformPoint(localTarget);
+                cam.transform.position = eye;
+                cam.transform.rotation = Quaternion.LookRotation(target - eye, Vector3.up);
+                RenderToPng(cam, Path.Combine(outDir, file));
+            }
+
+            Shot("pawn_overview.png", new Vector3(0.3f, 1.9f, -4.2f), new Vector3(0f, 1.3f, 3.5f));
+            Shot("pawn_left_racks.png", new Vector3(-1.6f, 1.7f, -1.2f), new Vector3(-5.4f, 1.2f, -1.1f));
+            Shot("pawn_right_racks.png", new Vector3(1.6f, 1.7f, -0.4f), new Vector3(5.4f, 1.2f, -0.2f));
+            Shot("pawn_reverse.png", new Vector3(4.6f, 2.4f, 3.4f), new Vector3(-1.2f, 1.0f, -3.6f));
+
+            Object.DestroyImmediate(camObj);
+            Debug.Log("[Gabagool] Pawn rack screenshots written to " + outDir);
         }
 
         private static void RenderToPng(Camera cam, string path)
