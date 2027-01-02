@@ -235,7 +235,7 @@ def validate_ring(
             hits = collect_intersections(buildings, roads_for_hits)
             check(not hits, f"no road passes through a building ({len(hits)} hits)")
             check(True, f"area highways filled as plazas ({sum(1 for r in roads_for_hits if is_area_road(r))})")
-        if buildings and not fragment:
+        if buildings:
             check(not duplicate_ids(buildings), f"no duplicate building ids ({len(duplicate_ids(buildings))})")
             pairs = intersecting_building_pairs(buildings)
             check(not pairs, f"no intersecting building volumes ({len(pairs)} pairs)")
@@ -251,12 +251,12 @@ def validate_ring(
             check(not dress["inLane"], f"dressing stays out of lanes ({len(dress['inLane'])})")
             check(not dress["offSidewalk"], f"sidewalk dressing sits on sidewalks ({len(dress['offSidewalk'])})")
             catalog_path = ROOT / "Assets/StreamingAssets/GabagoolCity/streaming_catalog.json"
-            if catalog_path.exists() and not cells:
+            if catalog_path.exists() and not cells and not fragment:
                 catalog = json.loads(catalog_path.read_text())
                 fremont = [d for d in catalog.get("districts") or [] if d.get("kind") == "fremont" or d.get("id") == "fremont"]
                 check(not fremont, "streaming catalog excludes held Fremont cells")
             load_cfg_path = ROOT / "Assets/_Project/City/Data/city_load_config.json"
-            if load_cfg_path.exists() and ring_id == "ring00":
+            if load_cfg_path.exists() and ring_id == "ring00" and not fragment:
                 load_cfg = json.loads(load_cfg_path.read_text())
                 check(load_cfg.get("loadFremontAtStart") is False, "city start does not load Fremont")
                 check(load_cfg.get("attachCityToPlayScene") is False, "city is not attached on top of Block01_Play")
