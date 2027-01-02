@@ -18,6 +18,12 @@ namespace Gabagool.Audio
         private float _scanTimer;
         private MonoBehaviour[] _dialogueBehaviours = Array.Empty<MonoBehaviour>();
         private string[] _lastDialogue = Array.Empty<string>();
+        private Text _npcBody;
+        private Text _npcSpeaker;
+        private string _npcFullLine = string.Empty;
+        private string _npcVisible = string.Empty;
+        private float _npcTypeAccum;
+        private GameObject _npcTalker;
 
         public static CharacterVoiceFallback EnsureOn(GameObject host)
         {
@@ -38,8 +44,119 @@ namespace Gabagool.Audio
                 Rescan();
             }
 
+            WatchNpcDialogue();
             WatchUiText();
             WatchDialogueBehaviours();
+        }
+
+        private void WatchNpcDialogue()
+        {
+            Gabagool.NpcLife.NpcLifeRuntime runtime = Gabagool.NpcLife.NpcLifeRuntime.Instance;
+            if (runtime == null || runtime.Dialogue == null || !runtime.Dialogue.IsOpen)
+            {
+                if (!string.IsNullOrEmpty(_npcFullLine) && _npcTalker != null)
+                    CharacterVoice.Stop(_npcTalker);
+                _npcFullLine = string.Empty;
+                _npcVisible = string.Empty;
+                _npcTalker = null;
+                return;
+            }
+
+            if (_npcBody == null || _npcSpeaker == null)
+                FindNpcDialogueLabels();
+            if (_npcBody == null)
+                return;
+
+            string body = _npcBody.text ?? string.Empty;
+            bool ours = !string.IsNullOrEmpty(_npcFullLine) &&
+                        (_npcFullLine.StartsWith(body, StringComparison.Ordinal) || body == _npcVisible);
+            if (!ours && !string.IsNullOrEmpty(body) && body != _npcFullLine)
+            {
+                _npcFullLine = body;
+                _npcVisible = string.Empty;
+                _npcTypeAccum = 0f;
+                _npcTalker = ResolveNpcTalker(_npcSpeaker != null ? _npcSpeaker.text : null);
+                if (_npcTalker != null)
+                {
+                    CharacterVoice.SetActiveSpeaker(_npcTalker);
+                    CharacterVoice.NotifyTyped(_npcTalker, string.Empty, VoiceProfileResolver.FromSpeaker(_npcTalker));
+                }
+            }
+
+            if (string.IsNullOrEmpty(_npcFullLine) || _npcTalker == null)
+                return;
+
+            if (_npcVisible.Length < _npcFullLine.Length)
+            {
+                VoiceProfile profile = VoiceProfileResolver.FromSpeaker(_npcTalker);
+                float charsPerSecond = 32f * Mathf.Max(0.6f, profile.Speed);
+                _npcTypeAccum += Time.unscaledDeltaTime * charsPerSecond;
+                int add = Mathf.Max(0, Mathf.FloorToInt(_npcTypeAccum));
+                if (add > 0)
+                {
+                    _npcTypeAccum -= add;
+                    int next = Mathf.Min(_npcFullLine.Length, _npcVisible.Length + add);
+                    _npcVisible = _npcFullLine.Substring(0, next);
+                    _npcBody.text = _npcVisible;
+                    CharacterVoice.NotifyTyped(_npcTalker, _npcVisible, profile);
+                }
+            }
+        }
+
+        private void FindNpcDialogueLabels()
+        {
+            Text[] labels = FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < labels.Length; i++)
+            {
+                Text label = labels[i];
+                if (label == null)
+                    continue;
+                if (label.name == "Body" && label.transform.parent != null && label.transform.parent.name == "Dialogue")
+                    _npcBody = label;
+                if (label.name == "Speaker" && label.transform.parent != null && label.transform.parent.name == "Dialogue")
+                    _npcSpeaker = label;
+            }
+        }
+
+        private static GameObject ResolveNpcTalker(string speakerName)
+        {
+            Gabagool.NpcLife.NpcPersonaTag[] tags =
+                FindObjectsByType<Gabagool.NpcLife.NpcPersonaTag>(FindObjectsSortMode.None);
+            Gabagool.NpcLife.NpcPersonaTag named = null;
+            Gabagool.NpcLife.NpcPersonaTag nearest = null;
+            float best = float.MaxValue;
+            Vector3 origin = PlayerOrCamera();
+            for (int i = 0; i < tags.Length; i++)
+            {
+                Gabagool.NpcLife.NpcPersonaTag tag = tags[i];
+                if (tag == null || tag.Persona == null)
+                    continue;
+                if (!string.IsNullOrEmpty(speakerName) &&
+                    string.Equals(tag.Persona.DisplayName, speakerName, StringComparison.Ordinal))
+                    named = tag;
+
+                float d = (tag.transform.position - origin).sqrMagnitude;
+                if (d < best)
+                {
+                    best = d;
+                    nearest = tag;
+                }
+            }
+
+            if (named != null)
+                return named.gameObject;
+            if (nearest != null)
+                return nearest.gameObject;
+            return CharacterVoice.ActiveSpeaker;
+        }
+
+        private static Vector3 PlayerOrCamera()
+        {
+            if (Gabagool.Player.PlayerController.LocalPlayer != null)
+                return Gabagool.Player.PlayerController.LocalPlayer.transform.position;
+            if (Camera.main != null)
+                return Camera.main.transform.position;
+            return Vector3.zero;
         }
 
         private void Rescan()
@@ -75,7 +192,7 @@ namespace Gabagool.Audio
             for (int i = 0; i < _uiTexts.Length; i++)
             {
                 Text label = _uiTexts[i];
-                if (label == null)
+                if (label == null || label == _npcBody)
                     continue;
 
                 string current = label.text ?? string.Empty;
