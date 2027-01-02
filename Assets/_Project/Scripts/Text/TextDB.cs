@@ -9,14 +9,23 @@ namespace Gabagool.Writing
     /// In-game writing. Callers pass the existing text as a fallback:
     /// TextDB.Get("pause_resume", "Resume").
     /// </summary>
-    public static class TextDB
+    public static partial class TextDB
     {
         public const string ResourcePath = "GabagoolText/gabagool_text";
+        public const string CleanResourcePath = "GabagoolText/gabagool_text_clean";
+        private const string LanguagePreference = "Gabagool.Text.CleanLanguage";
+        private static bool _clean;
+        public static bool IsClean { get { EnsureLoaded(); return _clean; } }
+        public static event Action LanguageChanged;
+
+        public static string LanguageLabel => IsClean
+            ? Get("settings_text_language_clean", "Language: Clean")
+            : Get("settings_text_language_uncensored", "Language: Uncensored");
 
         [Serializable] public class Entry { public string key; public string text; }
         [Serializable] public class Mentor { public string id; public string trigger; public string sender; public string text; }
         [Serializable] public class NpcLine { public string id; public string category; public string text; }
-        [Serializable] public class NamedEntry { public string id; public string name; public string originalName; public int index = -1; }
+        [Serializable] public class NamedEntry { public string id; public string name; public string originalName; public string alternateName; public int index = -1; }
         [Serializable] public class Venue
         {
             public string id;
@@ -93,6 +102,9 @@ namespace Gabagool.Writing
         private static void ResetState()
         {
             _data = null;
+            _clean = false;
+            LanguageChanged = null;
+            CurrentTranslation = null;
             Entries.Clear();
             Groups.Clear();
             Aliases.Clear();
@@ -105,11 +117,13 @@ namespace Gabagool.Writing
             if (_data != null) return;
             _data = new Data();
             Entries.Clear();
+            Groups.Clear();
             Aliases.Clear();
             DisabledText.Clear();
+            _clean = PlayerPrefs.GetInt(LanguagePreference, 0) == 1;
             try
             {
-                TextAsset asset = Resources.Load<TextAsset>(ResourcePath);
+                TextAsset asset = Resources.Load<TextAsset>(_clean ? CleanResourcePath : ResourcePath);
                 if (asset == null) return;
                 Data loaded = JsonUtility.FromJson<Data>(asset.text);
                 if (loaded == null) return;
@@ -141,6 +155,66 @@ namespace Gabagool.Writing
                 Debug.LogWarning("[Gabagool Text] Using default text: " + ex.Message);
             }
         }
+
+        /// <summary>Switches both lookup tables and stored gameplay text to the corresponding keys.</summary>
+        public static bool SetClean(bool clean)
+        {
+            EnsureLoaded();
+            if (_clean == clean) return true;
+            Data loaded;
+            try
+            {
+                TextAsset asset = Resources.Load<TextAsset>(clean ? CleanResourcePath : ResourcePath);
+                if (asset == null) throw new InvalidOperationException("Text database is missing.");
+                loaded = JsonUtility.FromJson<Data>(asset.text);
+                if (loaded == null || loaded.entries == null || loaded.entries.Length == 0)
+                    throw new InvalidOperationException("Text database is empty.");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Gabagool Text] Could not switch language: " + ex.Message);
+                return false;
+            }
+
+            var nextEntries = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (Entry e in loaded.entries)
+                if (e != null && !string.IsNullOrEmpty(e.key) && !string.IsNullOrWhiteSpace(e.text))
+                    nextEntries[e.key] = e.text;
+
+            CurrentTranslation = new Translation(Entries, nextEntries);
+            try
+            {
+                _data = loaded;
+                _clean = clean;
+                Entries.Clear();
+                foreach (var pair in nextEntries) Entries[pair.Key] = pair.Value;
+                Aliases.Clear();
+                if (loaded.aliases != null)
+                    foreach (IdMap m in loaded.aliases)
+                        if (m != null && !string.IsNullOrEmpty(m.oldId) && !string.IsNullOrEmpty(m.newId))
+                            Aliases[m.oldId] = m.newId;
+                DisabledText.Clear();
+                if (loaded.disabledText != null)
+                    foreach (string disabled in loaded.disabledText)
+                        if (!string.IsNullOrEmpty(disabled)) DisabledText.Add(disabled);
+                Groups.Clear();
+                if (loaded.groups != null)
+                    foreach (Group g in loaded.groups)
+                        if (g != null && !string.IsNullOrEmpty(g.key) && g.lines != null)
+                            Groups[g.key] = g.lines;
+
+                PlayerPrefs.SetInt(LanguagePreference, clean ? 1 : 0);
+                PlayerPrefs.Save();
+                LanguageChanged?.Invoke();
+            }
+            finally
+            {
+                CurrentTranslation = null;
+            }
+            return true;
+        }
+
+        
 
         public static StoryScene[] StoryScenes
         {
@@ -348,7 +422,8 @@ namespace Gabagool.Writing
                 if ((!string.IsNullOrEmpty(id) && m.id == id) ||
                     (!string.IsNullOrEmpty(title) &&
                     (string.Equals(m.name, title, StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(m.originalName, title, StringComparison.OrdinalIgnoreCase))))
+                     string.Equals(m.originalName, title, StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(m.alternateName, title, StringComparison.OrdinalIgnoreCase))))
                     return m.id;
             }
             return null;

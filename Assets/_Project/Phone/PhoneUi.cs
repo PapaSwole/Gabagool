@@ -63,6 +63,7 @@ namespace Gabagool.Phone
         private Slider _musicSlider;
         private Slider _sfxSlider;
         private Text _qualityLabel;
+        private Text _languageLabel;
         private bool _built;
         private float _nextRefresh;
         private float _nextMarkerScan;
@@ -385,6 +386,20 @@ namespace Gabagool.Phone
                 PlayerPrefs.SetFloat(AudioVolumeKeys.Sfx, v);
             }, ref y);
 
+            var language = CreateButton(parent, "TextLanguage", PhoneLanguageText(), () =>
+            {
+                TextDB.SetClean(!TextDB.IsClean);
+                SyncLanguageLabel();
+            }, Card);
+            _languageLabel = language.GetComponentInChildren<Text>(true);
+            if (_languageLabel != null)
+            {
+                _languageLabel.resizeTextForBestFit = true;
+                _languageLabel.resizeTextMinSize = 10;
+                _languageLabel.resizeTextMaxSize = 14;
+            }
+            PlaceTop(language.GetComponent<RectTransform>(), ref y, 34f);
+
             var glance = CreateButton(parent, "GlanceToggle", TextDB.Get("settings_toggle_glance", "Toggle glance strip"), () =>
             {
                 PhoneHudGate.ShowGlanceStrip = !PhoneHudGate.ShowGlanceStrip;
@@ -448,9 +463,21 @@ namespace Gabagool.Phone
             y -= height + 6f;
         }
 
+        private static string PhoneLanguageText()
+        {
+            return TextDB.Get("settings_text_language", "Language: Uncensored / Clean") +
+                   " [" + (TextDB.IsClean ? "Clean" : "Uncensored") + "]";
+        }
+
+        private void SyncLanguageLabel()
+        {
+            if (_languageLabel != null) _languageLabel.text = PhoneLanguageText();
+        }
+
         private void SyncSettingsWidgets()
         {
             GameSettings.EnsureLoaded();
+            SyncLanguageLabel();
             if (_masterSlider != null)
                 _masterSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
             if (_musicSlider != null)
@@ -487,6 +514,7 @@ namespace Gabagool.Phone
 
         private void RefreshApp(PhoneFeed feed)
         {
+            SyncLanguageLabel();
             if (_qualityLabel != null)
                 _qualityLabel.text = TextDB.Get("settings_graphics", "Graphics") + "  ·  " +
                     QualityText(CityQualityPresets.Current.ToString());

@@ -74,12 +74,14 @@ namespace Gabagool.Writing
         private void OnEnable()
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
+            TextDB.LanguageChanged += OnLanguageChanged;
             Canvas.willRenderCanvases += BeforeCanvasRender;
         }
 
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            TextDB.LanguageChanged -= OnLanguageChanged;
             Canvas.willRenderCanvases -= BeforeCanvasRender;
         }
 

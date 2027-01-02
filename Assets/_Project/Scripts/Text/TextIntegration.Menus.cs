@@ -134,6 +134,7 @@ namespace Gabagool.Writing
         {
             if (settings == null) return;
             RectTransform root = SettingsRootField != null ? SettingsRootField.GetValue(settings) as RectTransform : null;
+            AddLanguageSetting(root);
             CollectMenu(root != null ? root : settings.transform);
         }
 

@@ -96,6 +96,36 @@ namespace Gabagool.Phone
                 if (Time.unscaledTime - _descriptions[i].Time > 3f) _descriptions.RemoveAt(i);
         }
 
+        public static PhoneFeed ActiveFeed => _active;
+
+        public void TranslateLanguage()
+        {
+            for (int i = 0; i < _notices.Count; i++)
+            {
+                PhoneNotice n = _notices[i];
+                n.Title = Gabagool.Writing.TextDB.TranslateCurrent(n.Title);
+                n.Body = Gabagool.Writing.TextDB.TranslateCurrent(n.Body);
+                _notices[i] = n;
+            }
+            for (int i = 0; i < _ledger.Count; i++)
+            {
+                PhoneLedgerEntry e = _ledger[i];
+                e.Label = Gabagool.Writing.TextDB.TranslateCurrent(e.Label);
+                _ledger[i] = e;
+            }
+            for (int i = 0; i < _descriptions.Count; i++)
+            {
+                TransactionDescription d = _descriptions[i];
+                d.Text = Gabagool.Writing.TextDB.TranslateCurrent(d.Text);
+                _descriptions[i] = d;
+            }
+            if (_hasToast)
+            {
+                _pendingToast.Title = Gabagool.Writing.TextDB.TranslateCurrent(_pendingToast.Title);
+                _pendingToast.Body = Gabagool.Writing.TextDB.TranslateCurrent(_pendingToast.Body);
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetActiveFeed() { _active = null; }
 
