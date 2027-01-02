@@ -74,6 +74,7 @@ namespace Gabagool.Casino
         {
             SlotMachineFactory.BuildVisuals(transform);
             CacheVisuals();
+            SlotMachineLabelVisuals.Install(this);
         }
 
         public void CacheVisuals()
