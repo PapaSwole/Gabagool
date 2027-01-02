@@ -1,0 +1,72 @@
+/* Fabio-bot-23 premium pause theme. UI Toolkit companion to the uGUI skin kit. */
+
+:root {
+    --pause-ink: rgb(11, 9, 8);
+    --pause-velvet: rgb(74, 16, 32);
+    --pause-leather: rgb(42, 26, 18);
+    --pause-gold: rgb(242, 199, 90);
+    --pause-gold-dim: rgb(184, 142, 46);
+    --pause-cream: rgb(246, 238, 219);
+    --pause-muted: rgb(184, 174, 154);
+    --pause-neon-pink: rgb(255, 61, 154);
+    --pause-neon-cyan: rgb(61, 224, 255);
+    --pause-danger: rgb(168, 42, 48);
+}
+
+.pause-backdrop {
+    background-color: rgba(8, 5, 10, 0.72);
+}
+
+.pause-card {
+    background-color: var(--pause-velvet);
+    border-color: var(--pause-gold);
+    border-width: 3px;
+    padding: 28px;
+}
+
+.pause-title {
+    color: var(--pause-gold);
+    font-size: 34px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.pause-subtitle {
+    color: var(--pause-muted);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+}
+
+.pause-button {
+    background-color: rgb(16, 11, 12);
+    border-color: var(--pause-gold);
+    border-width: 2px;
+    color: var(--pause-gold);
+    height: 52px;
+    transition-duration: 0.12s;
+    transition-property: background-color, scale, border-color;
+}
+
+.pause-button:hover {
+    background-color: rgb(42, 28, 14);
+    border-color: var(--pause-gold);
+    scale: 1.02 1.02;
+}
+
+.pause-button:active {
+    background-color: rgb(10, 8, 8);
+    scale: 0.98 0.98;
+}
+
+.pause-button-danger {
+    background-color: rgb(78, 18, 28);
+    border-color: rgb(220, 86, 86);
+    color: rgb(255, 196, 196);
+}
+
+.pause-header {
+    background-color: var(--pause-leather);
+    border-bottom-color: var(--pause-gold);
+    border-bottom-width: 2px;
+    color: var(--pause-cream);
+}
