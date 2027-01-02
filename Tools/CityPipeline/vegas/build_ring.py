@@ -16,6 +16,7 @@ from ring_cells import cell_of, meters_fit, palms_fit, ring_cell_set
 from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza
 
 ROOT = Path(__file__).resolve().parents[3]
+PIPELINE = Path(__file__).resolve().parents[1]
 ROAD_KEEP = {
     "motorway", "motorway_link", "primary", "primary_link", "secondary", "secondary_link",
     "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
@@ -476,6 +477,13 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
             mx, mz = (cx + 0.5) * cell, (cz + 0.5) * cell
             if in_ring(mx, mz, ring, proj, allowed) or any(b["cellX"] == cx and b["cellZ"] == cz for b in buildings):
                 kept.append((cx, cz))
+
+    if ring_id == "ring00":
+        import sys
+        if str(PIPELINE) not in sys.path:
+            sys.path.insert(0, str(PIPELINE))
+        from fabio_bot_15_downtown.select import tag_buildings
+        tag_buildings(buildings, ring_id)
 
     counts = {}
     for b in buildings:
