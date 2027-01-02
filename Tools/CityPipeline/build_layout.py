@@ -519,6 +519,12 @@ def build_layout(district_id: str, cache: Path) -> Path:
             continue
         deduped.append(b)
     buildings = sorted(deduped, key=lambda b: b["id"])
+    import sys
+    pipeline = Path(__file__).resolve().parent
+    if str(pipeline) not in sys.path:
+        sys.path.insert(0, str(pipeline))
+    from fabio_bot_17_residential.select import tag_buildings as tag_residential
+    tag_residential(buildings, "")
 
     # Fast travel: sidewalk beside the Fremont Street point closest to the district origin.
     if fremont_pts:
