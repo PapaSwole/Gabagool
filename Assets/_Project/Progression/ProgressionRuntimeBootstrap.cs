@@ -171,6 +171,7 @@ namespace Gabagool.Progression
             _prefab.SetActive(false);
             DontDestroyOnLoad(_prefab);
             _prefab.AddComponent<NetworkObject>();
+            Gabagool.Networking.RuntimeNetworkPrefabHash.Assign(_prefab, Gabagool.Networking.RuntimeNetworkPrefabHash.ProgressionHub);
             _prefab.AddComponent<ProgressionNetworkHub>();
         }
     }

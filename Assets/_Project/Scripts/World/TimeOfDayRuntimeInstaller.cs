@@ -198,6 +198,7 @@ namespace Gabagool.World
             if (_prefab != null) return;
 
             _prefab = TimeOfDayRigFactory.CreateRigGameObject();
+            Gabagool.Networking.RuntimeNetworkPrefabHash.Assign(_prefab, Gabagool.Networking.RuntimeNetworkPrefabHash.TimeOfDayRig);
             _prefab.name = "TimeOfDayNetworkPrefab";
             _prefab.SetActive(false);
             DontDestroyOnLoad(_prefab);

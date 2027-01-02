@@ -150,6 +150,7 @@ namespace Gabagool.PelicanMeals
             _prefab.SetActive(false);
             DontDestroyOnLoad(_prefab);
             _prefab.AddComponent<NetworkObject>();
+            Gabagool.Networking.RuntimeNetworkPrefabHash.Assign(_prefab, Gabagool.Networking.RuntimeNetworkPrefabHash.PelicanMeals);
             // Purchase point sits on the podium outside the front door so E inside the shop
             // is free for the Pelican stations.
             var purchase = new GameObject("PurchasePoint");

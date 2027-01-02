@@ -266,6 +266,7 @@ namespace Gabagool.Rivals
             {
                 _directorPrefab = new GameObject("RivalDirectorPrefab");
                 _directorPrefab.AddComponent<NetworkObject>();
+                Gabagool.Networking.RuntimeNetworkPrefabHash.Assign(_directorPrefab, Gabagool.Networking.RuntimeNetworkPrefabHash.RivalDirector);
                 _directorPrefab.AddComponent<RivalDirector>();
                 _directorPrefab.SetActive(false);
                 DontDestroyOnLoad(_directorPrefab);
@@ -275,6 +276,7 @@ namespace Gabagool.Rivals
             {
                 _agentPrefab = new GameObject("RivalAgentPrefab");
                 _agentPrefab.AddComponent<NetworkObject>();
+                Gabagool.Networking.RuntimeNetworkPrefabHash.Assign(_agentPrefab, Gabagool.Networking.RuntimeNetworkPrefabHash.RivalAgent);
                 var nt = _agentPrefab.AddComponent<NetworkTransform>();
                 nt.Interpolate = true;
                 _agentPrefab.AddComponent<RivalAgent>();
