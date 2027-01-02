@@ -37,10 +37,24 @@ def main() -> int:
         if req not in ids:
             fail("missing " + req)
     geo = data.get("georeference", {})
-    if geo.get("preferred_origin_lat") != 36.17005 or geo.get("preferred_origin_lon") != -115.14155:
-        fail("vegas.json origin not recorded")
-    if geo.get("fallback_origin_lat") != 36.1147:
-        fail("strip fallback missing")
+    origin_lat = geo.get("origin_lat", geo.get("preferred_origin_lat"))
+    origin_lon = geo.get("origin_lon", geo.get("preferred_origin_lon"))
+    if origin_lat != 36.17005 or origin_lon != -115.14155:
+        fail("Vegas origin must be Fremont Street 36.17005, -115.14155")
+    if geo.get("fallback_origin_lat") == 36.1147 or geo.get("origin_lat") == 36.1147:
+        fail("Strip anchor must not be the world origin")
+
+    # Coordinator sanity check: old Strip point is not world zero.
+    import math
+    lat_rad = 36.17005 * math.pi / 180.0
+    m_lat = 111132.92 - 559.82 * math.cos(2.0 * lat_rad) + 1.175 * math.cos(4.0 * lat_rad)
+    m_lon = 111412.84 * math.cos(lat_rad) - 93.5 * math.cos(3.0 * lat_rad)
+    check_x = ( -115.1728 - (-115.14155) ) * m_lon
+    check_z = ( 36.1147 - 36.17005 ) * m_lat
+    if abs(check_x - (-2811.556)) > 0.01 or abs(check_z - (-6141.754)) > 0.01:
+        fail(f"Strip check point projected to {check_x:.3f}, {check_z:.3f}")
+    else:
+        print(f"sanity Strip point world=({check_x:.3f}, {check_z:.3f})")
 
     for lm in data.get("landmarks", []):
         for key in ("id", "name", "prefab", "lat", "lon", "heading_deg", "footprint_m", "height_m", "clear_footprint_xz"):

@@ -8,8 +8,8 @@ namespace Gabagool.Landmarks.Vegas.SetB.Editor
     public static class VegasSetBGeoreference
     {
         public const string VegasJsonPath = "Tools/CityPipeline/city/vegas.json";
-        public const double FallbackLat = 36.1147;
-        public const double FallbackLon = -115.1728;
+        public const double OriginLat = 36.17005;
+        public const double OriginLon = -115.14155;
 
         public static Vector3 LatLonToWorld(double lat, double lon)
         {
@@ -24,16 +24,16 @@ namespace Gabagool.Landmarks.Vegas.SetB.Editor
 
         public static void ReadOrigin(out double lat, out double lon)
         {
-            lat = FallbackLat;
-            lon = FallbackLon;
+            lat = OriginLat;
+            lon = OriginLon;
             if (!File.Exists(VegasJsonPath))
             {
                 return;
             }
 
             string json = File.ReadAllText(VegasJsonPath);
-            lat = ReadNumber(json, "originLat", FallbackLat);
-            lon = ReadNumber(json, "originLon", FallbackLon);
+            lat = ReadNumber(json, "originLat", OriginLat);
+            lon = ReadNumber(json, "originLon", OriginLon);
         }
 
         static double ReadNumber(string json, string key, double fallback)

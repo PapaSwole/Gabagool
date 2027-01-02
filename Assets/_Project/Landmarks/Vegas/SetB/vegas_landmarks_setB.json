@@ -6,12 +6,18 @@
   "heading_convention": "compass_degrees_clockwise_from_north_of_local_+Z",
   "georeference": {
     "vegas_json": "Tools/CityPipeline/city/vegas.json",
-    "preferred_origin_name": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "origin_name": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "origin_lat": 36.17005,
+    "origin_lon": -115.14155,
     "preferred_origin_lat": 36.17005,
     "preferred_origin_lon": -115.14155,
-    "fallback_origin_name": "Las Vegas Strip",
-    "fallback_origin_lat": 36.1147,
-    "fallback_origin_lon": -115.1728,
+    "sanity_check": {
+      "lat": 36.1147,
+      "lon": -115.1728,
+      "world_x": -2811.556,
+      "world_z": -6141.754,
+      "note": "Former Strip point. It is not the world origin."
+    },
     "axis": "+X east, +Y up, +Z north",
     "meters_per_unit": 1,
     "projection": "equirectangular_local_tangent",
@@ -32,9 +38,9 @@
       },
       "height_m": 109.0,
       "lod_tris": {
-        "lod0": 202,
-        "lod1": 96,
-        "lod2": 60
+        "lod0": 2175,
+        "lod1": 980,
+        "lod2": 884
       },
       "clear_footprint_xz": [
         [
@@ -53,7 +59,8 @@
           -100,
           140
         ]
-      ]
+      ],
+      "impostor": "Assets/_Project/Landmarks/Vegas/SetB/Textures/Impostors/VG_Luxor_impostor.png"
     },
     {
       "id": "new_york_new_york",
@@ -69,9 +76,9 @@
       },
       "height_m": 161.0,
       "lod_tris": {
-        "lod0": 1310,
-        "lod1": 326,
-        "lod2": 194
+        "lod0": 8763,
+        "lod1": 2847,
+        "lod2": 1634
       },
       "clear_footprint_xz": [
         [
@@ -90,7 +97,8 @@
           -105,
           70
         ]
-      ]
+      ],
+      "impostor": "Assets/_Project/Landmarks/Vegas/SetB/Textures/Impostors/VG_NewYorkNewYork_impostor.png"
     },
     {
       "id": "fremont_street_experience",
@@ -106,9 +114,9 @@
       },
       "height_m": 27.4,
       "lod_tris": {
-        "lod0": 2016,
-        "lod1": 1584,
-        "lod2": 600
+        "lod0": 17983,
+        "lod1": 16351,
+        "lod2": 1731
       },
       "clear_footprint_xz": [
         [
@@ -127,7 +135,8 @@
           -16,
           209.5
         ]
-      ]
+      ],
+      "impostor": "Assets/_Project/Landmarks/Vegas/SetB/Textures/Impostors/VG_FremontCanopy_impostor.png"
     },
     {
       "id": "allegiant_stadium",
@@ -143,9 +152,9 @@
       },
       "height_m": 69.0,
       "lod_tris": {
-        "lod0": 324,
-        "lod1": 160,
-        "lod2": 64
+        "lod0": 876,
+        "lod1": 668,
+        "lod2": 90
       },
       "clear_footprint_xz": [
         [
@@ -164,7 +173,8 @@
           -128,
           143
         ]
-      ]
+      ],
+      "impostor": "Assets/_Project/Landmarks/Vegas/SetB/Textures/Impostors/VG_AllegiantStadium_impostor.png"
     },
     {
       "id": "neon_museum_boneyard",
@@ -180,9 +190,9 @@
       },
       "height_m": 16.0,
       "lod_tris": {
-        "lod0": 672,
-        "lod1": 264,
-        "lod2": 168
+        "lod0": 12288,
+        "lod1": 190,
+        "lod2": 92
       },
       "clear_footprint_xz": [
         [
@@ -201,7 +211,8 @@
           -48,
           60
         ]
-      ]
+      ],
+      "impostor": "Assets/_Project/Landmarks/Vegas/SetB/Textures/Impostors/VG_NeonMuseum_impostor.png"
     },
     {
       "id": "caesars_palace_frontage",
@@ -217,9 +228,9 @@
       },
       "height_m": 28.0,
       "lod_tris": {
-        "lod0": 822,
-        "lod1": 324,
-        "lod2": 36
+        "lod0": 3015,
+        "lod1": 2144,
+        "lod2": 1976
       },
       "clear_footprint_xz": [
         [
@@ -238,7 +249,8 @@
           -90,
           40
         ]
-      ]
+      ],
+      "impostor": "Assets/_Project/Landmarks/Vegas/SetB/Textures/Impostors/VG_CaesarsFrontage_impostor.png"
     }
   ]
 }
