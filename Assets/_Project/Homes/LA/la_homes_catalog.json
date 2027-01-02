@@ -1,0 +1,597 @@
+{
+  "id": "la_homes_set_a",
+  "displayName": "Los Angeles Tycoon Homes \u2014 Set A houses",
+  "owner": "MeatYourMaker",
+  "units": "meters",
+  "axes": "+X east, +Y up, +Z north",
+  "pivot": "lot center at ground Y=0; front door on local -Z",
+  "georeferenceHint": {
+    "anchorName": "Pershing Square",
+    "lat": 34.0483,
+    "lon": -118.2517,
+    "crs": "WGS84 local tangent plane",
+    "axes": "+X east, +Z north, +Y up",
+    "metersPerUnit": 1,
+    "cellSizeMeters": 128,
+    "note": "Match Tools/CityPipeline/city/la.json. Design map pixels are labels only."
+  },
+  "placement": {
+    "prefabRoot": "Assets/_Project/Homes/LA/Houses/Prefabs",
+    "definitionRoot": "Assets/_Project/Homes/LA/Houses/Definitions",
+    "entryMarker": "Entry_FrontDoor / LaHomeEntryMarker, outward = local +Z of marker (house local -Z)",
+    "lotFootprint": "LotFootprint / LaHomeLotMarker widthMeters x depthMeters",
+    "dataComponent": "LaHomeInstance",
+    "interiorCulling": "LaHomeInteriorCuller + LaHomeInteriorCullDirector; interiors start disabled"
+  },
+  "setB": {
+    "ownerFolder": "Assets/_Project/Homes/LA/SetB",
+    "styles": [
+      "hollywood_hills_estate",
+      "westside_condo",
+      "koreatown_apartment"
+    ],
+    "note": "Set B is owned by another helper. This catalog covers set A houses only."
+  },
+  "styles": {
+    "spanish_colonial_revival": {
+      "displayName": "Spanish Colonial Revival",
+      "kind": "single_family",
+      "prefabs": [
+        "Home_Spanish_A",
+        "Home_Spanish_B"
+      ]
+    },
+    "craftsman_bungalow": {
+      "displayName": "Craftsman bungalow",
+      "kind": "single_family",
+      "prefabs": [
+        "Home_Craftsman_A",
+        "Home_Craftsman_B"
+      ]
+    },
+    "mid_century_modern": {
+      "displayName": "Mid-century modern",
+      "kind": "single_family",
+      "prefabs": [
+        "Home_MidCentury_A",
+        "Home_MidCentury_B"
+      ]
+    }
+  },
+  "neighborhoods": {
+    "hollywood_hills": {
+      "displayName": "Hollywood Hills",
+      "mapPin": "Buy/Rent Hillside Homes",
+      "setAStyles": [
+        "mid_century_modern"
+      ],
+      "poiId": "la.poi.hollywood_hills",
+      "region": "R1",
+      "lat": 34.118,
+      "lon": -118.35,
+      "catalogRef": "neighborhood:hollywood_hills",
+      "buyable": true,
+      "rentable": true
+    },
+    "bel_air_estates": {
+      "displayName": "Bel Air Estates",
+      "mapPin": "Buy/Rent Luxury Mansions",
+      "setAStyles": [
+        "spanish_colonial_revival"
+      ],
+      "poiId": "la.poi.bel_air_estates",
+      "region": "R6",
+      "lat": 34.083,
+      "lon": -118.449,
+      "catalogRef": "neighborhood:bel_air_estates",
+      "buyable": true,
+      "rentable": true
+    },
+    "studio_city_valley": {
+      "displayName": "Studio City / Valley",
+      "mapPin": "Buy/Rent Suburban Homes",
+      "setAStyles": [
+        "spanish_colonial_revival",
+        "mid_century_modern"
+      ],
+      "poiId": "la.poi.studio_city_valley",
+      "region": "R8",
+      "lat": 34.143,
+      "lon": -118.387,
+      "catalogRef": "neighborhood:studio_city_valley",
+      "buyable": true,
+      "rentable": true
+    },
+    "eagle_rock_atwater": {
+      "displayName": "Eagle Rock / Atwater",
+      "mapPin": "Buy/Rent Neighborhood Homes",
+      "setAStyles": [
+        "craftsman_bungalow",
+        "spanish_colonial_revival"
+      ],
+      "poiId": "la.poi.eagle_rock_atwater",
+      "region": "R3",
+      "lat": 34.139,
+      "lon": -118.214,
+      "catalogRef": "neighborhood:eagle_rock_atwater",
+      "buyable": true,
+      "rentable": true
+    },
+    "echo_park": {
+      "displayName": "Echo Park",
+      "mapPin": "Buy/Rent Craftsman Homes",
+      "setAStyles": [
+        "craftsman_bungalow"
+      ],
+      "poiId": "la.poi.echo_park",
+      "region": "R3",
+      "lat": 34.0782,
+      "lon": -118.2606,
+      "catalogRef": "neighborhood:echo_park",
+      "buyable": true,
+      "rentable": true
+    },
+    "pacific_palisades": {
+      "displayName": "Pacific Palisades",
+      "mapPin": "Buy/Rent Coastal Villas",
+      "setAStyles": [
+        "mid_century_modern"
+      ],
+      "poiId": "la.poi.pacific_palisades",
+      "region": "R6",
+      "lat": 34.045,
+      "lon": -118.526,
+      "catalogRef": "neighborhood:pacific_palisades",
+      "buyable": true,
+      "rentable": true
+    },
+    "santa_monica_homes": {
+      "displayName": "Santa Monica Homes",
+      "mapPin": "Buy/Rent Beach Houses & Condos",
+      "setAStyles": [
+        "mid_century_modern"
+      ],
+      "poiId": "la.poi.santa_monica_homes",
+      "region": "R6",
+      "lat": 34.0195,
+      "lon": -118.4912,
+      "catalogRef": "neighborhood:santa_monica_homes",
+      "buyable": true,
+      "rentable": true
+    },
+    "mar_vista_palms": {
+      "displayName": "Mar Vista / Palms",
+      "mapPin": "Buy/Rent Houses & Duplexes",
+      "setAStyles": [
+        "craftsman_bungalow",
+        "spanish_colonial_revival",
+        "mid_century_modern"
+      ],
+      "poiId": "la.poi.mar_vista_palms",
+      "region": "R6",
+      "lat": 34.003,
+      "lon": -118.43,
+      "catalogRef": "neighborhood:mar_vista_palms",
+      "buyable": true,
+      "rentable": true
+    },
+    "mid_city": {
+      "displayName": "Mid-City",
+      "mapPin": "Buy/Rent Apartments & Bungalows",
+      "setAStyles": [
+        "craftsman_bungalow"
+      ],
+      "poiId": "la.poi.mid_city",
+      "region": "R2",
+      "lat": 34.041,
+      "lon": -118.34,
+      "catalogRef": "neighborhood:mid_city",
+      "buyable": true,
+      "rentable": true
+    },
+    "boyle_heights": {
+      "displayName": "Boyle Heights",
+      "mapPin": "Buy/Rent Family Homes",
+      "setAStyles": [
+        "spanish_colonial_revival"
+      ],
+      "poiId": "la.poi.boyle_heights",
+      "region": "R4",
+      "lat": 34.0339,
+      "lon": -118.205,
+      "catalogRef": "neighborhood:boyle_heights",
+      "buyable": true,
+      "rentable": true
+    },
+    "view_park_baldwin": {
+      "displayName": "View Park / Baldwin",
+      "mapPin": "Buy/Rent Suburban Homes",
+      "setAStyles": [
+        "spanish_colonial_revival",
+        "mid_century_modern"
+      ],
+      "poiId": "la.poi.view_park_baldwin",
+      "region": "R5",
+      "lat": 33.993,
+      "lon": -118.348,
+      "catalogRef": "neighborhood:view_park_baldwin",
+      "buyable": true,
+      "rentable": true
+    },
+    "inglewood_south_bay": {
+      "displayName": "Inglewood / South Bay",
+      "mapPin": "Buy/Rent Homes & Townhomes",
+      "setAStyles": [
+        "craftsman_bungalow"
+      ],
+      "poiId": "la.poi.inglewood_south_bay",
+      "region": "R7",
+      "lat": 33.9617,
+      "lon": -118.3531,
+      "catalogRef": "neighborhood:inglewood_south_bay",
+      "buyable": true,
+      "rentable": true
+    }
+  },
+  "mapPins": [
+    {
+      "id": "studio_city_valley",
+      "poiId": "la.poi.studio_city_valley",
+      "key": "H",
+      "label": "STUDIO CITY / VALLEY",
+      "region": "R8",
+      "lat": 34.143,
+      "lon": -118.387,
+      "approxPx": [
+        2313,
+        157
+      ],
+      "catalogRef": "neighborhood:studio_city_valley"
+    },
+    {
+      "id": "eagle_rock_atwater",
+      "poiId": "la.poi.eagle_rock_atwater",
+      "key": "H",
+      "label": "EAGLE ROCK / ATWATER",
+      "region": "R3",
+      "lat": 34.139,
+      "lon": -118.214,
+      "approxPx": [
+        4081,
+        686
+      ],
+      "catalogRef": "neighborhood:eagle_rock_atwater"
+    },
+    {
+      "id": "hollywood_hills",
+      "poiId": "la.poi.hollywood_hills",
+      "key": "H",
+      "label": "HOLLYWOOD HILLS",
+      "region": "R1",
+      "lat": 34.118,
+      "lon": -118.35,
+      "approxPx": [
+        2232,
+        709
+      ],
+      "catalogRef": "neighborhood:hollywood_hills"
+    },
+    {
+      "id": "bel_air_estates",
+      "poiId": "la.poi.bel_air_estates",
+      "key": "H",
+      "label": "BEL AIR ESTATES",
+      "region": "R6",
+      "lat": 34.083,
+      "lon": -118.449,
+      "approxPx": [
+        1442,
+        770
+      ],
+      "catalogRef": "neighborhood:bel_air_estates"
+    },
+    {
+      "id": "echo_park",
+      "poiId": "la.poi.echo_park",
+      "key": "H",
+      "label": "ECHO PARK",
+      "region": "R3",
+      "lat": 34.0782,
+      "lon": -118.2606,
+      "approxPx": [
+        3346,
+        1105
+      ],
+      "catalogRef": "neighborhood:echo_park"
+    },
+    {
+      "id": "pacific_palisades",
+      "poiId": "la.poi.pacific_palisades",
+      "key": "H",
+      "label": "PACIFIC PALISADES",
+      "region": "R6",
+      "lat": 34.045,
+      "lon": -118.526,
+      "approxPx": [
+        626,
+        1321
+      ],
+      "catalogRef": "neighborhood:pacific_palisades"
+    },
+    {
+      "id": "boyle_heights",
+      "poiId": "la.poi.boyle_heights",
+      "key": "H",
+      "label": "BOYLE HEIGHTS",
+      "region": "R4",
+      "lat": 34.0339,
+      "lon": -118.205,
+      "approxPx": [
+        4271,
+        1463
+      ],
+      "catalogRef": "neighborhood:boyle_heights"
+    },
+    {
+      "id": "santa_monica_homes",
+      "poiId": "la.poi.santa_monica_homes",
+      "key": "H",
+      "label": "SANTA MONICA HOMES",
+      "region": "R6",
+      "lat": 34.0195,
+      "lon": -118.4912,
+      "approxPx": [
+        1007,
+        1596
+      ],
+      "catalogRef": "neighborhood:santa_monica_homes"
+    },
+    {
+      "id": "mid_city",
+      "poiId": "la.poi.mid_city",
+      "key": "H",
+      "label": "MID-CITY",
+      "region": "R2",
+      "lat": 34.041,
+      "lon": -118.34,
+      "approxPx": [
+        2313,
+        1718
+      ],
+      "catalogRef": "neighborhood:mid_city"
+    },
+    {
+      "id": "mar_vista_palms",
+      "poiId": "la.poi.mar_vista_palms",
+      "key": "H",
+      "label": "MAR VISTA / PALMS",
+      "region": "R6",
+      "lat": 34.003,
+      "lon": -118.43,
+      "approxPx": [
+        1443,
+        1904
+      ],
+      "catalogRef": "neighborhood:mar_vista_palms"
+    },
+    {
+      "id": "view_park_baldwin",
+      "poiId": "la.poi.view_park_baldwin",
+      "key": "H",
+      "label": "VIEW PARK / BALDWIN",
+      "region": "R5",
+      "lat": 33.993,
+      "lon": -118.348,
+      "approxPx": [
+        2332,
+        2284
+      ],
+      "catalogRef": "neighborhood:view_park_baldwin"
+    },
+    {
+      "id": "inglewood_south_bay",
+      "poiId": "la.poi.inglewood_south_bay",
+      "key": "H",
+      "label": "INGLEWOOD / SOUTH BAY",
+      "region": "R7",
+      "lat": 33.9617,
+      "lon": -118.3531,
+      "approxPx": [
+        2477,
+        2880
+      ],
+      "catalogRef": "neighborhood:inglewood_south_bay"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "Home_Spanish_A",
+      "displayName": "Casa Adobe",
+      "style": "spanish_colonial_revival",
+      "variant": 0,
+      "prefab": "Assets/_Project/Homes/LA/Houses/Prefabs/Home_Spanish_A.prefab",
+      "definition": "Assets/_Project/Homes/LA/Houses/Definitions/Home_Spanish_A.asset",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "stories": 1,
+      "sqm": 112,
+      "suggestedBuyPrice": 24000,
+      "suggestedMonthlyRent": 420,
+      "canBuy": true,
+      "canRent": true,
+      "neighborhoods": [
+        "boyle_heights",
+        "view_park_baldwin",
+        "studio_city_valley",
+        "eagle_rock_atwater",
+        "mar_vista_palms"
+      ],
+      "lodTriangles": {
+        "lod0": 212,
+        "lod1": 90,
+        "lod2": 24,
+        "interior": 348
+      },
+      "meshRoot": "Assets/_Project/Homes/LA/Houses/Meshes"
+    },
+    {
+      "id": "Home_Spanish_B",
+      "displayName": "Casa Patio",
+      "style": "spanish_colonial_revival",
+      "variant": 1,
+      "prefab": "Assets/_Project/Homes/LA/Houses/Prefabs/Home_Spanish_B.prefab",
+      "definition": "Assets/_Project/Homes/LA/Houses/Definitions/Home_Spanish_B.asset",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "stories": 2,
+      "sqm": 168,
+      "suggestedBuyPrice": 36000,
+      "suggestedMonthlyRent": 580,
+      "canBuy": true,
+      "canRent": true,
+      "neighborhoods": [
+        "boyle_heights",
+        "view_park_baldwin",
+        "studio_city_valley",
+        "eagle_rock_atwater",
+        "bel_air_estates"
+      ],
+      "lodTriangles": {
+        "lod0": 228,
+        "lod1": 90,
+        "lod2": 24,
+        "interior": 648
+      },
+      "meshRoot": "Assets/_Project/Homes/LA/Houses/Meshes"
+    },
+    {
+      "id": "Home_Craftsman_A",
+      "displayName": "Echo Court Bungalow",
+      "style": "craftsman_bungalow",
+      "variant": 0,
+      "prefab": "Assets/_Project/Homes/LA/Houses/Prefabs/Home_Craftsman_A.prefab",
+      "definition": "Assets/_Project/Homes/LA/Houses/Definitions/Home_Craftsman_A.asset",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "stories": 1,
+      "sqm": 96,
+      "suggestedBuyPrice": 22000,
+      "suggestedMonthlyRent": 390,
+      "canBuy": true,
+      "canRent": true,
+      "neighborhoods": [
+        "echo_park",
+        "eagle_rock_atwater",
+        "mar_vista_palms",
+        "mid_city",
+        "inglewood_south_bay"
+      ],
+      "lodTriangles": {
+        "lod0": 174,
+        "lod1": 102,
+        "lod2": 24,
+        "interior": 348
+      },
+      "meshRoot": "Assets/_Project/Homes/LA/Houses/Meshes"
+    },
+    {
+      "id": "Home_Craftsman_B",
+      "displayName": "Highland Craftsman",
+      "style": "craftsman_bungalow",
+      "variant": 1,
+      "prefab": "Assets/_Project/Homes/LA/Houses/Prefabs/Home_Craftsman_B.prefab",
+      "definition": "Assets/_Project/Homes/LA/Houses/Definitions/Home_Craftsman_B.asset",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "stories": 1,
+      "sqm": 128,
+      "suggestedBuyPrice": 31000,
+      "suggestedMonthlyRent": 510,
+      "canBuy": true,
+      "canRent": true,
+      "neighborhoods": [
+        "echo_park",
+        "eagle_rock_atwater",
+        "mar_vista_palms",
+        "mid_city",
+        "inglewood_south_bay"
+      ],
+      "lodTriangles": {
+        "lod0": 180,
+        "lod1": 90,
+        "lod2": 24,
+        "interior": 384
+      },
+      "meshRoot": "Assets/_Project/Homes/LA/Houses/Meshes"
+    },
+    {
+      "id": "Home_MidCentury_A",
+      "displayName": "Canyon Post-and-Beam",
+      "style": "mid_century_modern",
+      "variant": 0,
+      "prefab": "Assets/_Project/Homes/LA/Houses/Prefabs/Home_MidCentury_A.prefab",
+      "definition": "Assets/_Project/Homes/LA/Houses/Definitions/Home_MidCentury_A.asset",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "stories": 1,
+      "sqm": 122,
+      "suggestedBuyPrice": 42000,
+      "suggestedMonthlyRent": 640,
+      "canBuy": true,
+      "canRent": true,
+      "neighborhoods": [
+        "hollywood_hills",
+        "pacific_palisades",
+        "studio_city_valley",
+        "santa_monica_homes",
+        "view_park_baldwin"
+      ],
+      "lodTriangles": {
+        "lod0": 156,
+        "lod1": 96,
+        "lod2": 24,
+        "interior": 348
+      },
+      "meshRoot": "Assets/_Project/Homes/LA/Houses/Meshes"
+    },
+    {
+      "id": "Home_MidCentury_B",
+      "displayName": "Palms L-Plan",
+      "style": "mid_century_modern",
+      "variant": 1,
+      "prefab": "Assets/_Project/Homes/LA/Houses/Prefabs/Home_MidCentury_B.prefab",
+      "definition": "Assets/_Project/Homes/LA/Houses/Definitions/Home_MidCentury_B.asset",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "stories": 1,
+      "sqm": 168,
+      "suggestedBuyPrice": 54000,
+      "suggestedMonthlyRent": 780,
+      "canBuy": true,
+      "canRent": true,
+      "neighborhoods": [
+        "hollywood_hills",
+        "pacific_palisades",
+        "studio_city_valley",
+        "santa_monica_homes",
+        "mar_vista_palms"
+      ],
+      "lodTriangles": {
+        "lod0": 156,
+        "lod1": 108,
+        "lod2": 36,
+        "interior": 384
+      },
+      "meshRoot": "Assets/_Project/Homes/LA/Houses/Meshes"
+    }
+  ],
+  "homesCatalog": "Assets/_Project/Homes/LA/",
+  "coordinator": {
+    "branch": "cursor/la-city-pipeline",
+    "cityConfig": "Tools/CityPipeline/city/la.json",
+    "georeference": "Assets/_Project/City/Data/la/la_georeference.json",
+    "poiManifest": "Assets/_Project/City/Data/la/la_poi_manifest.json",
+    "catalogRefFormat": "neighborhood:<id>",
+    "placeFrom": "WGS84 via la.json, not design-map pixels"
+  }
+}

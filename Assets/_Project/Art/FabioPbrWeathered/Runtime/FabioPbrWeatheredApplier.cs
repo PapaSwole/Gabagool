@@ -33,7 +33,14 @@ namespace Gabagool.Art.FabioPbrWeathered
             }
             if (_hooked) return;
             SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
             _hooked = true;
+        }
+
+        static void OnSceneUnloaded(Scene scene)
+        {
+            if (scene.IsValid())
+                _doneScenes.Remove((scene.path ?? "") + "|" + (scene.name ?? ""));
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -49,7 +56,7 @@ namespace Gabagool.Art.FabioPbrWeathered
         {
             ApplyToScene(scene);
             EnsureRunner();
-            if (_runner != null) _runner.StartCoroutine(_runner.ReapplySoon());
+            if (_runner != null) _runner.StartCoroutine(_runner.ReapplySceneSoon(scene.name));
         }
 
         static void EnsureRunner()
@@ -64,9 +71,19 @@ namespace Gabagool.Art.FabioPbrWeathered
         IEnumerator ReapplySoon()
         {
             yield return null;
-            _doneScenes.Clear();
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 ApplyToScene(SceneManager.GetSceneAt(i));
+        }
+
+        IEnumerator ReapplySceneSoon(string sceneName)
+        {
+            yield return null;
+            Scene scene = SceneManager.GetSceneByName(sceneName);
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                _doneScenes.Remove((scene.path ?? "") + "|" + (scene.name ?? ""));
+                ApplyToScene(scene);
+            }
         }
 
         static FabioPbrWeatheredLibrary LoadLibrary()

@@ -16,7 +16,7 @@ namespace Gabagool.Casino
     /// </summary>
     public class SlotMachine : NetworkBehaviour
     {
-        public const float DefaultInteractRange = 1.5f;
+        public const float DefaultInteractRange = 2.5f;
         public const int DefaultBet = 10;
 
         [Header("Rules")]
@@ -411,7 +411,7 @@ namespace Gabagool.Casino
 
         private void PlayClip(AudioClip clip)
         {
-            if (clip == null) return;
+            if (clip == null || Gabagool.Audio.GameSoundManager.Active) return;
             if (_audio == null) _audio = GetComponent<AudioSource>();
             if (_audio == null) return;
             _audio.PlayOneShot(clip);

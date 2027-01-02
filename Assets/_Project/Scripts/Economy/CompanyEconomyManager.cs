@@ -132,6 +132,7 @@ namespace Gabagool.Economy
                     if (owner >= 0 && owner < _companyCash.Count)
                     {
                         Credit(owner, CustomerVisitPayout);
+                        IncomeSoundRpc(owner);
                         Debug.Log($"[Gabagool][Economy] CustomerVisitPayout buildingId={buildingId} owner={owner} payout={CustomerVisitPayout} newCash={_companyCash[owner]}");
                     }
                     break;
@@ -197,8 +198,15 @@ namespace Gabagool.Economy
                     _incomeTickCount[companyId] = _incomeTickCount[companyId] + 1;
                 int newCash = _companyCash[companyId] + payout;
                 _companyCash[companyId] = newCash;
+                IncomeSoundRpc(companyId);
                 Debug.Log($"[Gabagool][Economy] IncomeTick companyId={companyId} payout={payout} owned={counts[companyId]} newCash={newCash} earnedExact={earned[companyId]:F3}");
             }
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void IncomeSoundRpc(int companyId)
+        {
+            Gabagool.Audio.GameSoundManager.NotifyIncome(companyId);
         }
 
         public int GetCash(int companyId)

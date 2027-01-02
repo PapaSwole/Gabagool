@@ -31,8 +31,15 @@ namespace Gabagool.City
         [Min(32f)] public float alwaysOnRadiusMeters = 160f;
         [Min(0f)] public float frustumMarginMeters = 24f;
         [Min(0f)] public float unloadDelaySeconds = 1.5f;
+        [Range(0f, 1f)] public float forwardBias = 0.45f;
+        [Min(0f)] public float forwardBiasMeters = 160f;
         public float cellBoundsMinY = -20f;
         public float cellBoundsMaxY = 120f;
+
+        [Header("Spawn")]
+        public bool pinSpawnCells = true;
+        [Min(64f)] public float spawnPinRadiusMeters = 192f;
+        public Vector3 downtownPlaza = new Vector3(-61.299f, 0f, -15.005f);
 
         [Header("Budget")]
         [Min(1)] public int maxLoadStartsPerFrame = 1;
@@ -52,6 +59,8 @@ namespace Gabagool.City
         public int CatalogCellCount => _cells.Count;
         public float UnloadRadiusMeters => loadRadiusMeters + Mathf.Max(0f, hysteresisMeters);
         public bool StreamingEnabled { get; private set; } = true;
+        public bool LoadEntireCatalog { get; private set; }
+        public bool SpawnHold { get; private set; } = true;
 
         public event Action<string> CellLoaded;
         public event Action<string> CellUnloaded;
@@ -92,8 +101,11 @@ namespace Gabagool.City
             }
 
             Instance = this;
+            CityStreamingFlags.EnsureRead();
             LoadCatalog();
             SyncLoadedScenesFromWorld();
+            if (CityStreamingFlags.NoStreaming)
+                SetStreamingEnabled(false);
         }
 
         private void OnDestroy()
@@ -104,8 +116,15 @@ namespace Gabagool.City
 
         private void Update()
         {
-            if (!_catalogReady || !StreamingEnabled)
+            if (!_catalogReady)
                 return;
+
+            if (!StreamingEnabled)
+            {
+                if (LoadEntireCatalog)
+                    PumpLoads();
+                return;
+            }
 
             PumpLoads();
             PumpUnloads();
@@ -121,6 +140,24 @@ namespace Gabagool.City
         public void SetStreamingEnabled(bool enabled)
         {
             StreamingEnabled = enabled;
+            LoadEntireCatalog = !enabled;
+            if (LoadEntireCatalog)
+                QueueEntireCatalog();
+            else
+                ForceRefresh();
+        }
+
+        public void SetSpawnHold(bool hold)
+        {
+            if (SpawnHold == hold)
+                return;
+            SpawnHold = hold;
+            ForceRefresh();
+        }
+
+        public bool HasCatalogCell(string sceneName)
+        {
+            return !string.IsNullOrEmpty(sceneName) && _cellsByScene.ContainsKey(sceneName);
         }
 
         public void SetLoadRadius(float meters)
@@ -267,10 +304,18 @@ namespace Gabagool.City
             float alwaysOnUnloadSq = (alwaysOn + Mathf.Max(0f, hysteresisMeters)) * (alwaysOn + Mathf.Max(0f, hysteresisMeters));
             Camera viewCamera = viewAwareStreaming ? FindViewCamera() : null;
             bool haveFrustum = false;
+            Vector3 viewForward = Vector3.forward;
+            Vector3 viewOrigin = Vector3.zero;
             if (viewCamera != null)
             {
                 GeometryUtility.CalculateFrustumPlanes(viewCamera, _frustumPlanes);
                 haveFrustum = true;
+                viewForward = viewCamera.transform.forward;
+                viewForward.y = 0f;
+                if (viewForward.sqrMagnitude < 0.0001f)
+                    viewForward = Vector3.forward;
+                viewForward.Normalize();
+                viewOrigin = viewCamera.transform.position;
             }
 
             for (int i = 0; i < _cells.Count; i++)
@@ -287,14 +332,30 @@ namespace Gabagool.City
                 bool loaded = _loadedCells.Contains(cell.sceneName);
                 bool nearPlayer = _focusPoints.Count > 0 && (loaded ? bestSq <= alwaysOnUnloadSq : bestSq <= alwaysOnSq);
                 bool inView = false;
-                if (haveFrustum && _focusPoints.Count > 0 && (loaded ? bestSq <= unloadSq : bestSq <= loadSq))
+                float biasedLoadSq = loadSq;
+                float biasedUnloadSq = unloadSq;
+                if (haveFrustum)
+                {
+                    float bias = ForwardBiasMeters(cell, viewOrigin, viewForward);
+                    float load = loadRadiusMeters + bias;
+                    float unload = UnloadRadiusMeters + bias;
+                    biasedLoadSq = load * load;
+                    biasedUnloadSq = unload * unload;
+                }
+
+                if (haveFrustum && _focusPoints.Count > 0 && (loaded ? bestSq <= biasedUnloadSq : bestSq <= biasedLoadSq))
                     inView = CellIntersectsFrustum(cell, frustumMarginMeters);
+
+                bool spawnPinned = pinSpawnCells && SpawnHold &&
+                    cell.DistanceSqXZ(downtownPlaza) <= spawnPinRadiusMeters * spawnPinRadiusMeters;
 
                 bool wanted;
                 if (!viewAwareStreaming || !haveFrustum)
                     wanted = _focusPoints.Count > 0 && (loaded ? bestSq <= unloadSq : bestSq <= loadSq);
                 else
                     wanted = nearPlayer || inView;
+                if (spawnPinned)
+                    wanted = true;
 
                 if (!wanted)
                     continue;
@@ -304,7 +365,11 @@ namespace Gabagool.City
                 _unwantedSince.Remove(cell.sceneName);
                 if (!loaded && !_inFlightLoads.ContainsKey(cell.sceneName))
                 {
-                    float priority = inView ? bestSq : bestSq + 1000000f;
+                    float priority = bestSq;
+                    if (spawnPinned)
+                        priority -= 10000000f;
+                    else if (inView)
+                        priority -= 1000000f;
                     _candidates.Add(new Candidate { SceneName = cell.sceneName, DistanceSq = priority });
                 }
             }
@@ -427,6 +492,8 @@ namespace Gabagool.City
         {
             _focusPoints.Clear();
             bool serverOrStandalone = IsServerOrStandalone();
+            if (pinSpawnCells && SpawnHold)
+                AddFocus(downtownPlaza);
 
             for (int i = _registeredAnchors.Count - 1; i >= 0; i--)
             {
@@ -452,7 +519,9 @@ namespace Gabagool.City
                 AddFocus(marker.transform.position);
             }
 
-            if (autoFindPlayers)
+            if (autoFindPlayers && _registeredAnchors.Count == 0)
+                CollectPlayerFocus(serverOrStandalone);
+            else if (autoFindPlayers && _focusPoints.Count == 0)
                 CollectPlayerFocus(serverOrStandalone);
 
             if (autoFindCameras)
@@ -541,6 +610,53 @@ namespace Gabagool.City
             if (network == null || !network.IsListening)
                 return true;
             return network.IsServer;
+        }
+
+        private float ForwardBiasMeters(CityStreamingCell cell, Vector3 origin, Vector3 forward)
+        {
+            Vector3 center = new Vector3((cell.minX + cell.maxX) * 0.5f, 0f, (cell.minZ + cell.maxZ) * 0.5f);
+            Vector3 toCell = center - origin;
+            toCell.y = 0f;
+            if (toCell.sqrMagnitude < 0.01f)
+                return forwardBiasMeters * forwardBias;
+            float facing = Vector3.Dot(toCell.normalized, forward);
+            if (facing <= 0f)
+                return 0f;
+            return facing * forwardBias * forwardBiasMeters;
+        }
+
+        private void QueueEntireCatalog()
+        {
+            _loadQueue.Clear();
+            _unloadQueue.Clear();
+            if (loadDistrictShells)
+            {
+                foreach (var pair in _districts)
+                {
+                    CityStreamingDistrict district = pair.Value;
+                    if (district == null || string.IsNullOrEmpty(district.districtSceneName))
+                        continue;
+                    if (_loadedShells.Contains(district.districtSceneName))
+                        continue;
+                    if (!Application.CanStreamedLevelBeLoaded(district.districtSceneName))
+                        continue;
+                    _loadQueue.Add(district.districtSceneName);
+                }
+            }
+
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                string sceneName = _cells[i].sceneName;
+                if (_loadedCells.Contains(sceneName) || _inFlightLoads.ContainsKey(sceneName))
+                    continue;
+                if (!Application.CanStreamedLevelBeLoaded(sceneName))
+                    continue;
+                _loadQueue.Add(sceneName);
+            }
+
+            maxLoadStartsPerFrame = Mathf.Max(maxLoadStartsPerFrame, 4);
+            maxConcurrentLoads = Mathf.Max(maxConcurrentLoads, 8);
+            Debug.Log("[Gabagool.City] -nostreaming: queued " + _loadQueue.Count + " city scenes.");
         }
 
         private void PumpLoads()

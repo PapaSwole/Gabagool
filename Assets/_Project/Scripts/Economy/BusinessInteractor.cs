@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Gabagool.Core;
 using Gabagool.Player;
+using Gabagool.UI;
 
 namespace Gabagool.Economy
 {
@@ -66,34 +67,64 @@ namespace Gabagool.Economy
             HandleInteractInput();
         }
 
+        public const float FocusHysteresisMeters = 0.4f;
+
         private void UpdateFocusedBusiness()
         {
-            BusinessProperty closest = null;
-            float bestDist = float.MaxValue;
             Vector3 pos = transform.position;
-
             var businesses = BusinessProperty.All;
-            for (int i = 0; i < businesses.Count; i++)
+            int count = businesses.Count;
+            if (count == 0)
             {
-                BusinessProperty b = businesses[i];
-                if (b == null || !b.IsSpawned) continue;
-
-                if (b.IsPlayerInRange(pos))
-                {
-                    float d = b.HorizontalDistanceTo(pos);
-                    if (d < bestDist)
-                    {
-                        bestDist = d;
-                        closest = b;
-                    }
-                }
+                FocusedBusiness = null;
+                return;
             }
 
-            FocusedBusiness = closest;
+            int currentIdx = -1;
+            float[] distances = new float[count];
+            bool[] inRange = new bool[count];
+            for (int i = 0; i < count; i++)
+            {
+                BusinessProperty b = businesses[i];
+                if (b == null || !b.IsSpawned)
+                {
+                    distances[i] = float.MaxValue;
+                    continue;
+                }
+
+                if (b == FocusedBusiness)
+                    currentIdx = i;
+
+                float extra = (b == FocusedBusiness) ? FocusHysteresisMeters : 0f;
+                inRange[i] = b.IsPlayerInRange(pos, extra);
+                distances[i] = b.HorizontalDistanceTo(pos);
+            }
+
+            int bestIdx = SelectFocusedIndex(currentIdx, distances, inRange, FocusHysteresisMeters);
+            FocusedBusiness = bestIdx >= 0 ? businesses[bestIdx] : null;
+        }
+
+        /// <summary>Pure hysteresis selector so prompts never flicker between nearby interactables.</summary>
+        public static int SelectFocusedIndex(int currentIdx, float[] distances, bool[] inRange, float hysteresis)
+        {
+            int bestIdx = -1;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < distances.Length; i++)
+            {
+                if (!inRange[i]) continue;
+                float effectiveDist = (i == currentIdx) ? distances[i] - hysteresis : distances[i];
+                if (effectiveDist < bestDist)
+                {
+                    bestDist = effectiveDist;
+                    bestIdx = i;
+                }
+            }
+            return bestIdx;
         }
 
         private void HandleInteractInput()
         {
+            if (GameplayInputGate.BlocksGameplayInput) return;
             if (FocusedBusiness == null) return;
 
             bool interactPressed = false;
@@ -165,6 +196,7 @@ namespace Gabagool.Economy
         {
             FeedbackMessage = message;
             _feedbackClearTime = Time.time + 2.5f;
+            GameplayFeedbackHud.ShowToast(message, GameplayFeedbackHud.ToastKind.Warning);
         }
 
         private static bool TryGetAutoBuyArg(out int requestedIndex)

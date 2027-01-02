@@ -54,7 +54,16 @@ namespace Gabagool.Art.CC0
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            StartCoroutine(SwapSoon());
+            StartCoroutine(SwapSceneSoon(scene.name));
+        }
+
+        System.Collections.IEnumerator SwapSceneSoon(string sceneName)
+        {
+            yield return null;
+            yield return null;
+            Scene scene = SceneManager.GetSceneByName(sceneName);
+            if (scene.IsValid() && scene.isLoaded)
+                SwapScene(scene);
         }
 
         void OnSceneUnloaded(Scene scene)
@@ -76,6 +85,8 @@ namespace Gabagool.Art.CC0
         void SwapScene(Scene scene)
         {
             if (!scene.IsValid() || !scene.isLoaded)
+                return;
+            if (_done.Contains(scene.name))
                 return;
             if (_registry == null)
                 _registry = Cc0PropRegistry.Load();

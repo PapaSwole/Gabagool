@@ -42,6 +42,12 @@ namespace Gabagool.City
                 streamer.includeVegas = true;
                 go.AddComponent<CityRenderBudget>();
                 go.AddComponent<CityCellViewCuller>();
+                go.AddComponent<CitySpawnLoadGate>();
+                go.AddComponent<CityCellDressingCoordinator>();
+                go.AddComponent<CityBuildingLodBudget>();
+                go.AddComponent<CityLightNeonBudget>();
+                if (CityStreamingFlags.NoStreaming)
+                    streamer.SetStreamingEnabled(false);
             }
 
             CityQualityPresets.ApplySaved();
@@ -57,6 +63,7 @@ namespace Gabagool.City
                     continue;
                 string name = scene.name;
                 if (name == "City_Bootstrap" ||
+                    name == "Block01_Play" ||
                     name.StartsWith("Vegas_R") ||
                     name.StartsWith("Fremont_"))
                     return true;

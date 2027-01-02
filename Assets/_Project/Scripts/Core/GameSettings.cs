@@ -120,11 +120,27 @@ namespace Gabagool.Core
             ApplyAudio();
         }
 
+        public static bool HasCliFlag(string[] args, string flag)
+        {
+            if (args == null || string.IsNullOrEmpty(flag)) return false;
+            for (int i = 0; i < args.Length; i++)
+                if (string.Equals(args[i], flag, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
         public static void ApplyDisplay()
         {
+            string[] cliArgs = Environment.GetCommandLineArgs();
+            if (HasCliFlag(cliArgs, "-screen-fullscreen") || HasCliFlag(cliArgs, "-screen-width") || HasCliFlag(cliArgs, "-playtest") || HasCliFlag(cliArgs, "-autoplay") || HasCliFlag(cliArgs, "-pelicantest"))
+                return;
             EnsureLoaded();
             int width = ResolutionWidth > 0 ? ResolutionWidth : Screen.width;
             int height = ResolutionHeight > 0 ? ResolutionHeight : Screen.height;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-audiocheck") >= 0)
+            {
+                Screen.SetResolution(640, 360, UnityEngine.FullScreenMode.Windowed);
+                return;
+            }
             Screen.SetResolution(width, height, FullScreenMode);
         }
 

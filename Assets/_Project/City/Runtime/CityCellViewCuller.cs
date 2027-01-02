@@ -60,6 +60,20 @@ namespace Gabagool.City
             _group.enabled = cullingEnabled && camera != null;
         }
 
+        public bool IsSceneVisible(string sceneName)
+        {
+            if (!cullingEnabled || string.IsNullOrEmpty(sceneName))
+                return true;
+            if (!_renderers.TryGetValue(sceneName, out Renderer[] renderers) || renderers == null || renderers.Length == 0)
+                return true;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null && renderers[i].enabled)
+                    return true;
+            }
+            return false;
+        }
+
         public void ApplyTier(CityQualityTier tier)
         {
             switch (tier)

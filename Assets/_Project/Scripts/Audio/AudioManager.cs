@@ -262,6 +262,7 @@ namespace Gabagool.Audio
         {
             if (_startedBeds) return;
             _startedBeds = true;
+            if (GameSoundManager.Active) return;
 
             if (playAmbienceOnStart)
                 StartCityAmbience();

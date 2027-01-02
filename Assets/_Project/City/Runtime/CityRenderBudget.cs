@@ -33,6 +33,7 @@ namespace Gabagool.City
 
         private readonly float[] _layerCull = new float[32];
         private CityQualityTier _tier = CityQualityTier.High;
+        private float _nextCameraApply;
 
         private void OnEnable()
         {
@@ -48,6 +49,9 @@ namespace Gabagool.City
 
         private void LateUpdate()
         {
+            if (Time.unscaledTime < _nextCameraApply)
+                return;
+            _nextCameraApply = Time.unscaledTime + 0.5f;
             ApplyToAllCameras();
         }
 

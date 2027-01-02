@@ -42,6 +42,8 @@ namespace Gabagool.Casino
 
             TryRequestCashSnapshot();
 
+            if (GameplayInputGate.BlocksGameplayInput) return;
+
             SlotMachine nearby = FindNearestMachineInRange();
             if (nearby == null) return;
 
