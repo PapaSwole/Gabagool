@@ -152,6 +152,7 @@ namespace Gabagool.Story.Cast
             _speaker = actor.Data.displayName;
             _dialogue = lines != null && lines.Length > 0 ? lines : new[] { "..." };
             _dialogueIndex = 0;
+            SpeakCurrent(actor.gameObject);
             _ = completed;
         }
 
@@ -162,7 +163,20 @@ namespace Gabagool.Story.Cast
 
             _dialogueIndex++;
             if (_dialogueIndex >= _dialogue.Length)
+            {
                 CloseDialogue();
+                return;
+            }
+
+            if (_focused != null)
+                SpeakCurrent(_focused.gameObject);
+        }
+
+        private void SpeakCurrent(GameObject speaker)
+        {
+            if (_dialogue == null || _dialogueIndex < 0 || _dialogueIndex >= _dialogue.Length)
+                return;
+            StoryCastAudioBridge.TrySpeak(speaker, _dialogue[_dialogueIndex]);
         }
 
         private void CloseDialogue()
