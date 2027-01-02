@@ -86,6 +86,7 @@ namespace Gabagool.Writing
         private void OnDestroy()
         {
             UnbindProgress();
+            ResetRoundFive(true);
             ClearVenues();
             if (_instance == this) _instance = null;
         }
@@ -131,6 +132,7 @@ namespace Gabagool.Writing
             if (loading || loaded)
             {
                 _pending.Clear();
+                ResetRoundFive(false);
                 if (!_restoring) _handled.Clear();
                 _restoring = true;
                 _started = false;
@@ -516,6 +518,7 @@ namespace Gabagool.Writing
         private void ResetSession()
         {
             UnbindProgress();
+            ResetRoundFive(true);
             _started = false;
             _readySince = -1f;
             _restoring = false;

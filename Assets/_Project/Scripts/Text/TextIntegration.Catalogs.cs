@@ -442,6 +442,7 @@ namespace Gabagool.Writing
         {
             BindDialogue();
             BindMenus();
+            LateRoundFive();
         }
 
         private void BeforeCanvasRender()
@@ -520,7 +521,24 @@ namespace Gabagool.Writing
                 if (player != null) venue = CurrentVenue(player.transform.position);
                 bool conversational = opened || _dialogueChoice == "greetings" ||
                                       _dialogueChoice == "gossip" || _dialogueChoice == "tips";
-                if (venue != null && conversational)
+                string regional = "";
+                if (conversational && player != null && (venue == null || _useRegionBark))
+                {
+                    regional = RegionBark(player.transform.position);
+                    _useRegionBark = false;
+                }
+                else if (conversational && venue != null)
+                    _useRegionBark = true;
+
+                if (!string.IsNullOrEmpty(regional))
+                {
+                    string region = CurrentRegion(player.transform.position);
+                    current = regional;
+                    _dialogueBody.text = current;
+                    if (_dialogueMeta != null && region != null)
+                        _dialogueMeta.text = TextDB.Get("r5_regions." + region + ".name", _dialogueMeta.text);
+                }
+                else if (venue != null && conversational)
                 {
                     string bark = TextDB.Pick(venue.barks, "");
                     if (venue.barks != null && venue.barks.Length > 1 && bark == _lastVenueBark)
