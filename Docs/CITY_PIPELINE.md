@@ -48,7 +48,7 @@ Valley totals: about 3,000 ownable businesses and about 10,000 ownable homes. Ev
 
 Quotas live in `vegas_poi_manifest.json` under `regionQuotas`. `actualCounts` is the current measurement.
 
-Measured now from existing Ring 0-2 layouts: 9,113 buildings, including 2,518 commercial, 224 resorts, 50 towers, and 5,081 residential. Ownable `BusinessProperty` records emitted: 0 businesses and 0 homes. V10 has 7 existing buildings and V11 has none, so those regions still have to build their quotas. Henderson and North Las Vegas are outside the current rings.
+Measured from existing Ring 0-2 layouts: 9,113 buildings. Emitted ownable records: 2,174 businesses and 5,081 homes. The gap to 3,000 and 10,000 is unbuilt stock, mostly V10 and V11, plus homes the current rings do not yet contain.
 
 ## Interiors
 
@@ -71,6 +71,25 @@ Towers and resorts: only the ground floor and lobby are playable. A resort is on
 | 17 | Terrain | Provide `SampleHeight(x, z)` in the Fremont local frame. Buildings and roads sit on that height. |
 | 18 | Lighting and performance | Up-front load only. Report triangles, draw calls, and memory for the loaded valley. |
 | 19 | QA | Run overlap, road blockage, region clip, landmark reservation, spawn, and interior-slot checks. `#62` `validate_overlaps.py` stays the building overlap check. |
+
+## Ownable emission API
+
+```bash
+# Coordinator: existing Ring 0-2, capped at each quota, stable ids preserved
+python3 Tools/CityPipeline/city/emit_ownables.py
+
+# Region bot, after writing a layout
+python3 Tools/CityPipeline/city/emit_ownables.py --region V10 --layout Assets/_Project/City/Data/vegas/henderson/layout.json
+```
+
+The registry is `Assets/_Project/City/Data/vegas/vegas_ownable_registry.json`, copied to `Assets/StreamingAssets/GabagoolCity/`.
+`Assets/_Project/City/Runtime/VegasOwnableRuntime.cs` creates one `BusinessProperty` and `NetworkObject` per record, with an `OwnerBeacon`. Stable id format: `vegas.<region>.<buildingId>`. `businessIndex` starts at 16 and is never reused. Homes are `BusinessProperty` records too, because that is the component the game and the rival tycoons already buy. Rent is not a separate component in the current game code.
+
+## For Kota
+
+- `RivalDirector.PackAsking` stores `businessIndex` in 10 bits. Valley indices already exceed 1023. Widen that pack before rival asking prices can address every Vegas record.
+- Home rent is not implemented on `BusinessProperty`. Purchase works through the existing buy path.
+- Dynamic `NetworkObject.Spawn` of registry records needs a host check in play mode.
 
 ## Business ids
 
