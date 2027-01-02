@@ -5,6 +5,7 @@ using Gabagool.Audio;
 using Gabagool.NPC;
 using Gabagool.NpcLife;
 using Gabagool.Player;
+using Gabagool.Story.Cast;
 
 namespace Gabagool.Characters
 {
@@ -131,6 +132,13 @@ namespace Gabagool.Characters
             {
                 if (proxies[i] != null)
                     FaceAnimator.EnsureOn(proxies[i].gameObject);
+            }
+
+            var cast = FindObjectsByType<StoryCastActor>(FindObjectsSortMode.None);
+            for (int i = 0; i < cast.Length; i++)
+            {
+                if (cast[i] != null)
+                    FaceAnimator.EnsureOn(cast[i].gameObject);
             }
         }
 
