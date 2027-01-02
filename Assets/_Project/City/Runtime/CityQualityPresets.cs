@@ -70,6 +70,14 @@ namespace Gabagool.City
             if (culler != null)
                 culler.ApplyTier(tier);
 
+            CityBuildingLodBudget lod = Object.FindAnyObjectByType<CityBuildingLodBudget>();
+            if (lod != null)
+                lod.ApplyTier(tier);
+
+            CityLightNeonBudget lights = Object.FindAnyObjectByType<CityLightNeonBudget>();
+            if (lights != null)
+                lights.ApplyTier(tier);
+
             CityCellStreamer streamer = CityCellStreamer.Instance;
             if (streamer != null)
             {

@@ -16,6 +16,8 @@ After a Vegas ring rebuild, refresh the runtime streaming catalog:
 
 ```bash
 python3 Tools/CityPipeline/build_streaming_catalog.py
+python3 Tools/CityPipeline/validate_streaming.py
+python3 Tools/CityPipeline/profile_city_load.py
 ```
 
 `vegas/rebuild_vegas.py` also runs that step. Regenerated obstacles and dressing emit Batching Static so later rebuilds keep the performance flags.

@@ -101,7 +101,7 @@ Host: keep every occupied Ring 0 cell loaded. Client: load only the local player
 
 ## Runtime cell streaming
 
-`Assets/_Project/City/Runtime/CityCellStreamer.cs` is the city-owned implementation of the contract above. It reads `Assets/StreamingAssets/GabagoolCity/streaming_catalog.json` (Ring 0 and Ring 1 manifest cells, optional Fremont) and additive-loads / unloads cells by distance, with hysteresis and a per-frame load budget. Ring 0 and Ring 1 stream together: nearby cells from either ring load, and each ring's district shell loads while any of its cells are wanted.
+`Assets/_Project/City/Runtime/CityCellStreamer.cs` is the city-owned implementation of the contract above. It reads `Assets/StreamingAssets/GabagoolCity/streaming_catalog.json` (Ring 0, Ring 1, and Ring 2 manifest cells, optional Fremont) and additive-loads / unloads cells by distance, with hysteresis, a forward bias toward the camera, and a per-frame load budget. Nearby cells from any Vegas ring load, and each ring's district shell loads while any of its cells are wanted. Launch with `-nostreaming` to load the whole catalog.
 
 - Host / standalone: cells around every player and camera.
 - Client: cells around the local player and local cameras only.
@@ -109,4 +109,4 @@ Host: keep every occupied Ring 0 cell loaded. Client: load only the local player
 - Drop-in: `Tools > Gabagool > Performance > Install Streamer In Open Scene`.
 - Details, budgets, and profiling: `Assets/_Project/PERFORMANCE.md`.
 
-Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood. `CityCellStreamer.includeFremont` stays false at start so held Fremont cells do not overlap Ring 0.
+Do not load every Vegas cell for play or preview. Open `City_Bootstrap` and let the streamer bring in the neighborhood. `CityCellStreamer.includeFremont` stays false at start so held Fremont cells do not overlap Ring 0. `CitySpawnLoadGate` holds players until the Downtown Plaza cell and ground are loaded.
