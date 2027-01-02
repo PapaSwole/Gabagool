@@ -18,10 +18,12 @@ ROOT = Path(__file__).resolve().parents[6]
 CANDIDATE_CONFIGS = [
     ROOT / "Tools/CityPipeline/city/vegas.json",
     ROOT / "Assets/_Project/City/Data/vegas/vegas.json",
+    ROOT / "Assets/_Project/City/Data/vegas/signage/inputs/vegas.json",
     ROOT / "Tools/CityPipeline/vegas/config.json",
 ]
 CANDIDATE_GEOREF = [
     ROOT / "Assets/_Project/City/Data/vegas/vegas_georeference.json",
+    ROOT / "Assets/_Project/City/Data/vegas/signage/inputs/vegas_georeference.json",
 ]
 
 FREMONT_LAT = 36.17005

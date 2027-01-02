@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 namespace Gabagool.City
 {
     /// <summary>
-    /// Loads every committed Vegas cell up front and turns distance streaming off.
+    /// Turns distance streaming off and lets CityCellStreamer load the catalog
+    /// up front. A second additive loader is used only when the streamer is absent.
     /// </summary>
     [DefaultExecutionOrder(-180)]
     public sealed class VegasValleyLoader : MonoBehaviour
@@ -17,28 +18,52 @@ namespace Gabagool.City
         public int LoadedCellCount { get; private set; }
         public int TargetCellCount { get; private set; }
         public bool Finished { get; private set; }
+        public bool UsedStreamerPath { get; private set; }
 
         private readonly List<string> _pending = new List<string>();
         private readonly HashSet<string> _loaded = new HashSet<string>();
 
         private void Start()
         {
-            DisableStreaming();
-            CollectScenes();
-            StartCoroutine(LoadAll());
+            StartCoroutine(LoadValley());
         }
 
-        private void DisableStreaming()
+        private IEnumerator LoadValley()
         {
-            CityCellStreamer streamer = CityCellStreamer.Instance;
-            if (streamer == null)
-                streamer = Object.FindAnyObjectByType<CityCellStreamer>();
+            CityCellStreamer streamer = null;
+            float waitUntil = Time.realtimeSinceStartup + 3f;
+            while (streamer == null && Time.realtimeSinceStartup < waitUntil)
+            {
+                streamer = CityCellStreamer.Instance;
+                if (streamer == null)
+                    streamer = Object.FindAnyObjectByType<CityCellStreamer>();
+                if (streamer == null)
+                    yield return null;
+            }
+
             if (streamer != null)
             {
-                streamer.SetStreamingEnabled(false);
+                UsedStreamerPath = true;
                 streamer.unloadCellsOutsideRadius = false;
                 streamer.viewAwareStreaming = false;
+                if (streamer.StreamingEnabled || !streamer.LoadEntireCatalog)
+                    streamer.SetStreamingEnabled(false);
+
+                TargetCellCount = streamer.CatalogCellCount;
+                while (streamer != null && streamer.PendingLoadCount > 0)
+                {
+                    LoadedCellCount = streamer.LoadedCellCount;
+                    yield return null;
+                }
+
+                LoadedCellCount = streamer != null ? streamer.LoadedCellCount : LoadedCellCount;
+                Finished = true;
+                yield break;
             }
+
+            CollectScenes();
+            yield return LoadAll();
+            Finished = true;
         }
 
         private void CollectScenes()
@@ -96,8 +121,6 @@ namespace Gabagool.City
                     yield return null;
                 }
             }
-
-            Finished = true;
         }
 
         private static bool IsLoaded(string sceneName)

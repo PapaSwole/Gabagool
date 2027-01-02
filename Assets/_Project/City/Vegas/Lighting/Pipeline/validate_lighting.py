@@ -47,6 +47,7 @@ def main() -> int:
         LIGHTING / "Runtime/VegasValleyLoader.cs",
         LIGHTING / "VISUAL_CHECKLIST.md",
         LIGHTING / "CREDITS.md",
+        LIGHTING / "FOR_FABIO.md",
     ]
     for path in required:
         check(path.exists(), f"exists {path.relative_to(ROOT)}", failures)
@@ -61,6 +62,11 @@ def main() -> int:
     budget = json.loads((DATA / "memory_budget_report.json").read_text())
     check(budget["streaming"] is False, "streaming stays off", failures)
     check(budget["loadMode"] == "upFront", "load mode is up front", failures)
+    loader = (LIGHTING / "Runtime/VegasValleyLoader.cs").read_text()
+    check("UsedStreamerPath" in loader, "valley loader defers to CityCellStreamer", failures)
+    check("LoadSceneAsync" in loader, "valley loader keeps a fallback load path", failures)
+    fabio = LIGHTING / "FOR_FABIO.md"
+    check(fabio.exists() and "For Fabio" in fabio.read_text(), "For Fabio note is present", failures)
     check("trianglesDrawnTypical" in budget["measuredBudget"], "report includes triangles", failures)
     check("drawCallsTypical" in budget["measuredBudget"], "report includes draw calls", failures)
     check("residentMemoryGB" in budget["measuredBudget"], "report includes memory", failures)
