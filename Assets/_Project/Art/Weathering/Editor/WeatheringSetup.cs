@@ -15,6 +15,7 @@ public static class WeatheringSetup
     const string PcRendererPath = "Assets/Settings/PC_Renderer.asset";
     const string DayProfilePath = "Assets/_Project/City/Lighting/City_DayProfile.asset";
     const string NightProfilePath = "Assets/_Project/City/Lighting/City_NightProfile.asset";
+    const string GoldenHourProfilePath = "Assets/_Project/City/Lighting/FabioBot19/FabioBot19_GoldenHourProfile.asset";
 
     static WeatheringSetup()
     {
@@ -28,6 +29,7 @@ public static class WeatheringSetup
         EnablePcSsao();
         EnsureProfileSsao(DayProfilePath);
         EnsureProfileSsao(NightProfilePath);
+        EnsureProfileSsao(GoldenHourProfilePath);
         AssetDatabase.SaveAssets();
         Debug.Log("[Weathering] SSAO enabled on PC renderer and city volumes. Weathering globals pushed.");
     }

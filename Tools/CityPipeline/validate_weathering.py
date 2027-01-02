@@ -32,6 +32,7 @@ def main() -> int:
     pc = ROOT / "Assets/Settings/PC_Renderer.asset"
     day = ROOT / "Assets/_Project/City/Lighting/City_DayProfile.asset"
     night = ROOT / "Assets/_Project/City/Lighting/City_NightProfile.asset"
+    golden = ROOT / "Assets/_Project/City/Lighting/FabioBot19/FabioBot19_GoldenHourProfile.asset"
     default_vol = ROOT / "Assets/Settings/DefaultVolumeProfile.asset"
 
     check(hlsl.exists(), "weathering HLSL include exists")
@@ -71,7 +72,7 @@ def main() -> int:
     check("m_Name: ScreenSpaceAmbientOcclusion" in pc_text, "PC renderer has SSAO feature")
     check(re.search(r"m_Name: ScreenSpaceAmbientOcclusion\n(?:.*\n){0,6}  m_Active: 1", pc_text) is not None, "PC renderer SSAO is active")
 
-    for label, path in (("day", day), ("night", night), ("default", default_vol)):
+    for label, path in (("day", day), ("night", night), ("golden hour", golden), ("default", default_vol)):
         text = path.read_text() if path.exists() else ""
         check("ScreenSpaceAmbientOcclusionVolumeOverride" in text, f"{label} volume profile includes SSAO")
         check(re.search(r"m_Intensity:\n    m_OverrideState: 1\n    m_Value: 0\.[0-9]+", text) is not None, f"{label} SSAO intensity is overridden")
