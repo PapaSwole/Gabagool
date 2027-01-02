@@ -1,0 +1,18 @@
+name: LA interiors QA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-la-interiors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate LA interiors without a Unity license
+        run: python3 Assets/_Project/Interiors/LA/QA/validate_la_interiors.py --self-test
