@@ -1,0 +1,794 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100001
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100002}
+  - component: {fileID: 100010}
+  - component: {fileID: 100011}
+  - component: {fileID: 100012}
+  - component: {fileID: 100020}
+  - component: {fileID: 100021}
+  m_Layer: 0
+  m_Name: VG_FremontCanopy
+  m_TagString: Untagged
+  m_StaticEditorFlags: 127
+  m_IsActive: 1
+--- !u!4 &100002
+Transform:
+  m_GameObject: {fileID: 100001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200001}
+  - {fileID: 200012}
+  - {fileID: 200022}
+  - {fileID: 200032}
+  - {fileID: 200042}
+  - {fileID: 200052}
+  - {fileID: 200062}
+  - {fileID: 200072}
+  - {fileID: 200082}
+  - {fileID: 200092}
+  - {fileID: 200102}
+  m_Father: {fileID: 0}
+--- !u!114 &100010
+MonoBehaviour:
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4f0fb08c45a89660b38562a0f84a985c, type: 3}
+  landmarkId: fremont_street_experience
+  displayName: Fremont Street Experience Canopy
+  latitude: 36.170507
+  longitude: -115.143077
+  headingDeg: 115.1
+  footprintMeters: {x: 50, y: 419}
+  heightMeters: 27.4
+--- !u!114 &100011
+MonoBehaviour:
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: b7a3ed9287779bcb7024f31af1f5daf2, type: 3}
+  localPolygonXZ:
+  - {x: -16, y: -209.5}
+  - {x: 16, y: -209.5}
+  - {x: 16, y: 209.5}
+  - {x: -16, y: 209.5}
+  roadClearanceMeters: 2
+--- !u!205 &100012
+LODGroup:
+  m_GameObject: {fileID: 100001}
+  serializedVersion: 2
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LODs:
+  - screenRelativeHeight: 0.28
+    renderers:
+    - renderer: {fileID: 200003}
+  - screenRelativeHeight: 0.1
+    renderers:
+    - renderer: {fileID: 200014}
+  - screenRelativeHeight: 0.02
+    renderers:
+    - renderer: {fileID: 200024}
+  m_Enabled: 1
+--- !u!65 &100020
+BoxCollider:
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.6, y: 26, z: 419}
+  m_Center: {x: -15.0, y: 13, z: 0}
+--- !u!65 &100021
+BoxCollider:
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.6, y: 26, z: 419}
+  m_Center: {x: 15.0, y: 13, z: 0}
+--- !u!1 &200000
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200001}
+  - component: {fileID: 200002}
+  - component: {fileID: 200003}
+  - component: {fileID: 200010}
+  m_Layer: 0
+  m_Name: LOD0
+  m_TagString: Untagged
+  m_StaticEditorFlags: 127
+  m_IsActive: 1
+--- !u!4 &200001
+Transform:
+  m_GameObject: {fileID: 200000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 100002}
+--- !u!33 &200002
+MeshFilter:
+  m_GameObject: {fileID: 200000}
+  m_Mesh: {fileID: 4300000, guid: 3c7c79c044eb4599716ff901a5ff2031, type: 3}
+--- !u!23 &200003
+MeshRenderer:
+  m_GameObject: {fileID: 200000}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: 9399fb056510025f59d6958ac059a62e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: 9399fb056510025f59d6958ac059a62e, type: 2}
+--- !u!114 &200010
+MonoBehaviour:
+  m_GameObject: {fileID: 200000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 69ef511de0227a9fc379a0d8a4b624d1, type: 3}
+  target: {fileID: 200003}
+  speed: 0.35
+  intensity: 2.2
+--- !u!1 &200011
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200012}
+  - component: {fileID: 200013}
+  - component: {fileID: 200014}
+  m_Layer: 0
+  m_Name: LOD1
+  m_TagString: Untagged
+  m_StaticEditorFlags: 127
+  m_IsActive: 1
+--- !u!4 &200012
+Transform:
+  m_GameObject: {fileID: 200011}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 100002}
+--- !u!33 &200013
+MeshFilter:
+  m_GameObject: {fileID: 200011}
+  m_Mesh: {fileID: 4300000, guid: 728b1fbb66f1eb0b6e4a443b7a6cafe3, type: 3}
+--- !u!23 &200014
+MeshRenderer:
+  m_GameObject: {fileID: 200011}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: 9399fb056510025f59d6958ac059a62e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: 9399fb056510025f59d6958ac059a62e, type: 2}
+--- !u!1 &200021
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200022}
+  - component: {fileID: 200023}
+  - component: {fileID: 200024}
+  m_Layer: 0
+  m_Name: LOD2
+  m_TagString: Untagged
+  m_StaticEditorFlags: 127
+  m_IsActive: 1
+--- !u!4 &200022
+Transform:
+  m_GameObject: {fileID: 200021}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 100002}
+--- !u!33 &200023
+MeshFilter:
+  m_GameObject: {fileID: 200021}
+  m_Mesh: {fileID: 4300000, guid: 9ad68b040ccff16469828d5edbdcb27b, type: 3}
+--- !u!23 &200024
+MeshRenderer:
+  m_GameObject: {fileID: 200021}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: 9399fb056510025f59d6958ac059a62e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+  - {fileID: 2100000, guid: ae779811d15b08a88abd171866a03e1e, type: 2}
+--- !u!1 &200031
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200032}
+  - component: {fileID: 200033}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_0
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200032
+Transform:
+  m_GameObject: {fileID: 200031}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -22, y: 0, z: -120}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200035}
+  - {fileID: 200037}
+  m_Father: {fileID: 100002}
+--- !u!114 &200033
+MonoBehaviour:
+  m_GameObject: {fileID: 200031}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_0
+  displayName: Fremont Casino Frontage 1
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200035}
+  registerPoint: {fileID: 200037}
+--- !u!1 &200034
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200035}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200035
+Transform:
+  m_GameObject: {fileID: 200034}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200032}
+--- !u!1 &200036
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200037}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200037
+Transform:
+  m_GameObject: {fileID: 200036}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200032}
+--- !u!1 &200041
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200042}
+  - component: {fileID: 200043}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_1
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200042
+Transform:
+  m_GameObject: {fileID: 200041}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -22, y: 0, z: -50}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200045}
+  - {fileID: 200047}
+  m_Father: {fileID: 100002}
+--- !u!114 &200043
+MonoBehaviour:
+  m_GameObject: {fileID: 200041}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_1
+  displayName: Fremont Casino Frontage 2
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200045}
+  registerPoint: {fileID: 200047}
+--- !u!1 &200044
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200045}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200045
+Transform:
+  m_GameObject: {fileID: 200044}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200042}
+--- !u!1 &200046
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200047}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200047
+Transform:
+  m_GameObject: {fileID: 200046}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200042}
+--- !u!1 &200051
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200052}
+  - component: {fileID: 200053}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_2
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200052
+Transform:
+  m_GameObject: {fileID: 200051}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -22, y: 0, z: 20}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200055}
+  - {fileID: 200057}
+  m_Father: {fileID: 100002}
+--- !u!114 &200053
+MonoBehaviour:
+  m_GameObject: {fileID: 200051}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_2
+  displayName: Fremont Casino Frontage 3
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200055}
+  registerPoint: {fileID: 200057}
+--- !u!1 &200054
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200055}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200055
+Transform:
+  m_GameObject: {fileID: 200054}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200052}
+--- !u!1 &200056
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200057}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200057
+Transform:
+  m_GameObject: {fileID: 200056}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200052}
+--- !u!1 &200061
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200062}
+  - component: {fileID: 200063}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_3
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200062
+Transform:
+  m_GameObject: {fileID: 200061}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -22, y: 0, z: 90}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200065}
+  - {fileID: 200067}
+  m_Father: {fileID: 100002}
+--- !u!114 &200063
+MonoBehaviour:
+  m_GameObject: {fileID: 200061}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_3
+  displayName: Fremont Casino Frontage 4
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200065}
+  registerPoint: {fileID: 200067}
+--- !u!1 &200064
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200065}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200065
+Transform:
+  m_GameObject: {fileID: 200064}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200062}
+--- !u!1 &200066
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200067}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200067
+Transform:
+  m_GameObject: {fileID: 200066}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200062}
+--- !u!1 &200071
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200072}
+  - component: {fileID: 200073}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_4
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200072
+Transform:
+  m_GameObject: {fileID: 200071}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22, y: 0, z: -120}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200075}
+  - {fileID: 200077}
+  m_Father: {fileID: 100002}
+--- !u!114 &200073
+MonoBehaviour:
+  m_GameObject: {fileID: 200071}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_4
+  displayName: Fremont Casino Frontage 5
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200075}
+  registerPoint: {fileID: 200077}
+--- !u!1 &200074
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200075}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200075
+Transform:
+  m_GameObject: {fileID: 200074}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200072}
+--- !u!1 &200076
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200077}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200077
+Transform:
+  m_GameObject: {fileID: 200076}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200072}
+--- !u!1 &200081
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200082}
+  - component: {fileID: 200083}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_5
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200082
+Transform:
+  m_GameObject: {fileID: 200081}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22, y: 0, z: -50}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200085}
+  - {fileID: 200087}
+  m_Father: {fileID: 100002}
+--- !u!114 &200083
+MonoBehaviour:
+  m_GameObject: {fileID: 200081}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_5
+  displayName: Fremont Casino Frontage 6
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200085}
+  registerPoint: {fileID: 200087}
+--- !u!1 &200084
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200085}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200085
+Transform:
+  m_GameObject: {fileID: 200084}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200082}
+--- !u!1 &200086
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200087}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200087
+Transform:
+  m_GameObject: {fileID: 200086}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200082}
+--- !u!1 &200091
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200092}
+  - component: {fileID: 200093}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_6
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200092
+Transform:
+  m_GameObject: {fileID: 200091}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22, y: 0, z: 20}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200095}
+  - {fileID: 200097}
+  m_Father: {fileID: 100002}
+--- !u!114 &200093
+MonoBehaviour:
+  m_GameObject: {fileID: 200091}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_6
+  displayName: Fremont Casino Frontage 7
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200095}
+  registerPoint: {fileID: 200097}
+--- !u!1 &200094
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200095}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200095
+Transform:
+  m_GameObject: {fileID: 200094}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200092}
+--- !u!1 &200096
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200097}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200097
+Transform:
+  m_GameObject: {fileID: 200096}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200092}
+--- !u!1 &200101
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200102}
+  - component: {fileID: 200103}
+  m_Layer: 0
+  m_Name: BusinessSlot_fremont_casino_7
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200102
+Transform:
+  m_GameObject: {fileID: 200101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22, y: 0, z: 90}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 200105}
+  - {fileID: 200107}
+  m_Father: {fileID: 100002}
+--- !u!114 &200103
+MonoBehaviour:
+  m_GameObject: {fileID: 200101}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 029b04391228f61a85571c9933f4903a, type: 3}
+  slotId: fremont_casino_7
+  displayName: Fremont Casino Frontage 8
+  landmarkId: fremont_street_experience
+  slotKind: casino
+  leasable: 1
+  purchasable: 1
+  doorway: {fileID: 200105}
+  registerPoint: {fileID: 200107}
+--- !u!1 &200104
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200105}
+  m_Layer: 0
+  m_Name: Doorway
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200105
+Transform:
+  m_GameObject: {fileID: 200104}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200102}
+--- !u!1 &200106
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200107}
+  m_Layer: 0
+  m_Name: RegisterPoint
+  m_TagString: Untagged
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200107
+Transform:
+  m_GameObject: {fileID: 200106}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200102}
