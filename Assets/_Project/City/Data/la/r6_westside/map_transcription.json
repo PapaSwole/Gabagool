@@ -1,0 +1,176 @@
+{
+  "regionId": "r6_westside",
+  "displayName": "Westside: Santa Monica, Venice, Palisades, Brentwood, Westwood/UCLA, Bel Air, Beverly Hills",
+  "map": "LOS ANGELES TYCOON",
+  "mapSizePx": [5440, 3060],
+  "notes": "Transcribed from design-map crops of the left/west portion. Sandbox rule: every storefront is leasable or purchasable, every home can be bought or rented. Banks on the map are labeled First LA Bank in the legend; pin titles use local names. Clip all pins to the coordinator polygon once la_regions.geojson exists.",
+  "provisionalBboxWgs84": {
+    "south": 33.968,
+    "west": -118.560,
+    "north": 34.130,
+    "east": -118.360
+  },
+  "keyLegend": {
+    "B": "business",
+    "N": "nightlife",
+    "W": "warehouse",
+    "$": "bank",
+    "!": "syndicate",
+    "H": "home",
+    "P": "park"
+  },
+  "pins": [
+    {
+      "id": "pacific_palisades",
+      "label": "PACIFIC PALISADES",
+      "subtitle": "Buy/Rent Coastal Villas",
+      "key": "H",
+      "category": "home",
+      "approxPx": [620, 1485],
+      "lat": 34.0480643,
+      "lon": -118.5264706,
+      "inRegionLikely": true
+    },
+    {
+      "id": "bel_air_estates",
+      "label": "BEL AIR ESTATES",
+      "subtitle": "Buy/Rent Luxury Mansions",
+      "key": "H",
+      "category": "home",
+      "approxPx": [1485, 430],
+      "lat": 34.0827278,
+      "lon": -118.4479802,
+      "inRegionLikely": true
+    },
+    {
+      "id": "westwood",
+      "label": "WESTWOOD",
+      "subtitle": "Dining, Shops & Apartments",
+      "key": "B",
+      "category": "business",
+      "approxPx": [1185, 1288],
+      "lat": 34.0596491,
+      "lon": -118.4446343,
+      "inRegionLikely": true,
+      "covers": ["Westwood Village", "UCLA"]
+    },
+    {
+      "id": "beverly_hills",
+      "label": "BEVERLY HILLS",
+      "subtitle": "Rodeo Luxury Shops & Boutiques",
+      "key": "B",
+      "category": "business",
+      "approxPx": [1688, 1188],
+      "lat": 34.0676065,
+      "lon": -118.401447,
+      "inRegionLikely": true
+    },
+    {
+      "id": "beverly_reserve_bank",
+      "label": "BEVERLY RESERVE BANK",
+      "subtitle": "Legit Loans",
+      "key": "$",
+      "category": "bank",
+      "approxPx": [1660, 1288],
+      "lat": 34.0722931,
+      "lon": -118.4035049,
+      "inRegionLikely": true,
+      "legendName": "First LA Bank"
+    },
+    {
+      "id": "century_city",
+      "label": "CENTURY CITY",
+      "subtitle": "Corporate Towers & Offices",
+      "key": "B",
+      "category": "business",
+      "approxPx": [1545, 1455],
+      "lat": 34.057359,
+      "lon": -118.4146125,
+      "inRegionLikely": true
+    },
+    {
+      "id": "santa_monica_homes",
+      "label": "SANTA MONICA HOMES",
+      "subtitle": "Buy/Rent Houses & Condos",
+      "key": "H",
+      "category": "home",
+      "approxPx": [980, 1688],
+      "lat": 34.030,
+      "lon": -118.485,
+      "inRegionLikely": true
+    },
+    {
+      "id": "pacific_coast_bank",
+      "label": "PACIFIC COAST BANK",
+      "subtitle": "Legit Loans",
+      "key": "$",
+      "category": "bank",
+      "approxPx": [900, 1765],
+      "lat": 34.0194704,
+      "lon": -118.491227,
+      "inRegionLikely": true,
+      "legendName": "First LA Bank"
+    },
+    {
+      "id": "santa_monica",
+      "label": "SANTA MONICA",
+      "subtitle": "Promenade, Pier & Shops",
+      "key": "B",
+      "category": "business",
+      "approxPx": [820, 1888],
+      "lat": 34.0163267,
+      "lon": -118.4968999,
+      "inRegionLikely": true,
+      "covers": ["3rd Street Promenade", "Santa Monica Pier", "beach"]
+    },
+    {
+      "id": "venice_beach",
+      "label": "VENICE BEACH",
+      "subtitle": "Boardwalk Shops & Cafes",
+      "key": "B",
+      "category": "business",
+      "approxPx": [980, 2140],
+      "lat": 33.9856,
+      "lon": -118.4728,
+      "inRegionLikely": true,
+      "covers": ["boardwalk", "canals"]
+    }
+  ],
+  "namedLandmarksNoPin": [
+    {"id": "santa_monica_pier", "label": "Santa Monica Pier", "category": "park", "lat": 34.0088961, "lon": -118.4974017, "note": "Drawn on the map as the pier; covered by SANTA MONICA B pin."},
+    {"id": "ucla", "label": "UCLA", "category": "business", "lat": 34.0708777, "lon": -118.4468503, "note": "Campus sits under WESTWOOD B pin; no separate pin."},
+    {"id": "venice_canals", "label": "Venice Canals", "category": "home", "lat": 33.9841779, "lon": -118.466189, "note": "Drawn as canal grid inland of the boardwalk."},
+    {"id": "brentwood", "label": "Brentwood", "category": "home", "lat": 34.0521403, "lon": -118.4740699, "note": "No dedicated pin; residential fabric between Palisades, SM homes, and Westwood."},
+    {"id": "beverly_hills_estates", "label": "Beverly Hills luxury estates", "category": "home", "lat": 34.090, "lon": -118.415, "note": "Hillside homes north of Sunset; no dedicated H pin besides Bel Air."}
+  ],
+  "streetLabels": [
+    {"label": "405", "kind": "interstate"},
+    {"label": "10", "kind": "interstate"},
+    {"label": "PCH", "kind": "highway"},
+    {"label": "SUNSET BLVD", "kind": "boulevard"},
+    {"label": "SANTA MONICA BLVD", "kind": "boulevard"},
+    {"label": "WILSHIRE BLVD", "kind": "boulevard"},
+    {"label": "LINCOLN BLVD", "kind": "boulevard"},
+    {"label": "PICO BLVD", "kind": "boulevard"}
+  ],
+  "neighborPinsNotInRegion": [
+    {"label": "MARINA DEL REY", "key": "P", "subtitle": "Harbor & Yacht Slips", "likelyRegion": "r10_culver_marina_lax"},
+    {"label": "HARBOR VIP LOUNGE", "key": "!", "subtitle": "Syndicate Backroom Loans", "likelyRegion": "r10_culver_marina_lax"},
+    {"label": "CULVER CITY", "key": "B", "likelyRegion": "r10_culver_marina_lax"},
+    {"label": "MAR VISTA / PALMS", "key": "H", "subtitle": "Buy/Rent Houses & Duplexes", "likelyRegion": "border_r10_or_r5"},
+    {"label": "SUNSET STRIP", "key": "N", "subtitle": "VIP Clubs, Hotels & Bars", "likelyRegion": "r1_hollywood"},
+    {"label": "MELROSE DISTRICT", "key": "B", "subtitle": "Streetwear, Cafes & Shops", "likelyRegion": "r1_hollywood"},
+    {"label": "HOLLYWOOD HILLS", "key": "H", "likelyRegion": "r1_hollywood"},
+    {"label": "MID-CITY", "key": "H", "likelyRegion": "r5_koreatown_midwilshire"}
+  ],
+  "districtPalette": {
+    "santa_monica": "beach stucco, white/sand walls, blue glass mid-rises, pier wood, promenade retail",
+    "venice": "eclectic beach cottages, canal bungalows, boardwalk shopfronts, bright accents",
+    "pacific_palisades": "coastal villas, Spanish/Mediterranean stucco, clay tile, canyon greens",
+    "brentwood": "ranch and traditional houses, mature street trees, low commercial on San Vicente",
+    "westwood_ucla": "village retail, brick apartments, campus brick/limestone, mid-rise offices",
+    "bel_air": "gated luxury mansions, large lots, hillside roads, stone and stucco",
+    "beverly_hills": "Rodeo luxury retail, civic park, palm-lined flats, estate mansions north of Sunset",
+    "century_city": "glass and concrete office towers, plaza retail"
+  }
+}
