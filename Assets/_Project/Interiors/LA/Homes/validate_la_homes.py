@@ -11,9 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[5]
 HOMES = ROOT / "Assets/_Project/Interiors/LA/Homes"
 CORE_VALIDATOR = ROOT / "Assets/_Project/Interiors/LA/Tools/validate_la_interiors.py"
-STYLES = ("StuccoRanch", "SummerlinTwoStory", "StripCondo", "DesertModern", "SpanishTrailEstate")
+STYLES = ("StripCondo", "DesertModern", "SpanishTrailEstate")
 SIZES = ("S", "M", "L")
-FORBIDDEN = ("Craftsman", "MidCentury", "HillsModern", "BeverlyMansion", "Hollywood")
+FORBIDDEN = ("Craftsman", "MidCentury", "HillsModern", "BeverlyMansion", "Hollywood", "StuccoRanch", "Summerlin", "Henderson")
 
 
 def load_core():
@@ -27,8 +27,8 @@ def main() -> int:
     catalog = json.loads((HOMES / "Catalog" / "home_kits.json").read_text())
     kits = catalog["kits"]
     errors = []
-    if len(kits) != 30:
-        errors.append(f"expected 30 kits, found {len(kits)}")
+    if len(kits) != 18:
+        errors.append(f"expected 18 kits, found {len(kits)}")
     names = " ".join(k["name"] for k in kits)
     for bad in FORBIDDEN:
         if bad.lower() in names.lower():
@@ -62,12 +62,17 @@ def main() -> int:
             errors.append(f"{kit['name']}: home must be rentable and buyable")
         if "GetInstanceID" in text:
             errors.append(f"{kit['name']}: GetInstanceID is forbidden")
+        for marker in ("Look_0", "Look_1", "Look_2", "WindowCard", "FrontGlass_L", "HeroConsole"):
+            if marker not in text:
+                errors.append(f"{kit['name']}: missing {marker}")
+        if "ReflectionProbe:" not in text or "LightProbeGroup:" not in text:
+            errors.append(f"{kit['name']}: missing reflection or light probes")
 
     enum_text = (ROOT / "Assets/_Project/Interiors/LA/Core/LAInteriorCategory.cs").read_text()
     if "Home" not in enum_text:
         errors.append("LAInteriorCategory is missing Home")
-    elif enum_text.find("SupplyHub") > enum_text.find("Home"):
-        errors.append("Home was not appended after SupplyHub")
+    elif enum_text.find("PawnShop") > enum_text.find("Home"):
+        errors.append("Home was not appended after PawnShop")
 
     registry = (ROOT / "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset").read_text()
     resources = (ROOT / "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset").read_text()

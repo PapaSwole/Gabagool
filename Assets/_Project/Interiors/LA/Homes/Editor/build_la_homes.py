@@ -29,6 +29,7 @@ FBX = {
     "bookshelf": "8f9840a672fc9c306be9f3338317cd06",
     "light": "86fd7e19988eff0d52f0a20eee0cb93c",
     "window": "10c62d0ea14bb879ae4e5cfc5df082ac",
+    "shelf": "2ffd70bb6021c6e2b646be0b37ce594d",
 }
 FBX_TR = -8679921383154817045
 FBX_GO = 919132149155446097
@@ -45,32 +46,20 @@ REUSE = {
 SIZES = {"S": (6.0, 8.0), "M": (10.0, 14.0), "L": (16.0, 24.0)}
 
 STYLES = {
-    "StuccoRanch": {
-        "wall": "stucco_sand", "floor": "floor_tile", "trim": "trim_cream",
-        "accent": "fabric_sand", "counter": "counter_laminate",
-        "lease": {"S": 68, "M": 108, "L": 165}, "buy": {"S": 18000, "M": 31000, "L": 52000},
-        "loft": False, "pool": False, "stair": False,
-    },
-    "SummerlinTwoStory": {
-        "wall": "stucco_cream", "floor": "floor_oak", "trim": "trim_white",
-        "accent": "fabric_sage", "counter": "counter_quartz",
-        "lease": {"S": 112, "M": 178, "L": 275}, "buy": {"S": 29000, "M": 54000, "L": 92000},
-        "loft": True, "pool": False, "stair": True,
-    },
     "StripCondo": {
-        "wall": "wall_condo", "floor": "floor_condo", "trim": "trim_chrome",
+        "wall": "wall_condo", "floor": "floor_condo", "trim": "trim_oak",
         "accent": "fabric_slate", "counter": "counter_stone",
         "lease": {"S": 145, "M": 230, "L": 360}, "buy": {"S": 38000, "M": 72000, "L": 128000},
         "loft": False, "pool": False, "stair": False,
     },
     "DesertModern": {
-        "wall": "wall_desert", "floor": "concrete", "trim": "trim_black",
+        "wall": "wall_desert", "floor": "floor_concrete", "trim": "trim_oak",
         "accent": "fabric_rust", "counter": "counter_stone",
         "lease": {"S": 175, "M": 310, "L": 540}, "buy": {"S": 50000, "M": 102000, "L": 198000},
         "loft": True, "pool": False, "stair": False,
     },
     "SpanishTrailEstate": {
-        "wall": "wall_estate", "floor": "floor_terra", "trim": "trim_bronze",
+        "wall": "wall_estate", "floor": "floor_terra", "trim": "trim_oak",
         "accent": "fabric_wine", "counter": "counter_marble",
         "lease": {"S": 240, "M": 470, "L": 980}, "buy": {"S": 74000, "M": 156000, "L": 340000},
         "loft": True, "pool": True, "stair": True,
@@ -78,35 +67,44 @@ STYLES = {
 }
 
 MAT_SPECS = {
-    "floor_tile": ((0.78, 0.70, 0.58), 0.36, 0.0),
-    "floor_oak": ((0.52, 0.36, 0.22), 0.38, 0.0),
-    "floor_condo": ((0.42, 0.40, 0.38), 0.48, 0.02),
-    "floor_terra": ((0.70, 0.40, 0.26), 0.34, 0.0),
-    "wall_condo": ((0.86, 0.87, 0.88), 0.26, 0.0),
-    "wall_desert": ((0.74, 0.66, 0.54), 0.28, 0.0),
-    "wall_estate": ((0.90, 0.82, 0.68), 0.30, 0.0),
-    "trim_cream": ((0.90, 0.84, 0.72), 0.42, 0.0),
-    "trim_white": ((0.94, 0.94, 0.92), 0.45, 0.0),
-    "trim_chrome": ((0.72, 0.74, 0.76), 0.78, 0.7),
-    "trim_black": ((0.08, 0.08, 0.09), 0.55, 0.12),
-    "trim_bronze": ((0.55, 0.38, 0.22), 0.62, 0.55),
-    "fabric_sand": ((0.62, 0.52, 0.40), 0.16, 0.0),
-    "fabric_sage": ((0.42, 0.48, 0.38), 0.16, 0.0),
-    "fabric_slate": ((0.28, 0.32, 0.38), 0.18, 0.0),
-    "fabric_rust": ((0.55, 0.30, 0.20), 0.16, 0.0),
-    "fabric_wine": ((0.38, 0.16, 0.18), 0.18, 0.0),
-    "counter_laminate": ((0.82, 0.78, 0.70), 0.40, 0.0),
-    "counter_quartz": ((0.88, 0.86, 0.82), 0.58, 0.02),
-    "counter_stone": ((0.50, 0.50, 0.52), 0.56, 0.04),
-    "counter_marble": ((0.90, 0.88, 0.84), 0.70, 0.04),
-    "linen": ((0.86, 0.84, 0.80), 0.20, 0.0),
-    "bath": ((0.92, 0.93, 0.94), 0.55, 0.0),
-    "appliance": ((0.74, 0.76, 0.78), 0.62, 0.55),
-    "pool": ((0.14, 0.42, 0.55), 0.88, 0.04),
-    "deck": ((0.66, 0.56, 0.40), 0.30, 0.0),
+    "wall_ranch": ("beige_wall_001", (1, 0.96, 0.90), 0.28, 0.0, 2.0),
+    "wall_summerlin": ("white_stucco", (0.96, 0.93, 0.86), 0.26, 0.0, 2.0),
+    "wall_condo": ("painted_plaster_wall", (0.92, 0.93, 0.94), 0.24, 0.0, 2.0),
+    "wall_desert": ("clay_plaster", (0.86, 0.76, 0.62), 0.30, 0.0, 2.0),
+    "wall_estate": ("plastered_wall_02", (0.94, 0.88, 0.76), 0.32, 0.0, 2.0),
+    "ceiling_home": ("painted_plaster_wall", (0.95, 0.94, 0.90), 0.18, 0.0, 2.4),
+    "floor_tile": ("terracotta_floor_tiles", (1, 1, 1), 0.38, 0.0, 1.6),
+    "floor_oak": ("herringbone_parquet", (1, 1, 1), 0.42, 0.0, 1.8),
+    "floor_condo": ("oak_veneer_01", (0.85, 0.82, 0.78), 0.46, 0.0, 1.8),
+    "floor_concrete": ("brushed_concrete", (0.92, 0.90, 0.86), 0.40, 0.0, 2.0),
+    "floor_terra": ("terracotta_floor_tiles", (1.0, 0.92, 0.84), 0.36, 0.0, 1.6),
+    "trim_oak": ("oak_veneer_01", (0.92, 0.84, 0.72), 0.48, 0.0, 1.2),
+    "fabric_sand": ("cotton_jersey", (0.72, 0.62, 0.48), 0.16, 0.0, 1.0),
+    "fabric_sage": ("cotton_jersey", (0.55, 0.60, 0.48), 0.16, 0.0, 1.0),
+    "fabric_slate": ("leather_white", (0.42, 0.46, 0.52), 0.28, 0.0, 1.0),
+    "fabric_rust": ("leather_white", (0.62, 0.36, 0.24), 0.30, 0.0, 1.0),
+    "fabric_wine": ("leather_white", (0.48, 0.22, 0.24), 0.32, 0.0, 1.0),
+    "counter_laminate": ("oak_veneer_01", (0.90, 0.84, 0.74), 0.42, 0.0, 1.0),
+    "counter_quartz": ("marble_01", (0.96, 0.95, 0.92), 0.62, 0.02, 1.0),
+    "counter_stone": ("brushed_concrete", (0.70, 0.70, 0.72), 0.55, 0.04, 1.0),
+    "counter_marble": ("marble_01", (1, 1, 1), 0.72, 0.02, 1.0),
+    "linen": ("cotton_jersey", (0.92, 0.90, 0.86), 0.18, 0.0, 1.0),
+    "bath": ("painted_plaster_wall", (0.94, 0.95, 0.96), 0.58, 0.0, 1.2),
+    "appliance": ("brushed_concrete", (0.78, 0.80, 0.82), 0.62, 0.55, 1.0),
+    "pool": ("marble_01", (0.35, 0.62, 0.72), 0.90, 0.04, 2.0),
+    "deck": ("wood_floor_deck", (1, 1, 1), 0.32, 0.0, 1.6),
+    "carpet": ("dirty_carpet", (0.85, 0.78, 0.70), 0.12, 0.0, 1.4),
+    "wear": ("plastered_wall_02", (0.45, 0.38, 0.30), 0.20, 0.0, 0.6),
+    "lamp": ("painted_plaster_wall", (1.0, 0.86, 0.62), 0.7, 0.0, 1.0),
+    "carpet": ("dirty_carpet", (0.85, 0.78, 0.70), 0.12, 0.0, 1.4),
+    "card_StripCondo": ("painted_plaster_wall", (0.9, 0.9, 0.92), 0.4, 0.0, 1.0),
+    "card_DesertModern": ("clay_plaster", (0.9, 0.82, 0.7), 0.4, 0.0, 1.0),
+    "card_SpanishTrailEstate": ("plastered_wall_02", (0.94, 0.88, 0.78), 0.4, 0.0, 1.0),
 }
 
-SCRIPT = {"door": "", "hook": "", "kit": ""}
+TEX = {}
+
+SCRIPT = {"door": "", "hook": "", "kit": "", "look": "", "card": ""}
 MATS = {}
 
 
@@ -171,8 +169,21 @@ def ensure_folder(path: Path) -> None:
     write_meta(path, "folder")
 
 
-def material_yaml(name, color, smooth, metal) -> str:
+def tex_guid(set_name, kind) -> str:
+    path = HOMES / "Textures" / set_name / f"{set_name}_{kind}_2k.jpg"
+    meta = Path(str(path) + ".meta")
+    for line in meta.read_text().splitlines():
+        if line.startswith("guid:"):
+            return line.split()[1]
+    raise SystemExit(f"missing guid {path}")
+
+
+def material_yaml(name, set_name, color, smooth, metal, tile) -> str:
     r, g, b = color
+    albedo = tex_guid(set_name, "diff")
+    normal = tex_guid(set_name, "nor_gl")
+    ao = tex_guid(set_name, "ao")
+    height = tex_guid(set_name, "disp")
     return f"""%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!21 &2100000
@@ -186,7 +197,10 @@ Material:
   m_Shader: {{fileID: 4800000, guid: {URP_LIT}, type: 3}}
   m_Parent: {{fileID: 0}}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _NORMALMAP
+  - _OCCLUSIONMAP
+  - _PARALLAXMAP
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -201,12 +215,31 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {{fileID: 0}}
-        m_Scale: {{x: 1, y: 1}}
+        m_Texture: {{fileID: 2800000, guid: {albedo}, type: 3}}
+        m_Scale: {{x: {fmt(tile)}, y: {fmt(tile)}}}
+        m_Offset: {{x: 0, y: 0}}
+    - _BumpMap:
+        m_Texture: {{fileID: 2800000, guid: {normal}, type: 3}}
+        m_Scale: {{x: {fmt(tile)}, y: {fmt(tile)}}}
+        m_Offset: {{x: 0, y: 0}}
+    - _OcclusionMap:
+        m_Texture: {{fileID: 2800000, guid: {ao}, type: 3}}
+        m_Scale: {{x: {fmt(tile)}, y: {fmt(tile)}}}
+        m_Offset: {{x: 0, y: 0}}
+    - _ParallaxMap:
+        m_Texture: {{fileID: 2800000, guid: {height}, type: 3}}
+        m_Scale: {{x: {fmt(tile)}, y: {fmt(tile)}}}
+        m_Offset: {{x: 0, y: 0}}
+    - _MainTex:
+        m_Texture: {{fileID: 2800000, guid: {albedo}, type: 3}}
+        m_Scale: {{x: {fmt(tile)}, y: {fmt(tile)}}}
         m_Offset: {{x: 0, y: 0}}
     m_Ints: []
     m_Floats:
+    - _BumpScale: 1.1
     - _Metallic: {fmt(metal)}
+    - _OcclusionStrength: 0.85
+    - _Parallax: 0.02
     - _Smoothness: {fmt(smooth)}
     m_Colors:
     - _BaseColor: {{r: {fmt(r)}, g: {fmt(g)}, b: {fmt(b)}, a: 1}}
@@ -260,7 +293,13 @@ class Prefab:
         self.nodes[name]["comps"].append(lod)
         self.box(name + "_LOD0", name, (0, 0, 0), scale, mat, True)
         self.box(name + "_LOD1", name, (0, 0, 0), (scale[0] * 0.9, scale[1] * 0.9, scale[2] * 0.9), mat, False)
-        self.nodes[name]["lod_r"] = (self.nodes[name + "_LOD0"]["mr"], self.nodes[name + "_LOD1"]["mr"], max(scale))
+        self.box(name + "_LOD2", name, (0, 0, 0), (scale[0] * 0.72, scale[1] * 0.72, scale[2] * 0.72), mat, False)
+        self.nodes[name]["lod_r"] = (
+            self.nodes[name + "_LOD0"]["mr"],
+            self.nodes[name + "_LOD1"]["mr"],
+            self.nodes[name + "_LOD2"]["mr"],
+            max(scale),
+        )
 
     def light(self, name, parent, pos, intensity, range_, shadows=False):
         go, tr, light = self.nid(), self.nid(), self.nid()
@@ -273,12 +312,32 @@ class Prefab:
         self.nodes[parent]["children"].append(tr)
         self.order.append(name)
 
+    def probe(self, name, parent, pos, box):
+        go, tr, probe = self.nid(), self.nid(), self.nid()
+        self.nodes[name] = {
+            "go": go, "tr": tr, "parent": parent, "children": [],
+            "pos": pos, "yaw": 0.0, "scale": (1, 1, 1),
+            "comps": [tr, probe], "kind": "probe", "probe": probe, "box": box,
+        }
+        self.nodes[parent]["children"].append(tr)
+        self.order.append(name)
+
+    def light_probes(self, name, parent, w, d):
+        go, tr, group = self.nid(), self.nid(), self.nid()
+        self.nodes[name] = {
+            "go": go, "tr": tr, "parent": parent, "children": [],
+            "pos": (0, 0, 0), "yaw": 0.0, "scale": (1, 1, 1),
+            "comps": [tr, group], "kind": "probes", "group": group, "w": w, "d": d,
+        }
+        self.nodes[parent]["children"].append(tr)
+        self.order.append(name)
+
     def fbx(self, name, key, parent, pos, yaw=0.0):
         inst, stripped = self.nid(), self.nid()
         self.raw.append((name, key, parent, pos, yaw, inst, stripped))
         self.nodes[parent]["children"].append(stripped)
 
-    def dump(self, hook, sockets) -> str:
+    def dump(self, hook, sockets, look_id=0, card_id=0) -> str:
         parts = ["%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n"]
         for name in self.order:
             node = self.nodes[name]
@@ -292,6 +351,10 @@ class Prefab:
                     parts.append(self._bc(node))
             if node["kind"] == "light":
                 parts.append(self._light(node))
+            if node["kind"] == "probe":
+                parts.append(self._probe(node))
+            if node["kind"] == "probes":
+                parts.append(self._probe_group(node))
             if node.get("lod"):
                 parts.append(self._lod(node))
             if name in sockets:
@@ -299,6 +362,10 @@ class Prefab:
         for item in self.raw:
             parts.append(self._fbx(item))
         parts.append(self._hook(hook))
+        if look_id:
+            parts.append(self._look(look_id))
+        if card_id:
+            parts.append(self._card(card_id))
         return "".join(parts)
 
     def _go(self, go, comps, name):
@@ -372,17 +439,48 @@ class Prefab:
             f"  m_RenderingLayerMask: 1\n  m_Lightmapping: {mapping}\n  m_LightShadowCasterMode: 0\n"
         )
 
+    def _probe(self, node):
+        bx, by, bz = node["box"]
+        return (
+            f"--- !u!215 &{node['probe']}\nReflectionProbe:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {node['go']}}}\n"
+            "  m_Enabled: 1\n  serializedVersion: 2\n  m_Type: 0\n  m_Mode: 0\n  m_RefreshMode: 2\n  m_TimeSlicingMode: 0\n"
+            "  m_Resolution: 128\n  m_UpdateFrequency: 0\n"
+            f"  m_BoxSize: {{x: {fmt(bx)}, y: {fmt(by)}, z: {fmt(bz)}}}\n"
+            "  m_BoxOffset: {x: 0, y: 0, z: 0}\n  m_NearClip: 0.3\n  m_FarClip: 40\n  m_ShadowDistance: 20\n"
+            "  m_ClearFlags: 1\n  m_BackGroundColor: {r: 0.72, g: 0.62, b: 0.48, a: 0}\n"
+            "  m_CullingMask:\n    serializedVersion: 2\n    m_Bits: 4294967295\n"
+            "  m_IntensityMultiplier: 1\n  m_BlendDistance: 1.5\n  m_HDR: 1\n  m_BoxProjection: 1\n"
+            "  m_RenderDynamicObjects: 0\n  m_UseOcclusionCulling: 1\n  m_Importance: 1\n  m_CustomBakedTexture: {fileID: 0}\n"
+        )
+
+    def _probe_group(self, node):
+        w, d = node["w"], node["d"]
+        pts = []
+        for z in (1.2, d * 0.35, d * 0.7, max(1.4, d - 1.2)):
+            for x in (-w * 0.28, 0.0, w * 0.28):
+                for y in (0.4, 1.6, 2.8):
+                    pts.append(f"  - {{x: {fmt(x)}, y: {fmt(y)}, z: {fmt(z)}}}")
+        body = "\n".join(pts)
+        return (
+            f"--- !u!220 &{node['group']}\nLightProbeGroup:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {node['go']}}}\n"
+            f"  m_Enabled: 1\n  m_ProbePositions:\n{body}\n"
+        )
+
     def _lod(self, node):
-        r0, r1, size = node["lod_r"]
+        r0, r1, r2, size = node["lod_r"]
         return (
             f"--- !u!205 &{node['lod']}\nLODGroup:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
             f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {node['go']}}}\n"
             "  serializedVersion: 2\n  m_LocalReferencePoint: {x: 0, y: 0, z: 0}\n"
             f"  m_Size: {fmt(size)}\n  m_FadeMode: 0\n  m_AnimateCrossFading: 0\n  m_LastLODIsBillboard: 0\n  m_LODs:\n"
-            "  - screenRelativeHeight: 0.18\n    fadeTransitionWidth: 0\n    renderers:\n"
+            "  - screenRelativeHeight: 0.22\n    fadeTransitionWidth: 0\n    renderers:\n"
             f"    - renderer: {{fileID: {r0}}}\n"
-            "  - screenRelativeHeight: 0.04\n    fadeTransitionWidth: 0\n    renderers:\n"
-            f"    - renderer: {{fileID: {r1}}}\n  m_Enabled: 1\n"
+            "  - screenRelativeHeight: 0.08\n    fadeTransitionWidth: 0\n    renderers:\n"
+            f"    - renderer: {{fileID: {r1}}}\n"
+            "  - screenRelativeHeight: 0.02\n    fadeTransitionWidth: 0\n    renderers:\n"
+            f"    - renderer: {{fileID: {r2}}}\n  m_Enabled: 1\n"
         )
 
     def _socket(self, node, spec):
@@ -394,6 +492,41 @@ class Prefab:
             "  m_EditorClassIdentifier: Gabagool.Interiors.LA::Gabagool.Interiors.LA.LAInteriorDoorSocket\n"
             "  openingSize: {x: 2.4, y: 2.8}\n"
             f"  isMainEntrance: {1 if spec['main'] else 0}\n"
+        )
+
+
+    def _look(self, look_id):
+        root = self.nodes["Root"]
+        refs = []
+        for key in ("Look_0", "Look_1", "Look_2"):
+            refs.append(f"  - {{fileID: {self.nodes[key]['go']}}}")
+        body = "\n".join(refs)
+        sofa = self.nodes.get("Sofa_LOD0")
+        tint = f"  - {{fileID: {sofa['mr']}}}" if sofa and sofa.get("mr") else ""
+        return (
+            f"--- !u!114 &{look_id}\nMonoBehaviour:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {root['go']}}}\n"
+            "  m_Enabled: 1\n  m_EditorHideFlags: 0\n"
+            f"  m_Script: {{fileID: 11500000, guid: {SCRIPT['look']}, type: 3}}\n  m_Name: \n"
+            "  m_EditorClassIdentifier: Gabagool.Interiors.LA.Homes::Gabagool.Interiors.LA.Homes.LAHomeLookRandomizer\n"
+            f"  looks:\n{body}\n  tintTargets:\n{tint}\n  fallbackSeed: 0\n"
+        )
+
+    def _card(self, card_id):
+        root = self.nodes["Root"]
+        card = self.nodes["WindowCard"]["go"]
+        hides = []
+        for key in ("Look_0", "Look_1", "Look_2", "HeroConsole", "HeroPlant"):
+            if key in self.nodes:
+                hides.append(f"  - {{fileID: {self.nodes[key]['go']}}}")
+        body = "\n".join(hides)
+        return (
+            f"--- !u!114 &{card_id}\nMonoBehaviour:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {root['go']}}}\n"
+            "  m_Enabled: 1\n  m_EditorHideFlags: 0\n"
+            f"  m_Script: {{fileID: 11500000, guid: {SCRIPT['card']}, type: 3}}\n  m_Name: \n"
+            "  m_EditorClassIdentifier: Gabagool.Interiors.LA.Homes::Gabagool.Interiors.LA.Homes.LAHomeWindowCard\n"
+            f"  windowCard: {{fileID: {card}}}\n  hideWhenFar:\n{body}\n  showDistance: 28\n"
         )
 
     def _hook(self, hook):
@@ -472,7 +605,19 @@ def shell(p, style, size, back, loft):
     wall, floor, trim = MATS[style["wall"]], MATS[style["floor"]], MATS[style["trim"]]
     ceil = 7.2 if loft and size == "L" else CEILING
     p.box("Floor", "Root", (0, -0.05, d * 0.5), (w, 0.1, d), floor, True)
-    p.box("Ceiling", "Root", (0, ceil + 0.05, d * 0.5), (w, 0.1, d), REUSE["ceiling"], False)
+    p.box("Ceiling", "Root", (0, ceil + 0.05, d * 0.5), (w, 0.1, d), MATS["ceiling_home"], False)
+    # Recessed soffit and crown, visual only so the walk path stays clear.
+    p.box("Soffit", "Root", (0, ceil - 0.08, d * 0.5), (w - 0.7, 0.06, d - 0.7), MATS["ceiling_home"], False)
+    p.box("Crown_L", "Root", (-hw + 0.12, ceil - 0.06, d * 0.5), (0.08, 0.10, d - 0.2), trim, False)
+    p.box("Crown_R", "Root", (hw - 0.12, ceil - 0.06, d * 0.5), (0.08, 0.10, d - 0.2), trim, False)
+    p.box("Base_L", "Root", (-hw + 0.12, 0.07, d * 0.5), (0.05, 0.14, d - 0.2), trim, False)
+    p.box("Base_R", "Root", (hw - 0.12, 0.07, d * 0.5), (0.05, 0.14, d - 0.2), trim, False)
+    p.box("Wear_Base_L", "Root", (-hw + 0.14, 0.04, d * 0.35), (0.02, 0.05, 0.8), MATS["wear"], False)
+    p.box("WindowReveal_L", "Root", (-hw + 0.16, 1.15, d * 0.4), (0.10, 1.5, 1.3), trim, False)
+    p.box("WindowReveal_R", "Root", (hw - 0.16, 1.15, d * 0.55), (0.10, 1.5, 1.3), trim, False)
+    p.box("DoorCasing_L", "Root", (-1.28, 1.42, 0.08), (0.10, 2.84, 0.12), trim, False)
+    p.box("DoorCasing_R", "Root", (1.28, 1.42, 0.08), (0.10, 2.84, 0.12), trim, False)
+    p.box("DoorCasing_Head", "Root", (0, 2.86, 0.08), (2.66, 0.10, 0.12), trim, False)
     side = (w - DOOR_W) * 0.5
     p.box("Wall_Front_L", "Root", (-(1.2 + side * 0.5), CEILING * 0.5, 0), (side, CEILING, WALL_T), wall)
     p.box("Wall_Front_R", "Root", (1.2 + side * 0.5, CEILING * 0.5, 0), (side, CEILING, WALL_T), wall)
@@ -573,13 +718,69 @@ def furnish(p, style, size, variant):
             p.empty("Room_Pool", "Root", (0, 0, 26.4))
 
 
+
+def dress_entry(p, style, size):
+    """Front 3-4 m is the street view: living vignette, no bath or fridge."""
+    w, d = SIZES[size]
+    accent, trim = MATS[style["accent"]], MATS[style["trim"]]
+    # Keep the 2.4 m door clear zone empty. Place the hero set to the sides and just past 1.6 m.
+    p.lod_prop("HeroConsole", "Root", (-min(2.1, w * 0.32), 0.42, 2.15), (1.1, 0.84, 0.38), trim)
+    p.lod_prop("HeroPlant", "Root", (min(2.15, w * 0.34), 0.55, 2.05), (0.38, 1.1, 0.38), accent)
+    p.box("HeroArt", "Root", (-min(2.1, w * 0.32), 1.7, 2.32), (0.7, 0.5, 0.04), MATS["wear"], False)
+    p.box("EntryRug", "Root", (0, 0.015, 2.4), (1.8, 0.02, 1.2), MATS["carpet"], False)
+    p.box("LampGlow", "Root", (-min(2.1, w * 0.32), 1.15, 2.15), (0.16, 0.22, 0.16), MATS["lamp"], False)
+    p.light("Light_EntryWarm", "Root", (-1.6, 1.4, 2.2), 1.4, 4.5, False)
+    p.light("Light_EntryCool", "Root", (1.7, 2.4, 2.6), 0.7, 4.0, False)
+    p.fbx("EntryShelf", "shelf", "Root", (min(2.2, w * 0.34), 0, 3.1), -90)
+    p.fbx("EntryBooks", "bookshelf", "Root", (-min(2.3, w * 0.36), 0, 3.3), 90)
+
+
+def add_looks(p, style, size):
+    accent = MATS[style["accent"]]
+    linen = MATS["linen"]
+    # Three clutter sets. Only one stays active after the slot seed is applied.
+    specs = (
+        ("Look_0", (-0.0, 0.18, 3.4), (0.35, 0.12, 0.25), accent),
+        ("Look_1", (0.55, 0.16, 3.55), (0.28, 0.18, 0.22), linen),
+        ("Look_2", (-0.6, 0.14, 3.5), (0.42, 0.08, 0.3), MATS["wear"]),
+    )
+    for name, pos, scale, mat in specs:
+        p.empty(name, "Root", (0, 0, 0))
+        p.lod_prop(name + "_Clutter", name, pos, scale, mat)
+        p.fbx(name + "_Chair", "chair", name, (pos[0] + 0.7, 0, pos[2] + 0.3), 20)
+        p.box(name + "_Sign", name, (0, 2.2, 3.7), (0.8, 0.28, 0.03), MATS["lamp"], False)
+
+
+def add_front_glass(p, style, size):
+    w, d = SIZES[size]
+    side = (w - DOOR_W) * 0.5
+    glass = REUSE["glass"]
+    # Sidelights so the street sees the dressed entry, not a blank wall.
+    if side > 0.7:
+        p.box("FrontGlass_L", "Root", (-(1.2 + side * 0.5), 1.7, 0.02), (min(1.2, side - 0.2), 1.6, 0.04), glass, False)
+        p.box("FrontGlass_R", "Root", (1.2 + side * 0.5, 1.7, 0.02), (min(1.2, side - 0.2), 1.6, 0.04), glass, False)
+    else:
+        p.box("FrontGlass_L", "Root", (-1.55, 1.7, 0.02), (0.5, 1.4, 0.04), glass, False)
+        p.box("FrontGlass_R", "Root", (1.55, 1.7, 0.02), (0.5, 1.4, 0.04), glass, False)
+    card_mat = MATS["card_" + style_key_of(style)]
+    p.box("WindowCard", "Root", (0, 1.6, 0.18), (2.2, 2.2, 0.02), card_mat, False)
+
+
+def style_key_of(style):
+    for key, spec in STYLES.items():
+        if spec is style:
+            return key
+    return "StripCondo"
+
 def build_one(style_key, size, variant, category):
     style = STYLES[style_key]
     w, d = SIZES[size]
     name = f"LA_Home_{style_key}_{size}_{variant}"
     p = Prefab()
     hook_id = p.nid()
-    p.empty("Root", None, comps=[hook_id])
+    look_id = p.nid()
+    card_id = p.nid()
+    p.empty("Root", None, comps=[hook_id, look_id, card_id])
     back = size != "S"
     loft = bool(style["loft"] and size == "L")
     shell(p, style, size, back, loft)
@@ -587,15 +788,23 @@ def build_one(style_key, size, variant, category):
     if back:
         sockets["DoorSocket_Back"] = {"id": add_socket(p, "DoorSocket_Back", (0, 0, d), 180.0, False), "main": False}
     furnish(p, style, size, variant)
+    dress_entry(p, style, size)
+    add_looks(p, style, size)
+    add_front_glass(p, style, size)
     p.fbx("CeilLightA", "light", "Root", (0, CEILING - 0.08, d * 0.3), 0)
     p.fbx("CeilLightB", "light", "Root", (0, CEILING - 0.08, d * 0.7), 0)
     p.light("Light_Baked_A", "Root", (0, CEILING - 0.3, d * 0.32), 1.5, max(8.0, w), False)
     p.light("Light_Baked_B", "Root", (0, CEILING - 0.3, d * 0.7), 1.3, max(8.0, w), False)
     p.light("Light_Key", "Root", (0, CEILING - 0.35, 2.4), 1.05, 7.0, True)
+    p.probe("Probe_Living", "Root", (0, 1.6, d * 0.35), (w * 0.9, 3.2, d * 0.45))
+    p.probe("Probe_Rear", "Root", (0, 1.6, d * 0.75), (w * 0.9, 3.2, d * 0.45))
+    p.light_probes("LightProbes", "Root", w, d)
     path = HOMES / "Prefabs" / f"{name}.prefab"
     path.write_text(p.dump(
         {"id": hook_id, "business": name, "category": category, "lease": style["lease"][size], "price": style["buy"][size]},
         sockets,
+        look_id,
+        card_id,
     ))
     return {
         "name": name, "style": style_key, "size": size, "variant": variant,
@@ -662,13 +871,15 @@ def main():
     SCRIPT["door"] = script_guid(CORE / "LAInteriorDoorSocket.cs.meta")
     SCRIPT["hook"] = script_guid(CORE / "LAInteriorOwnershipHook.cs.meta")
     SCRIPT["kit"] = script_guid(CORE / "LAInteriorKit.cs.meta")
+    SCRIPT["look"] = write_meta(HOMES / "LAHomeLookRandomizer.cs", "cs")
+    SCRIPT["card"] = write_meta(HOMES / "LAHomeWindowCard.cs", "cs")
     category = home_category()
     for folder in (HOMES, HOMES / "Editor", HOMES / "Materials", HOMES / "Prefabs", HOMES / "Catalog"):
         ensure_folder(folder)
     MATS.update(REUSE)
-    for key, (color, smooth, metal) in MAT_SPECS.items():
+    for key, (set_name, color, smooth, metal, tile) in MAT_SPECS.items():
         path = HOMES / "Materials" / f"M_LAHome_{key}.mat"
-        path.write_text(material_yaml(f"M_LAHome_{key}", color, smooth, metal))
+        path.write_text(material_yaml(f"M_LAHome_{key}", set_name, color, smooth, metal, tile))
         MATS[key] = write_meta(path, "mat")
     kits = []
     for style in STYLES:

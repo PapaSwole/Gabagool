@@ -86,4 +86,5 @@ Packed masks store metalness, AO, and smoothness. Wear overlay `T_Vegas_WearDeca
 
 ## Vegas valley home kits
 
-Home kits under `Interiors/LA/Homes` reuse the same CC0 Quaternius Ultimate House Interior props, `M_Ceiling`, and Fabio PBR stucco (`M_Pbr_Stucco_Sand`, `M_Pbr_Stucco_Cream`, `M_Pbr_Stucco_White`), concrete, and curtain glass. Local `M_LAHome_*` materials are URP Lit tints with GPU instancing. No new third-party packs were downloaded.
+Home kits under `Interiors/LA/Homes` reuse Quaternius Ultimate House Interior props. Surfaces use 2K CC0 Poly Haven maps (albedo, normal, roughness, AO, displacement) in `Homes/Textures`: `white_stucco`, `clay_plaster`, `painted_plaster_wall`, `plastered_wall_02`, `beige_wall_001`, `terracotta_floor_tiles`, `brushed_concrete`, `oak_veneer_01`, `herringbone_parquet`, `wood_floor_deck`, `marble_01`, `cotton_jersey`, `leather_white`, and `dirty_carpet`. Source: https://polyhaven.com — CC0. `M_LAHome_*` materials enable GPU instancing, normals, occlusion, and parallax. No paid, ripped, or Google 3D Tiles assets.
+

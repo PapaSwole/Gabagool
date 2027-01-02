@@ -121,8 +121,9 @@ Cosmetic staff and patrons spawn locally from `LAInteriorStaffPoint`. They are n
 
 ## Vegas valley homes — lease / purchase
 
-Home kits use `LAInteriorCategory.Home` (appended after `SupplyHub`) and map marker `H`. Each root hook has `leasable = true` (rent) and `purchasable = true`.
+Home kits use `LAInteriorCategory.Home` (appended after `PawnShop`) and map marker `H`. Each root hook has `leasable = true` (rent) and `purchasable = true`.
 
-`LAHomeSetAOwnershipBridge` attaches the same hook to existing `Homes/LA` Set A houses at load, copying `suggestedBuyPrice` and monthly rent / 30 into `leasePerDay`. Set A doors stay on the house-library contract and are not snapped with `LAInteriorSnapper`.
+`LAHomeSetAOwnershipBridge` attaches the same hook to `Homes/LA` Set A and `Homes/Vegas/SetA` houses at load, copying buy price and monthly rent / 30 into `leasePerDay`. Those house doors stay on the house-library contract and are not snapped with `LAInteriorSnapper`.
 
 Wire E-key rent/buy the same way as section 2, using `hook.category == LAInteriorCategory.Home`.
+

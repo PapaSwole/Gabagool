@@ -11,7 +11,10 @@ Material:
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _NORMALMAP
+  - _OCCLUSIONMAP
+  - _PARALLAXMAP
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -26,14 +29,33 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 4ed8bc5d109405d6aea38af4b1541f99, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 2a1ca3d569912cbc2cf26c7ab3fbeec8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 2800000, guid: 03c1302ee6aebf6702a8ddbf84d7fd9b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ParallaxMap:
+        m_Texture: {fileID: 2800000, guid: df36771b91a82850383fe8355ebecb69, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 4ed8bc5d109405d6aea38af4b1541f99, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BumpScale: 1.1
     - _Metallic: 0.02
-    - _Smoothness: 0.58
+    - _OcclusionStrength: 0.85
+    - _Parallax: 0.02
+    - _Smoothness: 0.62
     m_Colors:
-    - _BaseColor: {r: 0.88, g: 0.86, b: 0.82, a: 1}
-    - _Color: {r: 0.88, g: 0.86, b: 0.82, a: 1}
+    - _BaseColor: {r: 0.96, g: 0.95, b: 0.92, a: 1}
+    - _Color: {r: 0.96, g: 0.95, b: 0.92, a: 1}
   m_BuildTextureStacks: []
