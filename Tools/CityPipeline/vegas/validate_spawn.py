@@ -15,6 +15,11 @@ if str(_PIPELINE) not in sys.path:
 if str(_VEGAS) not in sys.path:
     sys.path.insert(0, str(_VEGAS))
 from spawn_plaza import CLEARANCE_METERS, min_building_clearance
+import importlib.util
+_geom_spec = importlib.util.spec_from_file_location("vegas_geom", Path(__file__).resolve().parent / "geom.py")
+_vegas_geom = importlib.util.module_from_spec(_geom_spec)
+_geom_spec.loader.exec_module(_vegas_geom)
+point_in_poly = _vegas_geom.point_in_poly
 
 ROOT = Path(__file__).resolve().parents[3]
 LAYOUT_PATH = ROOT / "Assets/_Project/City/Data/ring00_layout.json"
@@ -42,6 +47,10 @@ def walkable_distance(x: float, z: float, layout: dict) -> tuple[float, str]:
         walk = float(road.get("sidewalkWidth") or sidewalk)
         reach = width * 0.5 + walk + 0.75
         name = road.get("name") or road.get("highway") or "road"
+        if road.get("area") and len(pts) >= 3:
+            ring = [(float(p["x"]), float(p["z"])) for p in pts]
+            if point_in_poly(x, z, ring):
+                return 0.0, f"{name} plaza"
         for i in range(len(pts) - 1):
             dist = _dist_seg(x, z, float(pts[i]["x"]), float(pts[i]["z"]), float(pts[i + 1]["x"]), float(pts[i + 1]["z"]))
             if dist < best:

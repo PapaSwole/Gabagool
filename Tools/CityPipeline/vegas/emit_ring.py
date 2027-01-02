@@ -28,6 +28,7 @@ from emit_unity import (  # noqa: E402
 from emit_plaza import emit_district_shell, patch_bootstrap_camera, patch_manifest, write_load_config  # noqa: E402
 from fetch_ring import load_config, ring_by_id  # noqa: E402
 from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza  # noqa: E402
+from road_buildings import clip_strips_against_buildings, fill_area_strips, is_area_road  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -323,10 +324,22 @@ def emit_ring(
         return cells[key]
 
     street_i = walk_i = 0
+    fill_i = 0
     for road in layout["roads"]:
         pts = road["points"]
         width = float(road["width"])
         sw = float(road.get("sidewalkWidth") or 3.0)
+        if is_area_road(road):
+            # OSM area=yes highways are plazas, not centerlines. Fill the polygon
+            # instead of stroking a wide ribbon along the building fronts.
+            if (road.get("highway") or "") == "pedestrian":
+                for mx, mz, strip_w, strip_d in clip_strips_against_buildings(fill_area_strips(road), layout.get("buildings") or []):
+                    fill_i += 1
+                    cx, cz = math.floor(mx / cell), math.floor(mz / cell)
+                    bucket(cx, cz)["streets"].append((f"Street_Area_{fill_i:04d}", mx, mz, strip_w, strip_d, 0.0))
+            continue
+        if not pts or len(pts) < 2:
+            continue
         for i in range(len(pts) - 1):
             ax, az = pts[i]["x"], pts[i]["z"]
             bx, bz = pts[i + 1]["x"], pts[i + 1]["z"]
