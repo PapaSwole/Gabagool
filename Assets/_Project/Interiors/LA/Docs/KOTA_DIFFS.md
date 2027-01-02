@@ -114,3 +114,7 @@ Every nightlife kit root carries `LAInteriorOwnershipHook`. Map marker `N`.
 | `businessId` | `LA_Nightclub_{S\|M\|L}_{Strip\|Mega}` | `LA_Bar_{S\|M\|L}_{Fremont\|Lounge\|Sports}` |
 
 Same E-key lease/purchase path as section 2. Nightlife kits do not reference `BusinessProperty`, `CompanyEconomyManager`, or NGO types. Casino floors, showrooms, chapels, and pawn shops are out of this squad's scope.
+
+## 8. Interior ambience staff (Fabio-LA-int-7)
+
+Cosmetic staff and patrons spawn locally from `LAInteriorStaffPoint`. They are not `NetworkObject`s. When a company hires named employees, Kota may set `spawnBody = false` on matching non-patron points so the hired NPC replaces the cosmetic body. Register sale SFX can call `LAInteriorAmbientEmitter.PlayRegister()`. Full notes: `Interiors/LA/Ambience/Docs/KOTA_DIFFS.md`.
