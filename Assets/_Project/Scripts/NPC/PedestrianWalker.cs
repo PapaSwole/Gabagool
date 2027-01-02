@@ -21,6 +21,7 @@ namespace Gabagool.NPC
         public Color BodyColor { get; private set; }
         public PedestrianPhase Phase { get; private set; }
         public string VisitBuildingId { get; private set; }
+        public bool ConversationHold { get; private set; }
         public bool IsMoving => _agent != null && _agent.enabled && !_agent.isStopped &&
                                 _agent.velocity.sqrMagnitude > 0.04f;
 
@@ -52,6 +53,36 @@ namespace Gabagool.NPC
             PickNextGoal(forceWander: true);
         }
 
+        public void SetConversationHold(bool hold)
+        {
+            ConversationHold = hold;
+            if (_agent == null || !_agent.enabled)
+                return;
+            _agent.isStopped = hold;
+        }
+
+        public void SetRoutineDestination(Vector3 point, string buildingId, bool visit)
+        {
+            if (ConversationHold || _agent == null || !_agent.enabled || !_agent.isOnNavMesh)
+                return;
+
+            _agent.isStopped = false;
+            if (visit && !string.IsNullOrEmpty(buildingId))
+            {
+                Phase = PedestrianPhase.Visit;
+                VisitBuildingId = buildingId;
+                _visitEventRaised = false;
+            }
+            else
+            {
+                Phase = PedestrianPhase.Wander;
+                VisitBuildingId = null;
+                _visitEventRaised = false;
+            }
+
+            _agent.SetDestination(point);
+        }
+
         public void WarpTo(Vector3 position)
         {
             if (_agent != null && _agent.enabled)
@@ -66,6 +97,12 @@ namespace Gabagool.NPC
 
             if (_agent == null || !_agent.enabled || !_agent.isOnNavMesh)
                 return;
+
+            if (ConversationHold)
+            {
+                _agent.isStopped = true;
+                return;
+            }
 
             switch (Phase)
             {
@@ -115,7 +152,7 @@ namespace Gabagool.NPC
             if (!_visitEventRaised && !string.IsNullOrEmpty(VisitBuildingId))
             {
                 _visitEventRaised = true;
-                CustomerVisitEvents.Raise(VisitBuildingId);
+                CustomerVisitEvents.Raise(VisitBuildingId, WalkerId);
                 if (_spawner != null)
                     _spawner.NotifyVisit(VisitBuildingId);
             }

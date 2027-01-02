@@ -88,19 +88,31 @@ namespace Gabagool.Characters
             // WalkerId is synced, which keeps host and clients on the same person.
             int seed = CharacterSeed.FromWalker(walkerId, 0);
             _ = colorIndex;
-            string district = NpcRoster.CurrentDistrictId();
-            string tod = NpcRoster.CurrentTimeOfDayBucket();
-            NpcArchetype archetype = NpcRoster.Pick(seed, district, tod);
 
+            // Named identity stays tied to WalkerId so host and clients dress the same person
+            // even if they first see the walker at different times of day.
+            Gabagool.NpcLife.NpcPersona persona = Gabagool.NpcLife.NpcPersonaCatalog.ForWalker(walkerId);
+            NpcArchetype archetype = null;
             NpcNamedVariant named = null;
-            if (archetype != null && archetype.named_variants != null && archetype.named_variants.Length > 0)
+            if (persona != null && NpcRoster.TryGet(persona.ArchetypeId, out archetype) &&
+                archetype.named_variants != null)
             {
-                // About 1 in 6 walkers is a named variant with a fixed look.
-                if (CharacterSeed.Hash(seed, 90) % 6 == 0)
+                for (int i = 0; i < archetype.named_variants.Length; i++)
                 {
-                    named = archetype.named_variants[CharacterSeed.PickIndex(seed, 91, archetype.named_variants.Length)];
-                    seed = CharacterSeed.HashString(archetype.id + ":" + named.name, 92);
+                    if (archetype.named_variants[i] != null &&
+                        archetype.named_variants[i].name == persona.DisplayName)
+                    {
+                        named = archetype.named_variants[i];
+                        seed = CharacterSeed.HashString(archetype.id + ":" + named.name, 92);
+                        break;
+                    }
                 }
+            }
+
+            if (archetype == null)
+            {
+                string district = NpcRoster.CurrentDistrictId();
+                archetype = NpcRoster.Pick(seed, district, null);
             }
 
             return FromSeed(seed, catalog, archetype, named);

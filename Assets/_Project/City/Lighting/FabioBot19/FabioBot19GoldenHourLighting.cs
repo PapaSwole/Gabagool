@@ -170,12 +170,17 @@ namespace Gabagool.City
             ApplyVolume(golden, night, hasClock);
 
             if (night)
+            {
+                Gabagool.Art.CC0.Cc0GoldenHourHdri.RestoreNightSky();
                 return;
+            }
 
             if (!hasClock || golden > 0.001f)
                 ApplyGoldenLighting(hasClock ? golden : 1f, hours, hasClock);
             else
                 ApplyDayHaze();
+
+            Gabagool.Art.CC0.Cc0GoldenHourHdri.ApplyGoldenSky(hasClock ? golden : 1f);
         }
 
         private void ApplyVolume(float golden, bool night, bool hasClock)
