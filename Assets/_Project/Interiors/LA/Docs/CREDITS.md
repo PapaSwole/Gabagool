@@ -103,3 +103,11 @@ Vegas office, warehouse, and resort supply kits reuse the same packs plus:
 | Casino carpet / gold trim | Existing `M_Casino_Carpet`, `M_Casino_Gold`, `M_Casino_Felt` |
 
 New materials live under `Assets/_Project/Interiors/LA/Office/Materials` and `Warehouse/Materials`. GPU instancing is enabled on every new material.
+
+## 2K CC0 maps added for these kits
+
+Poly Haven, CC0, https://polyhaven.com — `wood_floor`, `wood_table`, `dirty_carpet`, `velour_velvet`, `rough_linen`, `brown_leather`, `marble_01`, `painted_plaster_wall`, `brushed_concrete`, `fabric_leather_01`. Each set keeps albedo, normal, roughness, AO, height, and a packed mask.
+
+ambientCG, CC0, https://ambientcg.com — `Metal009` 2K and `Cardboard001` 2K.
+
+Files live under `Assets/_Project/Interiors/LA/Textures`.

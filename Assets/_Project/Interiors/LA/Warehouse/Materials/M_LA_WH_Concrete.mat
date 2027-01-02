@@ -11,7 +11,7 @@ Material:
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords: [_NORMALMAP, _METALLICSPECGLOSSMAP, _OCCLUSIONMAP, _PARALLAXMAP]
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -26,11 +26,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: fdb32858ea7442c3a14c74b797be38d4, type: 3}
-        m_Scale: {x: 3.5, y: 3.5}
+        m_Texture: {fileID: 2800000, guid: 4444a9d822fe50a28370ace653003ee2, type: 3}
+        m_Scale: {x: 3.2, y: 3.2}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 3131f051faae4f0d92577d898ad5fb78, type: 3}
+        m_Texture: {fileID: 2800000, guid: 18d558a189995ecaa35b9d4064e8d515, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
@@ -38,29 +38,35 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: fdb32858ea7442c3a14c74b797be38d4, type: 3}
-        m_Scale: {x: 3.5, y: 3.5}
+        m_Texture: {fileID: 2800000, guid: 4444a9d822fe50a28370ace653003ee2, type: 3}
+        m_Scale: {x: 3.2, y: 3.2}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 2800000, guid: 29e41742d21b41a79a6cb9704312e325, type: 3}
+        m_Texture: {fileID: 2800000, guid: f79c761e928356d98c77f745fac2829e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: bb4d7218bcee510984d3286b684af30f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ParallaxMap:
+        m_Texture: {fileID: 2800000, guid: eea4a7c255e35821bb2d448535e59128, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _BumpScale: 1
     - _Cull: 2
-    - _Metallic: 0
-    - _Smoothness: 0.3
+    - _Metallic: 0.0
+    - _OcclusionStrength: 1
+    - _Parallax: 0.02
+    - _Smoothness: 0.32
     - _Surface: 0
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.55, g: 0.54, b: 0.52, a: 1}
-    - _Color: {r: 0.55, g: 0.54, b: 0.52, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

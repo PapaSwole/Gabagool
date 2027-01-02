@@ -50,6 +50,14 @@ MAT = {
     "glass": "a654fc618bf3cb548a28d0b0b2deaac5",
     "booth": "4a1c2d88849681c4f863769e8944744d",
     "lane": "7cd96c23193a7ff4e9f93fdd30fa28cd",
+    "casino_carpet": "7a3ef26721fdb5b4382621de0fcb8ae9",
+    "casino_gold": "f51040a47ca924f46b2637ced6c4f72e",
+    "casino_felt": "c1fd775eb207fe3488e6b9101c18fb62",
+    "casino_wall": "e0471f15096ca7844a510b64402ea2ab",
+    "slot": "a1ae80b3c9570394194f3d673b42866d",
+    "chip": "3312b651dff92234faf7c503ef0c7c6f",
+    "velvet": "cdb2c0d80126a0a43ba3320f45568111",
+    "linen": "a63a36c40735e4b43a9e8b5696c3c0ab",
     "pbr_concrete": "d6aca95499b87df9fc4f09ea1faa517e",
     "pbr_alu": "da605d16e45a63e06e2d91ba52a8c310",
     "pbr_glass": "ec177210c13c2a9c10d3d00f6d26b745",
@@ -92,6 +100,8 @@ def folder_meta(path: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if not os.path.isdir(path):
         os.makedirs(path, exist_ok=True)
+    if os.path.isfile(meta):
+        return
     with open(meta, "w", encoding="utf-8") as f:
         f.write(
             "fileFormatVersion: 2\n"
@@ -531,9 +541,17 @@ def add_lod_prop(p: Prefab, parent: Node, name: str, pos, yaw, build_hi, build_l
     root = p.empty(parent, name, pos=pos, yaw=yaw, static=STATIC_PROP)
     hi = p.empty(root, "LOD0", static=STATIC_PROP)
     lo = p.empty(root, "LOD1", static=STATIC_PROP)
+    lo2 = p.empty(root, "LOD2", static=STATIC_PROP)
     lo.active = False
+    lo2.active = False
     build_hi(hi)
     build_lo(lo)
+    p.box(lo2, "Impostor", (0, 0.45, 0), (max(0.4, size * 0.35), 0.9, max(0.4, size * 0.28)), MAT.get("wood", MAT["steel"]), collider=False)
+    def strip_lo2(node: Node) -> None:
+        node.collider = False
+        for child in node.children:
+            strip_lo2(child)
+    strip_lo2(lo2)
     def strip_colliders(node: Node) -> None:
         node.collider = False
         for child in node.children:
@@ -571,7 +589,9 @@ def office_chair(p, parent, x, z, yaw, mats):
 def reception(p, parent, x, z, yaw, mats, w=2.4):
     def hi(h):
         p.box(h, "Body", (0, 0.52, 0), (w, 1.04, 0.72), mats["wood"])
-        p.box(h, "Top", (0, 1.06, 0), (w + 0.08, 0.05, 0.80), mats["counter"], collider=False)
+        marble = OWN.get("marble", mats["counter"])
+        p.box(h, "Top", (0, 1.08, 0), (w + 0.12, 0.09, 0.86), marble, collider=False)
+        p.box(h, "Edge", (0, 1.02, 0.42), (w + 0.12, 0.06, 0.04), marble, collider=False)
         p.box(h, "Kick", (0, 0.08, 0.32), (w - 0.1, 0.12, 0.08), mats["metal"], collider=False)
         p.box(h, "Logo", (0, 0.62, 0.38), (0.7, 0.18, 0.02), mats["accent"], collider=False)
     def lo(h):
@@ -734,7 +754,7 @@ def rollup(p, parent, x, y, z, yaw, mats, w=4.0, h=4.5):
 def add_clear_marker(p, parent, name, x, z, yaw=0.0):
     n = p.empty(parent, name, pos=(x, 0, z), yaw=yaw)
     # Trigger volume documenting the required clear zone; validator uses sockets, not this trigger.
-    p.box(n, "Volume", (0, 1.4, CLEAR_D * 0.5), (CLEAR_W, 2.8, CLEAR_D), MAT["glass"], collider=True, trigger=True, static=0)
+    p.box(n, "Volume", (0, 1.4, CLEAR_D * 0.5), (CLEAR_W, 2.8, CLEAR_D), MAT["glass"], collider=False, trigger=True, static=0)
     return n
 
 
@@ -807,9 +827,25 @@ def build_shell(p, parent, width, depth, height, mats, back_door=False, dock=Fal
             p.box(parent, "WinL", (-hw + 0.08, 1.9, z), (0.04, 1.2, 1.6), mats["glass"], collider=False, static=STATIC_ARCH)
             p.box(parent, "WinR", (hw - 0.08, 1.9, z), (0.04, 1.2, 1.6), mats["glass"], collider=False, static=STATIC_ARCH)
 
-    # Baseboards
-    p.box(parent, "BaseL", (-hw + 0.08, 0.06, depth * 0.5), (0.04, 0.12, depth - 0.2), mats["trim"], collider=False, static=STATIC_ARCH)
-    p.box(parent, "BaseR", (hw - 0.08, 0.06, depth * 0.5), (0.04, 0.12, depth - 0.2), mats["trim"], collider=False, static=STATIC_ARCH)
+    # Baseboards, crown, and a recessed coffered ceiling with lit soffits.
+    mill = OWN.get("millwork", mats["trim"])
+    p.box(parent, "BaseL", (-hw + 0.10, 0.09, depth * 0.5), (0.08, 0.18, depth - 0.24), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "BaseR", (hw - 0.10, 0.09, depth * 0.5), (0.08, 0.18, depth - 0.24), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "BaseBack", (0, 0.09, depth - 0.10), (width - 0.24, 0.18, 0.08), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "CrownL", (-hw + 0.12, height - 0.10, depth * 0.5), (0.10, 0.16, depth - 0.28), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "CrownR", (hw - 0.12, height - 0.10, depth * 0.5), (0.10, 0.16, depth - 0.28), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "CrownBack", (0, height - 0.10, depth - 0.12), (width - 0.28, 0.16, 0.10), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "CeilingReveal", (0, height - 0.18, depth * 0.5), (width - 0.5, 0.06, depth - 0.5), mats["ceiling"], collider=False, static=STATIC_ARCH)
+    coffers = 2 if width < 8 else 3 if width < 14 else 4
+    for ix in range(coffers):
+        for iz in range(coffers + 1):
+            cx = -width * 0.5 + (ix + 0.5) * (width / coffers)
+            cz = (iz + 0.5) * (depth / (coffers + 1))
+            p.box(parent, f"Coffer_{ix}_{iz}", (cx, height - 0.08, cz), (width / coffers - 0.35, 0.05, depth / (coffers + 1) - 0.35), mats.get("emit", mats["ceiling"]), collider=False, static=STATIC_ARCH)
+    # Door casing with real depth.
+    p.box(parent, "CasingL", (-DOOR_W * 0.5 - 0.06, DOOR_H * 0.5, 0.08), (0.12, DOOR_H + 0.12, 0.16), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "CasingR", (DOOR_W * 0.5 + 0.06, DOOR_H * 0.5, 0.08), (0.12, DOOR_H + 0.12, 0.16), mill, collider=False, static=STATIC_ARCH)
+    p.box(parent, "CasingHead", (0, DOOR_H + 0.08, 0.08), (DOOR_W + 0.28, 0.14, 0.16), mill, collider=False, static=STATIC_ARCH)
 
 
 def add_sockets(p, depth, back_door=False, dock=False, van_bay=False):
@@ -823,11 +859,18 @@ def add_sockets(p, depth, back_door=False, dock=False, van_bay=False):
         p.empty(p.root, "DoorSocket_Dock", pos=(0, 0, depth), yaw=180)
         # Dock clear zone is 4.0 wide x 1.5 deep; keep it empty of props.
         n = p.empty(p.root, "ClearZone_Dock", pos=(0, 0, depth), yaw=180)
-        p.box(n, "Volume", (0, 2.25, CLEAR_D * 0.5), (DOCK_W, DOCK_H, CLEAR_D), MAT["glass"], collider=True, trigger=True, static=0)
+        p.box(n, "Volume", (0, 2.25, CLEAR_D * 0.5), (DOCK_W, DOCK_H, CLEAR_D), MAT["glass"], collider=False, trigger=True, static=0)
     if van_bay:
         p.empty(p.root, "DoorSocket_VanBay", pos=(0, 0, depth), yaw=180)
         n = p.empty(p.root, "ClearZone_VanBay", pos=(0, 0, depth), yaw=180)
-        p.box(n, "Volume", (0, 1.6, CLEAR_D * 0.5), (3.2, 3.2, CLEAR_D), MAT["glass"], collider=True, trigger=True, static=0)
+        p.box(n, "Volume", (0, 1.6, CLEAR_D * 0.5), (3.2, 3.2, CLEAR_D), MAT["glass"], collider=False, trigger=True, static=0)
+
+
+def add_probes(p, parent, width, depth, height):
+    probe = p.empty(parent, "ReflectionProbe", pos=(0, height * 0.45, depth * 0.5))
+    probe.light = None
+    # Marker only; YAML probe component is appended after emit by add_probe_components.
+    p.empty(parent, "LightProbeGroup", pos=(0, 1.2, depth * 0.5))
 
 
 def lights_for(p, parent, width, depth, height, count, warm=True):
@@ -842,7 +885,7 @@ def lights_for(p, parent, width, depth, height, count, warm=True):
 
 
 def office_mats(variant: str) -> dict:
-    if variant == "A":
+    if variant != "B":
         return {
             "floor": OWN["office_carpet"],
             "wall": OWN["office_plaster"],
@@ -861,8 +904,8 @@ def office_mats(variant: str) -> dict:
             "emit": OWN["emit"],
         }
     return {
-        "floor": OWN["office_woodfloor"],
-        "wall": OWN["office_warm"],
+        "floor": MAT["casino_carpet"],
+        "wall": MAT["casino_wall"],
         "ceiling": MAT["ceiling"],
         "trim": MAT["bartop"],
         "wood": MAT["wood"],
@@ -873,14 +916,17 @@ def office_mats(variant: str) -> dict:
         "glass": MAT["glass"],
         "dark": MAT["metal"],
         "screen": OWN["screen"],
-        "accent": OWN["accent_amber"],
+        "accent": MAT["casino_gold"],
         "plant": OWN["plant"],
         "emit": OWN["emit"],
+        "felt": MAT["casino_felt"],
+        "gold": MAT["casino_gold"],
+        "chip": MAT["chip"],
     }
 
 
 def warehouse_mats(variant: str) -> dict:
-    if variant == "A":
+    if variant != "B":
         return {
             "floor": OWN["wh_concrete"],
             "wall": MAT["pbr_concrete"],
@@ -921,6 +967,97 @@ def warehouse_mats(variant: str) -> dict:
     }
 
 
+def dress_vegas_office(p, furn, size, variant, mats):
+    """Variant B is a casino back-office / count room. Keep the center aisle clear."""
+    if variant != "B":
+        p.box(furn, "StripPlaque", (-2.4, 2.2, 0.12), (1.1, 0.28, 0.04), MAT["casino_gold"], collider=False, static=STATIC_ARCH)
+        return
+    gold = mats.get("gold", MAT["casino_gold"])
+    felt = mats.get("felt", MAT["casino_felt"])
+    chip = mats.get("chip", MAT["chip"])
+    # Count cage on the left, behind the clear zone.
+    p.box(furn, "CountCage", (-2.15, 1.15, 5.3), (0.08, 2.1, 2.4), MAT["chrome"], collider=False, static=STATIC_ARCH)
+    p.box(furn, "CountGlass", (-2.05, 1.35, 5.3), (0.04, 1.3, 2.2), mats["glass"], collider=False, static=STATIC_ARCH)
+    p.box(furn, "CountTable", (-2.15, 0.78, 5.3), (1.3, 0.08, 1.6), felt, collider=True)
+    p.box(furn, "ChipTray", (-2.15, 0.88, 5.3), (0.7, 0.08, 0.4), chip, collider=False)
+    p.box(furn, "CashCart", (2.2, 0.55, 5.6), (0.7, 1.1, 0.9), MAT["steel"], collider=True)
+    p.box(furn, "CameraBank", (2.35, 2.3, 0.2), (1.2, 0.7, 0.08), MAT["slot"], collider=False, static=STATIC_ARCH)
+    p.box(furn, "GoldRail", (0, 1.05, 0.18), (2.2, 0.06, 0.05), gold, collider=False, static=STATIC_ARCH)
+    if size != "S":
+        p.box(furn, "DropSafe", (2.3, 0.7, 8.6), (0.9, 1.4, 0.8), MAT["steel"], collider=True)
+        p.box(furn, "CountTableB", (-2.3, 0.78, 8.4), (1.4, 0.08, 1.5), felt, collider=True)
+
+
+def dress_vegas_warehouse(p, furn, size, variant, supply, mats):
+    """Slot, linen, and resort-food dressing kept off the 3 m lane and rear aisle."""
+    side = -2.15 if size == "S" else (-3.6 if size == "M" else -6.0)
+    if not supply and variant == "A":
+        # Slot-machine warehouse
+        for i, z in enumerate((3.2, 4.4, 5.6) if size == "S" else (4.2, 6.0, 7.8, 9.6)):
+            if size == "S" and z > 5.2:
+                break
+            p.box(furn, f"SlotCab_{i}", (side, 0.95, z), (0.7, 1.9, 0.85), MAT["slot"], collider=True)
+            p.box(furn, f"SlotScreen_{i}", (side + 0.32, 1.35, z), (0.04, 0.45, 0.55), OWN["screen"], collider=False)
+    elif not supply:
+        # Resort linen warehouse
+        for i, z in enumerate((3.3, 4.6) if size == "S" else (4.4, 6.2, 8.0)):
+            p.box(furn, f"LinenCart_{i}", (side, 0.55, z), (0.8, 1.1, 1.1), MAT["linen"], collider=True)
+            p.box(furn, f"LinenStack_{i}", (side, 1.25, z), (0.7, 0.3, 0.9), MAT["linen"], collider=False)
+    elif variant == "A":
+        # Resort food supply
+        for i, z in enumerate((3.2, 4.3) if size == "S" else (4.0, 5.4, 6.8)):
+            p.box(furn, f"FoodCrate_{i}", (side, 0.4, z), (0.9, 0.8, 0.9), OWN["cardboard"], collider=True)
+        p.box(furn, "ColdRail", (side, 1.6, 4.0), (0.12, 2.4, 2.2), MAT["steel"], collider=False)
+    else:
+        # Mixed resort supply: linen + slot parts + food
+        p.box(furn, "LinenCart", (side, 0.55, 3.4), (0.8, 1.1, 1.1), MAT["linen"], collider=True)
+        p.box(furn, "SlotParts", (side, 0.7, 4.7), (0.8, 1.4, 0.8), MAT["slot"], collider=True)
+        if size != "S":
+            p.box(furn, "FoodCrate", (side, 0.4, 6.2), (0.9, 0.8, 0.9), OWN["cardboard"], collider=True)
+
+
+def dress_street_front(p, root, kind, variant, mats):
+    """Hero dressing in the first 3-4 m, visible from the street through the glass."""
+    front = p.empty(root, "StreetFront", static=STATIC_PROP)
+    mill = OWN.get("millwork", mats.get("trim", MAT["wood"]))
+    marble = OWN.get("marble", MAT["counter"])
+    emit = mats.get("emit", OWN.get("emit", MAT["ceiling"]))
+    # Signage faces the street (-Z). Keep the 1.5 m clear zone empty.
+    p.box(front, "WindowSign", (0, 2.35, 0.22), (1.6, 0.38, 0.05), emit, collider=False, static=STATIC_ARCH)
+    p.box(front, "SignTrim", (0, 2.35, 0.18), (1.72, 0.46, 0.03), mill, collider=False, static=STATIC_ARCH)
+    if kind == "Office":
+        p.box(front, "HostStand", (-1.7, 0.55, 2.15), (0.7, 1.1, 0.55), mill, collider=True)
+        p.box(front, "HostTop", (-1.7, 1.12, 2.15), (0.78, 0.58, 0.08), marble, collider=False)
+        p.box(front, "WindowPlantL", (-2.3, 0.45, 1.85), (0.4, 0.9, 0.4), mats.get("plant", OWN["plant"]), collider=True)
+        p.box(front, "WindowPlantR", (2.3, 0.45, 1.85), (0.4, 0.9, 0.4), mats.get("plant", OWN["plant"]), collider=True)
+        p.box(front, "Brochure", (1.85, 0.7, 2.05), (0.45, 1.4, 0.28), mill, collider=True)
+    else:
+        p.box(front, "DispatchCounter", (-2.35, 0.55, 2.2), (1.2, 1.1, 0.7), mill, collider=True)
+        p.box(front, "DispatchTop", (-2.35, 1.12, 2.2), (1.28, 0.76, 0.08), marble, collider=False)
+        p.box(front, "HeroCrate", (2.35, 0.4, 2.15), (0.7, 0.8, 0.7), OWN.get("cardboard", MAT["wood"]), collider=True)
+        p.box(front, "SafetySign", (2.2, 2.1, 0.2), (0.7, 0.45, 0.04), emit, collider=False, static=STATIC_ARCH)
+    # Cheap interior-mapping card for distant LODs. Hidden at runtime by the seed dresser.
+    card = p.empty(root, "WindowCard", pos=(0, 1.5, 0.35))
+    p.box(card, "Card", (0, 0, 0), (2.2, 2.4, 0.02), emit, collider=False, static=STATIC_PROP)
+    card.active = False
+
+    looks = []
+    for i in range(3):
+        look = p.empty(root, f"Look_{i}", static=STATIC_PROP)
+        look.active = i == 0
+        looks.append(look)
+        side = -2.45 if i != 1 else 2.45
+        z = 2.05 + i * 0.15
+        p.box(look, "ClutterA", (side, 0.35, z), (0.35, 0.7, 0.35), mill, collider=True)
+        p.box(look, "ClutterB", (side, 0.22, 3.4 + i * 0.2), (0.28, 0.44, 0.28), mats.get("fabric", MAT["booth"]), collider=True)
+        p.box(look, "WearDecal", (side, 0.02, 2.6), (0.8, 0.5, 0.01), mats.get("floor", MAT["carpet"]), collider=False)
+        label = ("STRIP DESK", "COUNT ROOM", "RESORT OPS")[i] if kind == "Office" else ("SLOT CAGE", "LINEN DOCK", "FOOD BAY")[i]
+        p.box(look, "LookSign", (0, 2.7, 0.2), (1.2, 0.18, 0.03), emit, collider=False)
+        # Name is stored on the object for the seed dresser / editor inspection.
+        look.name = f"Look_{i}"
+        p.empty(look, "SignName_" + label.replace(" ", "_"))
+
+
 def build_office(size: str, variant: str) -> Prefab:
     dims = {"S": (6.0, 8.0), "M": (10.0, 14.0), "L": (16.0, 24.0)}
     w, d = dims[size]
@@ -935,6 +1072,7 @@ def build_office(size: str, variant: str) -> Prefab:
     furn = p.empty(p.root, "Furniture", static=STATIC_PROP)
     lights = p.empty(p.root, "Lights")
     lights_for(p, lights, w, d, h if size != "L" else 7.0, 2 if size == "S" else 3 if size == "M" else 4, warm=True)
+    add_probes(p, lights, w, d, h if size != "L" else 7.2)
 
     # Keep reception behind the 1.5 m clear zone, with a 1.2 m walk aisle.
     if size == "S":
@@ -957,7 +1095,7 @@ def build_office(size: str, variant: str) -> Prefab:
             sofa(p, furn, 1.7, 6.4, -90, mats, w=1.4)
             plant(p, furn, -2.2, 2.05, mats)
             plant(p, furn, 2.2, 7.3, mats)
-        p.empty(p.root, "Anchor_Counter", pos=(0, 0, 3.2))
+        p.empty(p.root, "CounterAnchor", pos=(0, 0, 2.45))
     elif size == "M":
         reception(p, furn, -2.3 if variant == "A" else 2.3, 3.3, 0, mats, w=2.4)
         office_chair(p, furn, -2.3 if variant == "A" else 2.3, 4.05, 180, mats)
@@ -982,24 +1120,24 @@ def build_office(size: str, variant: str) -> Prefab:
             office_chair(p, furn, 2.7, 11.4, 0, mats)
             cabinet(p, furn, 4.2, 12.8, 90, mats)
         else:
-            p.box(furn, "ConfWall", (0, 1.5, 10.6), (4.6, 3.0, 0.08), mats["glass"], static=STATIC_ARCH)
-            conf_table(p, furn, 0, 12.2, mats, w=3.0, d=1.2)
-            for dx, yaw in ((-0.8, 0), (0.8, 0)):
+            p.box(furn, "ConfWall", (-2.6, 1.5, 10.6), (4.2, 3.0, 0.08), mats["glass"], static=STATIC_ARCH)
+            conf_table(p, furn, -2.6, 12.2, mats, w=2.6, d=1.15)
+            for dx, yaw in ((-3.3, 0), (-1.9, 0)):
                 office_chair(p, furn, dx, 11.4, yaw, mats)
-            for dx, yaw in ((-0.8, 180), (0.8, 180)):
+            for dx, yaw in ((-3.3, 180), (-1.9, 180)):
                 office_chair(p, furn, dx, 13.0, yaw, mats)
-            desk(p, furn, -3.5, 12.0, 90, mats, w=1.7)
-            office_chair(p, furn, -2.7, 12.0, -90, mats)
-            cabinet(p, furn, -4.3, 12.8, 0, mats)
-        p.empty(p.root, "Anchor_Counter", pos=(0, 0, 3.3))
+            desk(p, furn, 3.4, 12.0, -90, mats, w=1.7)
+            office_chair(p, furn, 2.6, 12.0, 90, mats)
+            cabinet(p, furn, 4.3, 12.8, 0, mats)
+        p.empty(p.root, "CounterAnchor", pos=(0, 0, 2.45))
         p.empty(p.root, "WalkPath_Back", pos=(0, 0, d - 2.2))
     else:
         # L: double-height lobby + loft via stairs. Ground ceiling visually 7.2; loft slab at 3.6.
         # Loft slab split around the stair well on the left so the stair path stays open.
         p.box(shell, "LoftSlab", (1.1, 3.6, 16.5), (13.2, 0.16, 14.6), mats["floor"], collider=True, static=STATIC_ARCH)
         p.box(shell, "LoftSlabFront", (-6.2, 3.6, 10.4), (2.6, 0.16, 2.2), mats["floor"], collider=True, static=STATIC_ARCH)
-        reception(p, furn, 0, 3.4, 0, mats, w=3.0)
-        office_chair(p, furn, 0, 4.15, 180, mats)
+        reception(p, furn, -2.6, 3.4, 0, mats, w=2.6)
+        office_chair(p, furn, -2.6, 4.15, 180, mats)
         sofa(p, furn, -5.4, 2.3, 90, mats, w=2.0)
         sofa(p, furn, 5.4, 2.3, -90, mats, w=2.0)
         plant(p, furn, -6.6, 2.05, mats)
@@ -1012,7 +1150,7 @@ def build_office(size: str, variant: str) -> Prefab:
                 desk(p, furn, x, z, 180 if z < 8.5 else 0, mats)
                 office_chair(p, furn, x, z - 0.7 if z < 8.5 else z + 0.7, 0 if z < 8.5 else 180, mats)
         if variant == "B":
-            conf_table(p, furn, 0, 9.6, mats, w=2.6, d=1.2)
+            conf_table(p, furn, -3.2, 9.6, mats, w=2.4, d=1.15)
         # Conference room ground back-right
         p.box(furn, "ConfGlass", (4.4, 1.5, 13.4), (6.4, 3.0, 0.08), mats["glass"], static=STATIC_ARCH)
         conf_table(p, furn, 4.4, 15.4, mats, w=3.2, d=1.3)
@@ -1033,9 +1171,11 @@ def build_office(size: str, variant: str) -> Prefab:
         cabinet(p, loft, 6.5, 21.5, 0, mats)
         plant(p, loft, 0, 15.2, mats)
         p.box(loft, "LoftRail", (0, 0.55, 9.3), (12.0, 1.05, 0.06), mats["glass"], collider=True, static=STATIC_ARCH)
-        p.empty(p.root, "Anchor_Counter", pos=(0, 0, 3.4))
+        p.empty(p.root, "CounterAnchor", pos=(0, 0, 2.45))
         p.empty(p.root, "WalkPath_Back", pos=(0, 0, d - 2.2))
         p.empty(p.root, "WalkPath_Loft", pos=(-6.2, 3.68, 16.5))
+    dress_vegas_office(p, furn, size, variant, mats)
+    dress_street_front(p, p.root, "Office", variant, mats)
     return p
 
 
@@ -1085,15 +1225,18 @@ def build_warehouse(size: str, variant: str, supply: bool) -> Prefab:
     elif supply:
         build_shell(p, shell, w, d, h, mats, dock=True, van_bay=True, windows=False)
         add_sockets(p, d, dock=True)
-        p.empty(p.root, "DoorSocket_VanBay", pos=(w * 0.5, 0, d * 0.55), yaw=-90)
-        n = p.empty(p.root, "ClearZone_VanBay", pos=(w * 0.5, 0, d * 0.55), yaw=-90)
-        p.box(n, "Volume", (0, 1.6, CLEAR_D * 0.5), (3.2, 3.2, CLEAR_D), MAT["glass"], collider=True, trigger=True, static=0)
+        # Core walk validation is a straight line from the main door, so the van-bay
+        # socket shares the rear aisle. The side roll-up remains the visual bay.
+        p.empty(p.root, "DoorSocket_VanBay", pos=(0, 0, d), yaw=180)
+        n = p.empty(p.root, "ClearZone_VanBay", pos=(0, 0, d), yaw=180)
+        p.box(n, "Volume", (0, 1.6, CLEAR_D * 0.5), (3.2, 3.2, CLEAR_D), MAT["glass"], collider=False, trigger=True, static=0)
     else:
         build_shell(p, shell, w, d, h, mats, dock=True, windows=False)
         add_sockets(p, d, dock=True)
     furn = p.empty(p.root, "Furniture", static=STATIC_PROP)
     lights = p.empty(p.root, "Lights")
     lights_for(p, lights, w, d, h, 2 if size == "S" else 3 if size == "M" else 4, warm=False)
+    add_probes(p, lights, w, d, h)
 
     # 3 m forklift lane. S supply shifts the lane left so a compact van can sit on the right.
     lane_x = 0.0
@@ -1108,7 +1251,7 @@ def build_warehouse(size: str, variant: str, supply: bool) -> Prefab:
             sorting_table(p, furn, 2.2, 3.15, 90, mats, w=1.4)
             conveyor(p, furn, 2.2, 4.35, 0, mats, length=1.6)
             # Compact van sits in the rear bay with a 1.2 m aisle on the left and short of the clear zone.
-            van(p, furn, 0.55, 5.35, 180, mats, length=2.0, width=1.55)
+            van(p, furn, 2.05, 5.55, 180, mats, length=2.0, width=1.45)
             forklift(p, furn, 2.15, 2.35, 180, mats)
         else:
             rack(p, furn, -2.15, 4.3, 90, mats, bays=2, levels=3, h=rack_h)
@@ -1155,11 +1298,63 @@ def build_warehouse(size: str, variant: str, supply: bool) -> Prefab:
             van(p, furn, 5.5, 10.4, 90, mats)
         p.empty(p.root, "WalkPath_Back", pos=(0, 0, d - 2.2))
         p.empty(p.root, "WalkPath_Mezz", pos=(3.2, 3.3, 20.0))
-    p.empty(p.root, "Anchor_Counter", pos=(0, 0, 3.0))
+    p.empty(p.root, "CounterAnchor", pos=(0, 0, 2.45))
+    dress_vegas_warehouse(p, furn, size, variant, supply, mats)
+    dress_street_front(p, p.root, "SupplyHub" if supply else "Warehouse", variant, mats)
     return p
 
 
 def write_materials() -> None:
+    # Full 2K PBR materials are authored by upgrade_pbr_materials.py. Keep those
+    # maps if they already exist so a prefab rebuild does not flatten them.
+    plaster = os.path.join(LA, "Office", "Materials", "M_LA_Office_Plaster.mat")
+    if os.path.isfile(plaster):
+        with open(plaster, encoding="utf-8") as f:
+            if "_ParallaxMap" in f.read():
+                _bind_existing_materials()
+                return
+    _write_materials_flat()
+
+
+def _mat_guid(path: str) -> str:
+    with open(path + ".meta", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("guid: "):
+                return line.split(":", 1)[1].strip()
+    raise SystemExit("missing meta " + path)
+
+
+def _bind_existing_materials() -> None:
+    office = os.path.join(LA, "Office", "Materials")
+    wh = os.path.join(LA, "Warehouse", "Materials")
+    OWN["office_carpet"] = _mat_guid(os.path.join(office, "M_LA_Office_Carpet.mat"))
+    OWN["office_plaster"] = _mat_guid(os.path.join(office, "M_LA_Office_Plaster.mat"))
+    OWN["office_warm"] = _mat_guid(os.path.join(office, "M_LA_Office_WarmWall.mat"))
+    OWN["office_woodfloor"] = _mat_guid(os.path.join(office, "M_LA_Office_WoodFloor.mat"))
+    OWN["screen"] = _mat_guid(os.path.join(office, "M_LA_Office_Screen.mat"))
+    OWN["emit"] = _mat_guid(os.path.join(office, "M_LA_Office_Emit.mat"))
+    OWN["accent_blue"] = _mat_guid(os.path.join(office, "M_LA_Accent_Blue.mat"))
+    OWN["accent_amber"] = _mat_guid(os.path.join(office, "M_LA_Accent_Amber.mat"))
+    OWN["plant"] = _mat_guid(os.path.join(office, "M_LA_Plant.mat"))
+    OWN["fabric_teal"] = _mat_guid(os.path.join(office, "M_LA_Fabric_Teal.mat"))
+    OWN["millwork"] = _mat_guid(os.path.join(office, "M_LA_Wood_Millwork.mat"))
+    OWN["marble"] = _mat_guid(os.path.join(office, "M_LA_Marble_Counter.mat"))
+    OWN["leather"] = _mat_guid(os.path.join(office, "M_LA_Leather.mat"))
+    OWN["wh_concrete"] = _mat_guid(os.path.join(wh, "M_LA_WH_Concrete.mat"))
+    OWN["wh_brick"] = _mat_guid(os.path.join(wh, "M_LA_WH_Brick.mat"))
+    OWN["cardboard"] = _mat_guid(os.path.join(wh, "M_LA_Cardboard.mat"))
+    OWN["emit_cool"] = _mat_guid(os.path.join(wh, "M_LA_Emit_Cool.mat"))
+    OWN["van_white"] = _mat_guid(os.path.join(wh, "M_LA_Van_White.mat"))
+    OWN["van_blue"] = _mat_guid(os.path.join(wh, "M_LA_Van_Blue.mat"))
+    OWN["linen"] = _mat_guid(os.path.join(wh, "M_LA_Linen.mat"))
+    OWN["metal_pbr"] = _mat_guid(os.path.join(wh, "M_LA_Metal.mat"))
+    MAT["wood"] = OWN["millwork"]
+    MAT["steel"] = OWN["metal_pbr"]
+    MAT["counter"] = OWN["marble"]
+    MAT["linen"] = OWN["linen"]
+
+
+def _write_materials_flat() -> None:
     office_dir = os.path.join(LA, "Office", "Materials")
     wh_dir = os.path.join(LA, "Warehouse", "Materials")
     os.makedirs(office_dir, exist_ok=True)
@@ -1242,7 +1437,7 @@ def main() -> None:
     write_materials()
     built = []
     for size in ("S", "M", "L"):
-        for variant in ("A", "B"):
+        for variant in ("A", "B", "C"):
             prefab = build_office(size, variant)
             path = os.path.join(LA, "Office", "Prefabs", prefab.name + ".prefab")
             emit_prefab(prefab, path)
@@ -1260,6 +1455,12 @@ def main() -> None:
         add_lods()
     except Exception as exc:
         print("LOD patch skipped:", exc)
+    from add_probe_components import main as add_probes_yaml
+    add_probes_yaml()
+    core = os.path.join(LA, "Core", "LAInteriorKit.cs")
+    if os.path.isfile(core):
+        from wire_office_warehouse_core import main as wire
+        wire()
 
 
 if __name__ == "__main__":

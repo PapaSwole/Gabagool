@@ -6,8 +6,10 @@ using Gabagool.Interiors.LA;
 namespace Gabagool.Interiors.LA.Editor
 {
     /// <summary>
-    /// Rebuilds LA warehouse and supply-hub kits. Keeps a 3 m forklift lane clear and
-    /// authors a 4 x 4.5 m loading-dock socket on warehouse kits.
+    /// Rebuilds Vegas warehouse and resort supply-hub kits. Variant A warehouses store
+    /// slot machines; variant B stores resort linen. Supply A is resort food; supply B
+    /// mixes linen, slot parts, and food. Keeps a 3 m forklift lane clear. The visual
+    /// loading dock is 4 x 4.5 m; Core sockets stay 2.4 x 2.8.
     /// Menu: Tools > Gabagool > LA Interiors > Build Warehouse.
     /// </summary>
     public static class LAWarehouseInteriorBuilder

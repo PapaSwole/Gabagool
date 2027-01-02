@@ -94,6 +94,7 @@ def patch(path: str) -> int:
             return out
         r0 = rends(names["LOD0"])
         r1 = rends(names["LOD1"])
+        r2 = rends(names["LOD2"]) if "LOD2" in names else []
         if not r0 or not r1:
             new_blocks.append(block)
             continue
@@ -130,6 +131,13 @@ LODGroup:
 """
         for r in r1:
             lod_yaml += f"    - renderer: {{fileID: {r}}}\n"
+        if r2:
+            lod_yaml += """  - screenRelativeHeight: 0.02
+    fadeTransitionWidth: 0.15
+    renderers:
+"""
+            for r in r2:
+                lod_yaml += f"    - renderer: {{fileID: {r}}}\n"
         lod_yaml += "  m_Enabled: 1\n"
         additions.append(lod_yaml)
         patched += 1
@@ -138,6 +146,11 @@ LODGroup:
     out = "".join(new_blocks) + "".join(additions)
     out = re.sub(
         r"(m_Name: LOD1\n(?:.*\n){0,6}?  m_IsActive: )0",
+        r"\g<1>1",
+        out,
+    )
+    out = re.sub(
+        r"(m_Name: LOD2\n(?:.*\n){0,6}?  m_IsActive: )0",
         r"\g<1>1",
         out,
     )

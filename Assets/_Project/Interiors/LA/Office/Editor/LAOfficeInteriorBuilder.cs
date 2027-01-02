@@ -6,7 +6,8 @@ using Gabagool.Interiors.LA;
 namespace Gabagool.Interiors.LA.Editor
 {
     /// <summary>
-    /// Rebuilds LA office kits (S/M/L, variants A/B) as plain prefabs.
+    /// Rebuilds Vegas office kits (S/M/L). Variant A is a Strip corporate office;
+    /// variant B is a casino back-office / count room.
     /// Menu: Tools > Gabagool > LA Interiors > Build Office.
     /// Committed YAML is also produced by Tools/generate_office_warehouse.py when the Editor cannot run.
     /// </summary>

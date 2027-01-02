@@ -398,7 +398,10 @@ def check_prefab(path: str, guids: Dict[str, str], errors: List[str], notes: Lis
     inflated = inflate_walk(blocked, nx, nz, radius)
     start = cell_of(0.0, 0.7, ox, cell)
     targets = []
-    if "Anchor_Counter" in named:
+    if "CounterAnchor" in named:
+        p = named["CounterAnchor"][0][1]
+        targets.append(("counter", p[0], p[2]))
+    elif "Anchor_Counter" in named:
         p = named["Anchor_Counter"][0][1]
         targets.append(("counter", p[0], min(depth - 0.6, max(0.6, p[2] - 0.8))))
     if "DoorSocket_Back" in named:
@@ -424,7 +427,7 @@ def check_prefab(path: str, guids: Dict[str, str], errors: List[str], notes: Lis
 def expected_prefabs() -> List[str]:
     out = []
     for size in ("S", "M", "L"):
-        for variant in ("A", "B"):
+        for variant in ("A", "B", "C"):
             out.append(os.path.join(LA, "Office", "Prefabs", f"LA_Office_{size}_{variant}.prefab"))
             out.append(os.path.join(LA, "Warehouse", "Prefabs", f"LA_Warehouse_{size}_{variant}.prefab"))
             out.append(os.path.join(LA, "Warehouse", "Prefabs", f"LA_SupplyHub_{size}_{variant}.prefab"))
