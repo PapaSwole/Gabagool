@@ -1,0 +1,923 @@
+{
+  "city": "la",
+  "status": "partial",
+  "map": "Docs/Reference/la_tycoon_map.jpg",
+  "sandboxRule": "Every storefront is leasable or purchasable. Every home can be bought or rented.",
+  "keys": {
+    "B": "Purchasable business",
+    "N": "Nightlife and entertainment",
+    "W": "Warehouse and supply hub",
+    "$": "Legit bank",
+    "!": "Syndicate backroom",
+    "H": "Purchasable and rentable home",
+    "P": "Park, harbor, or venue"
+  },
+  "interiorCategoryByKey": {
+    "B": [
+      "Retail",
+      "Restaurant",
+      "Office"
+    ],
+    "N": [
+      "Nightclub",
+      "Bar"
+    ],
+    "W": [
+      "Warehouse",
+      "SupplyHub"
+    ],
+    "$": [
+      "Bank"
+    ],
+    "!": [
+      "SyndicateBackroom"
+    ]
+  },
+  "pois": [
+    {
+      "id": "la.poi.studio_city_valley",
+      "label": "STUDIO CITY / VALLEY",
+      "subtitle": "Buy/Rent Suburban Homes",
+      "key": "H",
+      "region": "R8",
+      "lat": 34.143,
+      "lon": -118.387,
+      "mapPixel": {
+        "x": 2313,
+        "y": 157
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:studio_city_valley"
+      }
+    },
+    {
+      "id": "la.poi.glendale_burbank",
+      "label": "GLENDALE / BURBANK",
+      "subtitle": "Studios, Malls & Auto Row",
+      "key": "B",
+      "region": "R8",
+      "lat": 34.18,
+      "lon": -118.309,
+      "mapPixel": {
+        "x": 3564,
+        "y": 404
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r8.glendale_burbank",
+        "interiorCategory": "Office"
+      }
+    },
+    {
+      "id": "la.poi.griffith_park",
+      "label": "GRIFFITH PARK",
+      "subtitle": "Observatory & Trails",
+      "key": "P",
+      "region": "R3",
+      "lat": 34.1184,
+      "lon": -118.3004,
+      "mapPixel": {
+        "x": 3003,
+        "y": 539
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "landmark": true
+    },
+    {
+      "id": "la.poi.pasadena_corridor",
+      "label": "PASADENA CORRIDOR",
+      "subtitle": "Old Town Shops & Dining",
+      "key": "B",
+      "region": "R4",
+      "lat": 34.1478,
+      "lon": -118.1445,
+      "mapPixel": {
+        "x": 4734,
+        "y": 555
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r4.pasadena_corridor",
+        "interiorCategory": "Retail"
+      }
+    },
+    {
+      "id": "la.poi.eagle_rock_atwater",
+      "label": "EAGLE ROCK / ATWATER",
+      "subtitle": "Buy/Rent Neighborhood Homes",
+      "key": "H",
+      "region": "R3",
+      "lat": 34.139,
+      "lon": -118.214,
+      "mapPixel": {
+        "x": 4081,
+        "y": 686
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:eagle_rock_atwater"
+      }
+    },
+    {
+      "id": "la.poi.hollywood_hills",
+      "label": "HOLLYWOOD HILLS",
+      "subtitle": "Buy/Rent Hillside Homes",
+      "key": "H",
+      "region": "R1",
+      "lat": 34.118,
+      "lon": -118.35,
+      "mapPixel": {
+        "x": 2232,
+        "y": 709
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:hollywood_hills"
+      }
+    },
+    {
+      "id": "la.poi.bel_air_estates",
+      "label": "BEL AIR ESTATES",
+      "subtitle": "Buy/Rent Luxury Mansions",
+      "key": "H",
+      "region": "R6",
+      "lat": 34.083,
+      "lon": -118.449,
+      "mapPixel": {
+        "x": 1442,
+        "y": 770
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:bel_air_estates"
+      }
+    },
+    {
+      "id": "la.poi.sunset_pawn_and_loan",
+      "label": "SUNSET PAWN & LOAN",
+      "subtitle": "Syndicate Backroom Loans",
+      "key": "!",
+      "region": "R1",
+      "lat": 34.098,
+      "lon": -118.34,
+      "mapPixel": {
+        "x": 2557,
+        "y": 785
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r1.sunset_pawn_and_loan",
+        "interiorCategory": "SyndicateBackroom"
+      }
+    },
+    {
+      "id": "la.poi.silver_lake",
+      "label": "SILVER LAKE",
+      "subtitle": "Indie Shops, Coffee & Bars",
+      "key": "B",
+      "region": "R3",
+      "lat": 34.0869,
+      "lon": -118.2702,
+      "mapPixel": {
+        "x": 3275,
+        "y": 975
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r3.silver_lake",
+        "interiorCategory": "Restaurant"
+      }
+    },
+    {
+      "id": "la.poi.sunset_strip",
+      "label": "SUNSET STRIP",
+      "subtitle": "VIP Clubs, Hotels & Bars",
+      "key": "N",
+      "region": "R1",
+      "lat": 34.0906,
+      "lon": -118.386,
+      "mapPixel": {
+        "x": 2095,
+        "y": 1015
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r1.sunset_strip",
+        "interiorCategory": "Nightclub"
+      }
+    },
+    {
+      "id": "la.poi.hollywood",
+      "label": "HOLLYWOOD",
+      "subtitle": "Nightclubs, Studios & Retail",
+      "key": "N",
+      "region": "R1",
+      "lat": 34.1016,
+      "lon": -118.3387,
+      "mapPixel": {
+        "x": 2693,
+        "y": 1044
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r1.hollywood",
+        "interiorCategory": "Nightclub"
+      }
+    },
+    {
+      "id": "la.poi.echo_park",
+      "label": "ECHO PARK",
+      "subtitle": "Buy/Rent Craftsman Homes",
+      "key": "H",
+      "region": "R3",
+      "lat": 34.0782,
+      "lon": -118.2606,
+      "mapPixel": {
+        "x": 3346,
+        "y": 1105
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:echo_park"
+      }
+    },
+    {
+      "id": "la.poi.dodger_stadium",
+      "label": "DODGER STADIUM",
+      "subtitle": "Venue & Parking",
+      "key": "P",
+      "region": "R3",
+      "lat": 34.0739,
+      "lon": -118.24,
+      "mapPixel": {
+        "x": 3809,
+        "y": 1127
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "landmark": true
+    },
+    {
+      "id": "la.poi.melrose_district",
+      "label": "MELROSE DISTRICT",
+      "subtitle": "Streetwear, Cafes & Shops",
+      "key": "B",
+      "region": "R1",
+      "lat": 34.0837,
+      "lon": -118.361,
+      "mapPixel": {
+        "x": 2351,
+        "y": 1145
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r1.melrose_district",
+        "interiorCategory": "Retail"
+      }
+    },
+    {
+      "id": "la.poi.east_la",
+      "label": "EAST LA",
+      "subtitle": "Taquerias & Auto",
+      "key": "B",
+      "region": "R4",
+      "lat": 34.0239,
+      "lon": -118.172,
+      "mapPixel": {
+        "x": 5058,
+        "y": 1262
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r4.east_la",
+        "interiorCategory": "Restaurant"
+      }
+    },
+    {
+      "id": "la.poi.westwood",
+      "label": "WESTWOOD",
+      "subtitle": "Dining, Shops & Apartments",
+      "key": "B",
+      "region": "R6",
+      "lat": 34.063,
+      "lon": -118.445,
+      "mapPixel": {
+        "x": 1307,
+        "y": 1269
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r6.westwood",
+        "interiorCategory": "Restaurant"
+      }
+    },
+    {
+      "id": "la.poi.little_italy_bistro",
+      "label": "LITTLE ITALY BISTRO",
+      "subtitle": "Syndicate Backroom Loans",
+      "key": "!",
+      "region": "R0",
+      "lat": 34.061,
+      "lon": -118.238,
+      "mapPixel": {
+        "x": 3700,
+        "y": 1269
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r0.little_italy_bistro",
+        "interiorCategory": "SyndicateBackroom"
+      }
+    },
+    {
+      "id": "la.poi.beverly_reserve_bank",
+      "label": "BEVERLY RESERVE BANK",
+      "subtitle": "Legit Loans",
+      "key": "$",
+      "region": "R6",
+      "lat": 34.0736,
+      "lon": -118.4004,
+      "mapPixel": {
+        "x": 1824,
+        "y": 1292
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r6.beverly_reserve_bank",
+        "interiorCategory": "Bank"
+      }
+    },
+    {
+      "id": "la.poi.pacific_palisades",
+      "label": "PACIFIC PALISADES",
+      "subtitle": "Buy/Rent Coastal Villas",
+      "key": "H",
+      "region": "R6",
+      "lat": 34.045,
+      "lon": -118.526,
+      "mapPixel": {
+        "x": 626,
+        "y": 1321
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:pacific_palisades"
+      }
+    },
+    {
+      "id": "la.poi.first_la_bank_hq",
+      "label": "FIRST LA BANK HQ",
+      "subtitle": "Legit Loans & Deeds",
+      "key": "$",
+      "region": "R0",
+      "lat": 34.0505,
+      "lon": -118.255,
+      "mapPixel": {
+        "x": 3509,
+        "y": 1391
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r0.first_la_bank_hq",
+        "interiorCategory": "Bank"
+      }
+    },
+    {
+      "id": "la.poi.koreatown",
+      "label": "KOREATOWN",
+      "subtitle": "24/7 BBQ, Bars & Plazas",
+      "key": "B",
+      "region": "R2",
+      "lat": 34.0616,
+      "lon": -118.3009,
+      "mapPixel": {
+        "x": 2911,
+        "y": 1434
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r2.koreatown",
+        "interiorCategory": "Restaurant"
+      }
+    },
+    {
+      "id": "la.poi.century_city",
+      "label": "CENTURY CITY",
+      "subtitle": "Corporate Towers & Offices",
+      "key": "B",
+      "region": "R6",
+      "lat": 34.057,
+      "lon": -118.417,
+      "mapPixel": {
+        "x": 1606,
+        "y": 1452
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r6.century_city",
+        "interiorCategory": "Office"
+      }
+    },
+    {
+      "id": "la.poi.boyle_heights",
+      "label": "BOYLE HEIGHTS",
+      "subtitle": "Buy/Rent Family Homes",
+      "key": "H",
+      "region": "R4",
+      "lat": 34.0339,
+      "lon": -118.205,
+      "mapPixel": {
+        "x": 4271,
+        "y": 1463
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:boyle_heights"
+      }
+    },
+    {
+      "id": "la.poi.downtown_la",
+      "label": "DOWNTOWN LA",
+      "subtitle": "Financial Towers, Banks & Retail",
+      "key": "B",
+      "region": "R0",
+      "lat": 34.0483,
+      "lon": -118.2517,
+      "mapPixel": {
+        "x": 3455,
+        "y": 1550
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r0.downtown_la",
+        "interiorCategory": "Office"
+      }
+    },
+    {
+      "id": "la.poi.santa_monica_homes",
+      "label": "SANTA MONICA HOMES",
+      "subtitle": "Buy/Rent Houses & Condos",
+      "key": "H",
+      "region": "R6",
+      "lat": 34.0195,
+      "lon": -118.4912,
+      "mapPixel": {
+        "x": 1007,
+        "y": 1596
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:santa_monica_homes"
+      }
+    },
+    {
+      "id": "la.poi.eastside_auto_shop",
+      "label": "EASTSIDE AUTO SHOP",
+      "subtitle": "Syndicate Backroom Loans",
+      "key": "!",
+      "region": "R4",
+      "lat": 34.023,
+      "lon": -118.2,
+      "mapPixel": {
+        "x": 4653,
+        "y": 1617
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r4.eastside_auto_shop",
+        "interiorCategory": "SyndicateBackroom"
+      }
+    },
+    {
+      "id": "la.poi.arts_district",
+      "label": "ARTS DISTRICT",
+      "subtitle": "Lofts, Breweries & Warehouses",
+      "key": "W",
+      "region": "R0",
+      "lat": 34.0407,
+      "lon": -118.232,
+      "mapPixel": {
+        "x": 3918,
+        "y": 1673
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r0.arts_district",
+        "interiorCategory": "Warehouse"
+      }
+    },
+    {
+      "id": "la.poi.pacific_coast_bank",
+      "label": "PACIFIC COAST BANK",
+      "subtitle": "Legit Loans",
+      "key": "$",
+      "region": "R6",
+      "lat": 34.019,
+      "lon": -118.495,
+      "mapPixel": {
+        "x": 860,
+        "y": 1728
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r6.pacific_coast_bank",
+        "interiorCategory": "Bank"
+      }
+    },
+    {
+      "id": "la.poi.mid_city",
+      "label": "MID-CITY",
+      "subtitle": "Buy/Rent Apartments & Homes",
+      "key": "H",
+      "region": "R2",
+      "lat": 34.041,
+      "lon": -118.34,
+      "mapPixel": {
+        "x": 2313,
+        "y": 1718
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:mid_city"
+      }
+    },
+    {
+      "id": "la.poi.wholesale_market",
+      "label": "WHOLESALE MARKET",
+      "subtitle": "Food & Restaurant Supply",
+      "key": "W",
+      "region": "R0",
+      "lat": 34.04,
+      "lon": -118.24,
+      "mapPixel": {
+        "x": 3618,
+        "y": 1795
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r0.wholesale_market",
+        "interiorCategory": "SupplyHub"
+      }
+    },
+    {
+      "id": "la.poi.santa_monica",
+      "label": "SANTA MONICA",
+      "subtitle": "Promenade, Pier & Shops",
+      "key": "B",
+      "region": "R6",
+      "lat": 34.015,
+      "lon": -118.4965,
+      "mapPixel": {
+        "x": 789,
+        "y": 1840
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r6.santa_monica",
+        "interiorCategory": "Retail"
+      }
+    },
+    {
+      "id": "la.poi.mar_vista_palms",
+      "label": "MAR VISTA / PALMS",
+      "subtitle": "Buy/Rent Houses & Duplexes",
+      "key": "H",
+      "region": "R6",
+      "lat": 34.003,
+      "lon": -118.43,
+      "mapPixel": {
+        "x": 1443,
+        "y": 1904
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:mar_vista_palms"
+      }
+    },
+    {
+      "id": "la.poi.exposition_park",
+      "label": "EXPOSITION PARK",
+      "subtitle": "Coliseum & Museums",
+      "key": "P",
+      "region": "R5",
+      "lat": 34.0142,
+      "lon": -118.2879,
+      "mapPixel": {
+        "x": 3058,
+        "y": 1950
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "landmark": true
+    },
+    {
+      "id": "la.poi.venice_beach",
+      "label": "VENICE BEACH",
+      "subtitle": "Boardwalk Shops & Cafes",
+      "key": "B",
+      "region": "R6",
+      "lat": 33.985,
+      "lon": -118.4695,
+      "mapPixel": {
+        "x": 1067,
+        "y": 2015
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r6.venice_beach",
+        "interiorCategory": "Retail"
+      }
+    },
+    {
+      "id": "la.poi.marina_del_rey",
+      "label": "MARINA DEL REY",
+      "subtitle": "Harbor & Yacht Slips",
+      "key": "P",
+      "region": "R7",
+      "lat": 33.9803,
+      "lon": -118.4517,
+      "mapPixel": {
+        "x": 1263,
+        "y": 2259
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "landmark": true
+    },
+    {
+      "id": "la.poi.view_park_baldwin",
+      "label": "VIEW PARK / BALDWIN",
+      "subtitle": "Buy/Rent Suburban Homes",
+      "key": "H",
+      "region": "R5",
+      "lat": 33.993,
+      "lon": -118.348,
+      "mapPixel": {
+        "x": 2332,
+        "y": 2284
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:view_park_baldwin"
+      }
+    },
+    {
+      "id": "la.poi.harbor_vip_lounge",
+      "label": "HARBOR VIP LOUNGE",
+      "subtitle": "Syndicate Backroom Loans",
+      "key": "!",
+      "region": "R7",
+      "lat": 33.978,
+      "lon": -118.455,
+      "mapPixel": {
+        "x": 1279,
+        "y": 2392
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r7.harbor_vip_lounge",
+        "interiorCategory": "SyndicateBackroom"
+      }
+    },
+    {
+      "id": "la.poi.south_la",
+      "label": "SOUTH LA",
+      "subtitle": "Corner Stores & Strip Malls",
+      "key": "B",
+      "region": "R5",
+      "lat": 33.973,
+      "lon": -118.278,
+      "mapPixel": {
+        "x": 3020,
+        "y": 2591
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r5.south_la",
+        "interiorCategory": "Retail"
+      }
+    },
+    {
+      "id": "la.poi.lax_cargo_hub",
+      "label": "LAX CARGO HUB",
+      "subtitle": "Air Freight & Logistics",
+      "key": "W",
+      "region": "R7",
+      "lat": 33.948,
+      "lon": -118.408,
+      "mapPixel": {
+        "x": 1769,
+        "y": 2834
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "business": {
+        "purchasable": true,
+        "leasable": true,
+        "stableId": "la.r7.lax_cargo_hub",
+        "interiorCategory": "SupplyHub"
+      }
+    },
+    {
+      "id": "la.poi.inglewood_south_bay",
+      "label": "INGLEWOOD / SOUTH BAY",
+      "subtitle": "Buy/Rent Homes & Rentals",
+      "key": "H",
+      "region": "R7",
+      "lat": 33.9617,
+      "lon": -118.3531,
+      "mapPixel": {
+        "x": 2477,
+        "y": 2880
+      },
+      "coordinateSource": "named-place WGS84; map pixel is the design-map label",
+      "home": {
+        "buyable": true,
+        "rentable": true,
+        "catalog": "Assets/_Project/Homes/LA/",
+        "catalogRef": "neighborhood:inglewood_south_bay"
+      }
+    }
+  ],
+  "landmarkReservations": [
+    {
+      "id": "griffith_observatory",
+      "name": "Griffith Observatory",
+      "region": "R3",
+      "lat": 34.1184,
+      "lon": -118.3004,
+      "headingDeg": 200,
+      "footprintMeters": {
+        "width": 80,
+        "depth": 50
+      },
+      "heightMeters": 18,
+      "source": "coordinator reservation until Landmarks/LA manifests land"
+    },
+    {
+      "id": "dodger_stadium",
+      "name": "Dodger Stadium",
+      "region": "R3",
+      "lat": 34.0739,
+      "lon": -118.24,
+      "headingDeg": 25,
+      "footprintMeters": {
+        "width": 220,
+        "depth": 200
+      },
+      "heightMeters": 40,
+      "source": "coordinator reservation until Landmarks/LA manifests land"
+    },
+    {
+      "id": "santa_monica_pier",
+      "name": "Santa Monica Pier",
+      "region": "R6",
+      "lat": 34.0089,
+      "lon": -118.4986,
+      "headingDeg": 240,
+      "footprintMeters": {
+        "width": 30,
+        "depth": 320
+      },
+      "heightMeters": 16,
+      "source": "coordinator reservation until Landmarks/LA manifests land"
+    },
+    {
+      "id": "los_angeles_memorial_coliseum",
+      "name": "Los Angeles Memorial Coliseum",
+      "region": "R5",
+      "lat": 34.0141,
+      "lon": -118.2879,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 240,
+        "depth": 180
+      },
+      "heightMeters": 35,
+      "source": "coordinator reservation until Landmarks/LA manifests land"
+    },
+    {
+      "id": "lax_theme_building",
+      "name": "LAX Theme Building",
+      "region": "R7",
+      "lat": 33.9425,
+      "lon": -118.4081,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 70,
+        "depth": 70
+      },
+      "heightMeters": 40,
+      "source": "coordinator reservation until Landmarks/LA manifests land"
+    },
+    {
+      "id": "pershing_square",
+      "name": "Pershing Square",
+      "region": "R0",
+      "lat": 34.0483,
+      "lon": -118.2517,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 120,
+        "depth": 120
+      },
+      "heightMeters": 4,
+      "source": "spawn plaza reservation"
+    },
+    {
+      "id": "hollywood_bowl",
+      "name": "Hollywood Bowl",
+      "region": "R1",
+      "lat": 34.1122,
+      "lon": -118.3391,
+      "headingDeg": 20,
+      "footprintMeters": {
+        "width": 160,
+        "depth": 140
+      },
+      "heightMeters": 30,
+      "source": "coordinator reservation until Landmarks/LA manifests land"
+    }
+  ],
+  "landmarkManifestGlobs": [
+    "Assets/_Project/Landmarks/LA/SetA/**/*.json",
+    "Assets/_Project/Landmarks/LA/SetB/**/*.json"
+  ],
+  "homesCatalog": "Assets/_Project/Homes/LA/"
+}

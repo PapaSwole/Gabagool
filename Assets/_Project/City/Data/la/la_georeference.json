@@ -1,0 +1,89 @@
+{
+  "map": "Docs/Reference/la_tycoon_map.jpg",
+  "mapSizePx": [
+    5440,
+    3060
+  ],
+  "note": "The design map is stylized. Control points document the relationship. City geometry uses real WGS84 through la.json, not map pixels.",
+  "worldAnchor": {
+    "name": "Pershing Square",
+    "lat": 34.0483,
+    "lon": -118.2517
+  },
+  "approximateAffine": {
+    "lon": [
+      7.305337938306847e-05,
+      -1.3902722952693902e-05,
+      -118.50418828547276
+    ],
+    "lat": [
+      2.2905275061602705e-06,
+      -7.2773047090368e-05,
+      34.14454407508713
+    ],
+    "form": "lon = a*x + b*y + c; lat = d*x + e*y + f; pixel origin top-left",
+    "residualNote": "Affine residuals are about 0.6-2 km because the illustration is not a uniform projection. Do not place buildings from this affine."
+  },
+  "controlPoints": [
+    {
+      "id": "santa_monica_pier_tip",
+      "pixel": [
+        598,
+        2054
+      ],
+      "lat": 34.0089,
+      "lon": -118.4986,
+      "note": "Outer pier platform"
+    },
+    {
+      "id": "venice_pier",
+      "pixel": [
+        618,
+        2096
+      ],
+      "lat": 33.9796,
+      "lon": -118.4728,
+      "note": "Venice pier tip"
+    },
+    {
+      "id": "griffith_observatory",
+      "pixel": [
+        3008,
+        477
+      ],
+      "lat": 34.1184,
+      "lon": -118.3004,
+      "note": "Observatory dome"
+    },
+    {
+      "id": "dodger_stadium",
+      "pixel": [
+        3680,
+        1060
+      ],
+      "lat": 34.0739,
+      "lon": -118.24,
+      "note": "Stadium field"
+    },
+    {
+      "id": "lax_center",
+      "pixel": [
+        1950,
+        2860
+      ],
+      "lat": 33.9425,
+      "lon": -118.4081,
+      "note": "LAX midfield"
+    },
+    {
+      "id": "pershing_square",
+      "pixel": [
+        3730,
+        1440
+      ],
+      "lat": 34.0483,
+      "lon": -118.2517,
+      "note": "World anchor; pixel is the affine inverse, not a surveyed map mark"
+    }
+  ]
+}
