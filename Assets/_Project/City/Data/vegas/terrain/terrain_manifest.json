@@ -1,0 +1,30 @@
+{
+  "id": "vegas_terrain",
+  "scene": "Assets/_Project/City/Vegas/Terrain/Scenes/Vegas_Terrain.unity",
+  "heightSampler": {
+    "python": "Assets/_Project/City/Vegas/Terrain/Pipeline/height_sampler.py",
+    "csharp": "Gabagool.City.Vegas.Terrain.VegasTerrainHeightSampler.SampleHeight",
+    "grid": "Assets/_Project/City/Data/vegas/terrain/height_grid.f32",
+    "header": "Assets/_Project/City/Data/vegas/terrain/height_grid.json"
+  },
+  "tileCount": 120,
+  "backdropCount": 4,
+  "impostorCount": 4,
+  "triangles": {
+    "lod0": 3932160,
+    "lod1": 983040,
+    "lod2": 245760,
+    "backdrop": 1127238
+  },
+  "originElevationMeters": 612.3760375976562,
+  "georef": {
+    "originLat": 36.17005,
+    "originLon": -115.14155,
+    "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "south": 36.0,
+    "west": -115.38,
+    "north": 36.34,
+    "east": -115.02,
+    "source": "Tools/CityPipeline/vegas/config.json"
+  }
+}
