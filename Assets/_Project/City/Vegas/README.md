@@ -100,6 +100,7 @@ Start a Ring 2 helper with `python3 Tools/CityPipeline/vegas/helpers/ring02_s01.
 - Resorts expose `BusinessSlot_*` children.
 - Streamed scenes are additive and contain no camera, global lights/volumes, EventSystem, or NetworkManager.
 - Do not edit `Assets/_Project/Scripts/` or `Block01_Play.unity`.
+- Roads stay clear of buildings. Validate with `python3 Tools/CityPipeline/vegas/validate_road_buildings.py` or **Tools > Gabagool > Validate Vegas 1:1 > Road Building Intersections**.
 
 ## Street dressing
 
