@@ -55,12 +55,17 @@ namespace Gabagool.Homes.Vegas.SetA.Editor
                 Check(json.Contains("footprint_m"), "catalog has footprint_m");
                 Check(json.Contains("clear_footprint"), "catalog has clear footprint polygon");
                 Check(json.Contains("vegas.json"), "catalog references vegas.json");
+                Check(json.Contains("36.17005"), "catalog origin lat is Fremont Street");
+                Check(json.Contains("-115.14155"), "catalog origin lon is Fremont Street");
+                Check(!json.Contains("fallback-strip"), "catalog does not use Strip fallback");
             }
 
             VegasHomeGeoreference.Frame frame = VegasHomeGeoreference.Load(
                 Directory.GetParent(Application.dataPath).FullName);
-            Check(frame.originLat > 36.0 && frame.originLat < 36.3, "georeference lat in valley");
-            Check(frame.originLon < -115.0 && frame.originLon > -115.4, "georeference lon in valley");
+            Check(System.Math.Abs(frame.originLat - 36.17005) < 1e-6, "georeference origin lat is Fremont Street");
+            Check(System.Math.Abs(frame.originLon - (-115.14155)) < 1e-6, "georeference origin lon is Fremont Street");
+            Check(VegasHomeGeoreference.StripCheckPointMatches(frame, out float stripX, out float stripZ),
+                "Strip check point 36.1147,-115.1728 maps to x=-2811.556 z=-6141.754 (got " + stripX + "," + stripZ + ")");
 
             for (int i = 0; i < RequiredPrefabs.Length; i++)
             {
