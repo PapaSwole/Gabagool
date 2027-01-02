@@ -70,3 +70,14 @@ If a snapped interior sits inside an existing `BusinessProperty` volume, copy `h
 ## 4. NPC doors
 
 NavMesh bake should treat kit floors as walkable and leave the 2.4 × 2.8 openings unblocked. Door sockets are the query points for enter/exit links. Hidden syndicate doors stay closed to ambient shoppers; only players / syndicate NPCs path through `DoorSocket_Hidden`.
+
+## 5. Fabio-LA-int-3 Vegas restaurant + retail
+
+Restaurant and retail kit roots carry `LAInteriorOwnershipHook` with `category` `Restaurant` or `Retail`, `mapMarkers = ["B"]`, and default prices:
+
+| Kit | Lease / day | Purchase |
+| --- | --- | --- |
+| Restaurant S / M / L | 160 / 310 / 540 | 72000 / 155000 / 310000 |
+| Retail S / M / L | 140 / 280 / 490 | 64000 / 138000 / 275000 |
+
+Wire E-interact lease/buy through `NotifyLeased` / `NotifyPurchased` the same way as section 2. Persist `businessId` (kit prefab name, e.g. `LA_Restaurant_Diner_S_A`). Restaurant kits expose `DoorSocket_Back` as the kitchen door; retail kits expose `DoorSocket_Back` as the stockroom door. Do not bind F7 or F9.
