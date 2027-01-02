@@ -33,3 +33,17 @@ Restaurant and retail kits reuse the same CC0 packs and project materials listed
 | Fabio PBR stucco / terracotta | taco-burger and souvenir walls and floors |
 
 Tint-only URP Lit materials live under `Interiors/LA/Restaurant/Materials` and `Interiors/LA/Retail/Materials`.
+
+## Fabio-LA-int-6 Vegas signature kits
+
+Vegas kits reuse existing project art:
+
+- `Prefabs/SlotMachine.prefab` and `Casino/Materials` slot cabinet, trim, and screen materials
+- Casino interior materials (`M_Casino_Carpet`, `M_Casino_Felt`, `M_Casino_Gold`, `M_Casino_Wall`, `M_Casino_Wood`)
+- Neon materials (`M_Neon_Gold`, `M_Neon_Cyan`, `M_Neon_Red`, `M_Lounge_Neon`)
+- Pawn shop materials, including `M_Pawn_RackMetal`, `M_Pawn_Glass`, and `M_Pawn_Wall`
+- Lounge / diner materials for bars, showrooms, and buffets
+- Quaternius Ultimate House Interior and Kenney Mini Shop CC0 props already in the repo
+- Fremont Street Experience canopy language is echoed with emissive neon vault strips; the city canopy mesh itself stays on the Fremont street runtime
+
+No new third-party packs were downloaded.
