@@ -1,6 +1,10 @@
 # Visual checklist — Vegas V8 Eastside
 
-Cloud VMs cannot render Unity. Verify these in the editor after import. Offline preview: `Assets/_Project/City/Vegas/Eastside/Previews/eastside_facade_kits.png`.
+Cloud VMs cannot render Unity. Verify these in the editor after import. Offline previews:
+- `Assets/_Project/City/Vegas/Eastside/Previews/home_ranch_exterior.png`
+- `Assets/_Project/City/Vegas/Eastside/Previews/home_ranch_interior.png`
+- `Assets/_Project/City/Vegas/Eastside/Previews/storefront_exterior.png`
+- `Assets/_Project/City/Vegas/Eastside/Previews/storefront_lobby.png`
 
 ## Frame and coverage
 
@@ -16,6 +20,8 @@ Cloud VMs cannot render Unity. Verify these in the editor after import. Offline 
 - Hero resorts (Hard Fret Hotel, Sam's Gulch, Boulder Depot) have distinct massing, porte-cochere or canopy, and signage. Names are parody names.
 - Real footprint size and height. Towers and resorts are playable only at the ground floor and lobby.
 - Doors are 2.4 x 2.8 m. `LAStorefrontInteriorSlot` sits on the door anchor with forward pointing into the building.
+- Ground-floor glass shows the lobby mesh. Upper-floor glass uses `Gabagool/Eastside Interior Window` so rooms are visible instead of black voids.
+- Homes are MeatYourMaker Set A prefabs. Neighboring lots do not repeat the same prefab.
 
 ## Roads and dressing
 

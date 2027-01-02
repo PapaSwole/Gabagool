@@ -23,7 +23,11 @@ sys.path.insert(0, str(PIPELINE / "city"))
 sys.path.insert(0, str(HERE))
 
 from classify import classify, parse_height, parody_name, road_width, sidewalk_width  # noqa: E402
-from geom import seed_from_id  # noqa: E402
+import importlib.util as _ilu
+_geom_spec = _ilu.spec_from_file_location("vegas_geom", Path(__file__).resolve().parents[1] / "geom.py")
+_vegas_geom = _ilu.module_from_spec(_geom_spec)
+_geom_spec.loader.exec_module(_vegas_geom)
+seed_from_id = _vegas_geom.seed_from_id
 from interiors import (  # noqa: E402
     available_footprint,
     can_hold_small_kit,
@@ -299,6 +303,38 @@ def hero_of(name: str):
     return None
 
 
+RESIDENTIAL_TAGS = {
+    "house", "residential", "detached", "semidetached_house", "terrace",
+    "bungalow", "apartments", "dormitory",
+}
+COMMERCIAL_HINTS = {"commercial", "retail", "office", "supermarket", "hotel", "motel", "warehouse", "industrial"}
+
+
+def east_archetype(tags: dict, rec: dict, archetype: str, height: float) -> str:
+    """V8 is mostly houses. Untagged footprints default to homes unless they read as shops."""
+    building = (tags.get("building") or "").lower()
+    if building in RESIDENTIAL_TAGS:
+        return "tower" if height >= 28 else "residential"
+    if tags.get("shop") or tags.get("amenity") or tags.get("tourism") or building in COMMERCIAL_HINTS:
+        return archetype if archetype != "residential" else "commercial"
+    area = float(rec["poly"].area)
+    lucode = rec.get("lucode")
+    try:
+        lucode = int(lucode) if lucode is not None else None
+    except (TypeError, ValueError):
+        lucode = None
+    if lucode is not None and 100 <= lucode < 200:
+        return "residential"
+    if lucode is not None and 300 <= lucode < 400:
+        return "commercial"
+    # Microsoft and untagged city footprints: houses are the small, low stock.
+    if building in {"", "yes"} and area <= 320 and height <= 9.5:
+        return "residential"
+    if building in {"", "yes"} and area <= 900 and height <= 12:
+        return "residential"
+    return archetype
+
+
 def style_for(building: dict) -> str:
     if building.get("hero"):
         return "resort_hero"
@@ -465,6 +501,7 @@ def main() -> None:
             tags, rec.get("cityStories"), rec.get("cityHeightFt"), rec.get("msHeight"), "solid", seed
         )
         archetype = classify(tags, rec.get("lucode"), stories, height)
+        archetype = east_archetype(tags, rec, archetype, height)
         if hero:
             archetype = "resort"
             name = hero[0]
