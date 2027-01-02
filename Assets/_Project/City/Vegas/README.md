@@ -68,7 +68,9 @@ Ring 1 used ten 36-degree sectors by cell-center angle (`atan2(cz, cx)`, 0 = eas
 
 Ring 2 proposed cells are `x` in `[-24, -10]`, `z` in `[-37, -15]`, excluding any cell already in rings 0-1. That is 345 cells covering the North Strip and Strat / Sky-needle area, from about Sahara south to the north Strip gateway.
 
-The north half is generated: cells `x` in `[-24, -10]`, `z` in `[-26, -15]` (180 cells), from the Ring 1 south edge through the Strat. The split plane is world `Z = -3328` m, the south edge of cell `z = -26`, about lat 36.140 between Sahara Avenue and Circus Circus. Cells with `z <= -27` stay reserved for the south-half helper. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_north.py`.
+The north half is generated: cells `x` in `[-24, -10]`, `z` in `[-26, -15]` (180 cells), from the Ring 1 south edge through the Strat. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_north.py`.
+
+The mid-Strip gap between Flamingo Road and that north half is `x` in `[-30, -10]`, `z` in `[-48, -27]`. It meets PR #42 at `z = -49` and the north half at `z = -26`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_gap.py`.
 
 Because this ring sits south of downtown, helpers split by south-to-north cell bands instead of origin angle:
 
