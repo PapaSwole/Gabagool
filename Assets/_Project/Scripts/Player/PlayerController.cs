@@ -1,12 +1,15 @@
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using Gabagool.Audio;
 using Gabagool.City;
 using Gabagool.Core;
 using Gabagool.Economy;
 using Gabagool.Networking;
+using Gabagool.UI;
 
 namespace Gabagool.Player
 {
@@ -15,11 +18,21 @@ namespace Gabagool.Player
     {
         public static PlayerController LocalPlayer { get; private set; }
 
+        public const float DefaultCoyoteTime = 0.12f;
+        public const float DefaultJumpBufferTime = 0.12f;
+        public const float FallRecoveryMinY = -10f;
+        public const float DefaultCityBoundaryRadius = 2200f;
+
         [Header("Movement")]
         public float walkSpeed = 6.0f;
         public float sprintSpeed = 10.5f;
         public float jumpHeight = 1.6f;
         public float gravity = -22.0f;
+        public float groundAcceleration = 22.0f;
+        public float groundDeceleration = 26.0f;
+        public float airAcceleration = 8.0f;
+        public float coyoteTime = DefaultCoyoteTime;
+        public float jumpBufferTime = DefaultJumpBufferTime;
 
         [Header("Look")]
         public float mouseSensitivity = 0.18f;
@@ -50,12 +63,22 @@ namespace Gabagool.Player
             NetworkVariableWritePermission.Owner
         );
 
+        public Vector3 LastSafeGroundedPosition => _lastSafeGroundedPos;
+        public int FallRecoveryCount { get; private set; }
+
         private CharacterController _cc;
         private PlayerCameraController _cameraController;
+        private Vector3 _planarVelocity;
         private float _verticalVelocity;
+        private float _coyoteTimer;
+        private float _jumpBufferTimer;
         private float _yaw;
         private float _pitch = 0f;
         private Material _runtimeMaterial;
+        private Vector3 _lastSafeGroundedPos;
+        private Quaternion _lastSafeGroundedRot = Quaternion.identity;
+        private bool _hasSafeGroundedPos;
+        private float _nextBoundaryToastTime;
 
         private void Awake()
         {
@@ -80,12 +103,6 @@ namespace Gabagool.Player
             DisplayName.OnValueChanged += OnDisplayNameChanged;
             GameSettings.Changed += OnLocalSettingsChanged;
 
-            // A joining client's player is created from the prefab at (0,0,0), where its
-            // CharacterController records its own internal position, and only afterwards moved
-            // to the spawn point NGO sends. The controller's first Move() then puts the player
-            // back at that recorded origin. Cycling the controller off and on makes it record
-            // the current (spawn) position instead. The host creates its player straight at the
-            // spawn point, which is why only joining clients were affected.
             if (IsOwner && _cc != null)
             {
                 bool controllerWasEnabled = _cc.enabled && !CityPlayFlow.HoldPlayers;
@@ -119,6 +136,9 @@ namespace Gabagool.Player
                 LocalPlayer = this;
                 PushLocalDisplayName();
                 _yaw = transform.eulerAngles.y;
+                _lastSafeGroundedPos = transform.position;
+                _lastSafeGroundedRot = transform.rotation;
+                _hasSafeGroundedPos = true;
 
                 _cameraController = gameObject.GetComponent<PlayerCameraController>();
                 if (_cameraController == null)
@@ -126,6 +146,7 @@ namespace Gabagool.Player
 
                 Renderer[] ownRenderers = GetComponentsInChildren<Renderer>(true);
                 _cameraController.BindToLocalPlayer(transform, cameraPivot, ownRenderers);
+                LocalPlayerViewGuard.SnapNextFrame();
 
                 if (gameObject.GetComponent<BusinessInteractor>() == null)
                     gameObject.AddComponent<BusinessInteractor>();
@@ -151,13 +172,7 @@ namespace Gabagool.Player
                     bool spawnAwayFromOrigin = new Vector2(spawnPosition.x, spawnPosition.z).sqrMagnitude > 4f;
                     if (nearOrigin && spawnAwayFromOrigin)
                     {
-                        _cc.enabled = false;
-                        transform.SetPositionAndRotation(spawnPosition, spawnRotation);
-                        _cc.enabled = true;
-                        var nt = GetComponent<Unity.Netcode.Components.NetworkTransform>();
-                        if (nt != null)
-                            nt.Teleport(spawnPosition, spawnRotation, transform.localScale);
-                        _verticalVelocity = 0f;
+                        TeleportSafely(spawnPosition, spawnRotation);
                         Debug.Log($"[Gabagool] ClientSpawnRestored clientId={OwnerClientId} pos={transform.position}");
                     }
                 }
@@ -177,12 +192,17 @@ namespace Gabagool.Player
             if (_cameraController != null)
                 _cameraController.UnbindLocalPlayer();
 
-            if (_runtimeMaterial != null)
-                Destroy(_runtimeMaterial);
-
-            CityPlayFlow.UnregisterPlayerAnchor(transform);
+            if (CityCellStreamer.Instance != null)
+                CityCellStreamer.Instance.UnregisterAnchor(transform);
 
             base.OnNetworkDespawn();
+        }
+
+        public override void OnDestroy()
+        {
+            if (_runtimeMaterial != null)
+                Destroy(_runtimeMaterial);
+            base.OnDestroy();
         }
 
         private void RegisterCityStreamingAnchor()
@@ -227,6 +247,26 @@ namespace Gabagool.Player
             return GameSettings.FormatDisplayName(DisplayName.Value, OwnerClientId);
         }
 
+        public void TeleportSafely(Vector3 position, Quaternion rotation)
+        {
+            bool wasEnabled = _cc != null && _cc.enabled;
+            if (_cc != null) _cc.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            if (_cc != null && wasEnabled && !CityPlayFlow.HoldPlayers) _cc.enabled = true;
+
+            _yaw = rotation.eulerAngles.y;
+            _planarVelocity = Vector3.zero;
+            _verticalVelocity = 0f;
+            _jumpBufferTimer = 0f;
+
+            var nt = GetComponent<NetworkTransform>();
+            if (nt != null && IsSpawned)
+                nt.Teleport(position, rotation, transform.localScale);
+
+            if (IsOwner)
+                LocalPlayerViewGuard.SnapNextFrame();
+        }
+
         private void ApplyCompanyColor(int companyId)
         {
             if (bodyRenderer == null) return;
@@ -248,31 +288,44 @@ namespace Gabagool.Player
         {
             if (!IsOwner || !IsSpawned) return;
 
+            if (GameplayInputGate.BlocksGameplayInput)
+            {
+                _jumpBufferTimer = 0f;
+                _planarVelocity = Vector3.MoveTowards(_planarVelocity, Vector3.zero, groundDeceleration * Time.deltaTime);
+                return;
+            }
+
             HandleCursorToggle();
             HandleCameraToggleInput();
             HandleLook();
             if (CityPlayFlow.HoldPlayers || _cc == null || !_cc.enabled)
                 return;
             HandleMovement();
+            EnforceWorldSafety();
         }
 
         private void HandleCursorToggle()
         {
-            if (Gabagool.Phone.PhoneHudGate.BlocksMouseLook)
+            if (GameplayInputGate.BlocksMouseLook)
                 return;
 
-            var kb = Keyboard.current;
             var mouse = Mouse.current;
+            if (mouse == null)
+                return;
 
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
-            else if (mouse != null && mouse.rightButton.wasPressedThisFrame)
+            if (mouse.rightButton.wasPressedThisFrame)
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
+            }
+            else if (Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame)
+            {
+                bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                if (!overUi)
+                {
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                }
             }
         }
 
@@ -301,7 +354,7 @@ namespace Gabagool.Player
             float sensitivity = GameSettings.MouseSensitivity > 0f ? GameSettings.MouseSensitivity : mouseSensitivity;
             float invert = GameSettings.InvertY ? 1f : -1f;
 
-            if (!Gabagool.Phone.PhoneHudGate.BlocksMouseLook)
+            if (!GameplayInputGate.BlocksMouseLook)
             {
                 var mouse = Mouse.current;
                 if (mouse != null && (Cursor.lockState == CursorLockMode.Locked || mouse.rightButton.isPressed))
@@ -336,6 +389,7 @@ namespace Gabagool.Player
 
         private void HandleMovement()
         {
+            float dt = Time.deltaTime;
             Vector2 moveInput = Vector2.zero;
             bool sprint = false;
             bool jumpPressed = false;
@@ -368,19 +422,125 @@ namespace Gabagool.Player
 
             Vector3 moveDir = transform.forward * moveInput.y + transform.right * moveInput.x;
             moveDir.y = 0f;
+            if (moveDir.sqrMagnitude > 0.0001f)
+                moveDir.Normalize();
 
-            float speed = sprint ? sprintSpeed : walkSpeed;
+            float targetSpeed = sprint ? sprintSpeed : walkSpeed;
+            Vector3 desiredPlanar = moveDir * (targetSpeed * moveInput.magnitude);
 
-            if (_cc.isGrounded && _verticalVelocity < 0f)
+            bool grounded = _cc.isGrounded;
+            float accel = grounded
+                ? (moveInput.sqrMagnitude > 0.001f ? groundAcceleration : groundDeceleration)
+                : airAcceleration;
+            _planarVelocity = Vector3.MoveTowards(_planarVelocity, desiredPlanar, accel * dt);
+
+            if (grounded && _verticalVelocity < 0f)
                 _verticalVelocity = -2f;
 
-            if (jumpPressed && _cc.isGrounded)
+            if (EvaluateJump(grounded, jumpPressed, dt, coyoteTime, jumpBufferTime, ref _coyoteTimer, ref _jumpBufferTimer))
                 _verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
-            _verticalVelocity += gravity * Time.deltaTime;
+            // Prevent plummeting through the map while an adjacent city cell is still streaming in
+            bool hasGroundBelow = Physics.Raycast(transform.position + Vector3.up * 1.2f, Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore);
+            if (!grounded && !hasGroundBelow && CityCellStreamer.Instance != null && CityCellStreamer.Instance.PendingLoadCount > 0)
+            {
+                _verticalVelocity = Mathf.Max(_verticalVelocity, 0f);
+            }
+            else
+            {
+                _verticalVelocity += gravity * dt;
+            }
 
-            Vector3 velocity = moveDir * speed + Vector3.up * _verticalVelocity;
-            _cc.Move(velocity * Time.deltaTime);
+            Vector3 velocity = _planarVelocity + Vector3.up * _verticalVelocity;
+            _cc.Move(velocity * dt);
+
+            if (_cc.isGrounded && transform.position.y > FallRecoveryMinY + 2f)
+            {
+                _lastSafeGroundedPos = transform.position;
+                _lastSafeGroundedRot = transform.rotation;
+                _hasSafeGroundedPos = true;
+            }
+        }
+
+        private void EnforceWorldSafety()
+        {
+            Vector3 pos = transform.position;
+
+            // 1. Fall-through-world recovery (kill height OR falling with no ground collider beneath player)
+            bool noGroundBelow = pos.y < -1.5f && _verticalVelocity < -6f &&
+                !Physics.Raycast(pos + Vector3.up * 1.2f, Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore);
+            if (ShouldRecoverFromFall(pos.y, FallRecoveryMinY) || noGroundBelow)
+            {
+                Vector3 recoverPos = _hasSafeGroundedPos ? _lastSafeGroundedPos + Vector3.up * 0.5f : FindFallbackSpawn();
+                Quaternion recoverRot = _hasSafeGroundedPos ? _lastSafeGroundedRot : Quaternion.identity;
+                FallRecoveryCount++;
+                TeleportSafely(recoverPos, recoverRot);
+                GameplayFeedbackHud.ShowToast("Recovered from out-of-bounds fall");
+                Debug.LogWarning($"[Gabagool][Safety] FellOutOfWorldRecovered clientId={OwnerClientId} fromY={pos.y:F2} to={recoverPos}");
+                return;
+            }
+
+            // 2. Soft city boundary so players cannot walk off into the infinite empty void
+            if (TryClampToCityBoundary(pos, DefaultCityBoundaryRadius, out Vector3 clamped))
+            {
+                TeleportSafely(clamped, transform.rotation);
+                if (Time.unscaledTime >= _nextBoundaryToastTime)
+                {
+                    _nextBoundaryToastTime = Time.unscaledTime + 3f;
+                    GameplayFeedbackHud.ShowToast("City limit reached — turning back toward Las Vegas");
+                }
+            }
+        }
+
+        private static Vector3 FindFallbackSpawn()
+        {
+            var sp = FindFirstObjectByType<SpawnPoint>();
+            if (sp != null)
+                return sp.transform.position + Vector3.up * 0.3f;
+            return new Vector3(0f, 1.5f, 0f);
+        }
+
+        /// <summary>Pure helper for coyote time + jump input buffering (tested in EditMode).</summary>
+        public static bool EvaluateJump(
+            bool isGrounded,
+            bool jumpPressedThisFrame,
+            float deltaTime,
+            float coyoteDuration,
+            float bufferDuration,
+            ref float coyoteTimer,
+            ref float jumpBufferTimer)
+        {
+            coyoteTimer = isGrounded ? coyoteDuration : Mathf.Max(0f, coyoteTimer - deltaTime);
+            jumpBufferTimer = jumpPressedThisFrame ? bufferDuration : Mathf.Max(0f, jumpBufferTimer - deltaTime);
+
+            if (jumpBufferTimer > 0f && coyoteTimer > 0f)
+            {
+                jumpBufferTimer = 0f;
+                coyoteTimer = 0f;
+                return true;
+            }
+
+            return false;
+        }
+
+        public static bool ShouldRecoverFromFall(float y, float minY = FallRecoveryMinY)
+        {
+            return y < minY;
+        }
+
+        public static bool TryClampToCityBoundary(Vector3 pos, float maxRadius, out Vector3 clamped)
+        {
+            Vector2 xz = new Vector2(pos.x, pos.z);
+            float dist = xz.magnitude;
+            if (dist <= maxRadius)
+            {
+                clamped = pos;
+                return false;
+            }
+
+            Vector2 pulled = xz.normalized * (maxRadius - 2f);
+            clamped = new Vector3(pulled.x, pos.y, pulled.y);
+            return true;
         }
     }
 }
