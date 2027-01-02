@@ -158,7 +158,7 @@ def load_ms_gap(proj: LocalTangentPlane, ring: dict, allowed: set[tuple[int, int
                     continue
                 props = feat.get("properties") or {}
                 out.append({
-                    "id": f"ms/{path.stem}/{len(out)}",
+                    "id": f"ms/{path.stem}/{round(cx, 2)}_{round(cz, 2)}_{round(area, 1)}",
                     "points": pts,
                     "centroid": (cx, cz),
                     "area": area,
@@ -171,11 +171,23 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
     cfg = load_config()
     ring = ring_by_id(cfg, ring_id)
     proj = LocalTangentPlane(cfg["originLat"], cfg["originLon"])
+    print(f"{ring_id}: loading GIS", flush=True)
     osm = json.loads((CACHE / f"{ring_id}_osm.json").read_text())
     ways = {e["id"]: e for e in osm["elements"] if e["type"] == "way"}
     cell = float(cfg["cellSizeMeters"])
     sidewalk_default = float(cfg["sidewalkWidthDefault"])
     allowed = set(cells) if cells else ring_cell_set(ring_id)
+    if ring_id == "ring00" and not cells:
+        # Ring 0 is the original downtown grid. Do not inherit a polluted manifest
+        # cell list that accidentally absorbed later-ring coordinates.
+        disk = []
+        folder = ROOT / "Assets/_Project/City/Vegas/Vegas_R00/Cells"
+        if folder.exists():
+            for path in folder.glob("Vegas_R00_Cell_*.unity"):
+                xs, zs = path.stem.replace("Vegas_R00_Cell_", "").split("_")
+                disk.append((int(xs), int(zs)))
+        if disk:
+            allowed = set(disk)
     if not allowed and ring_id == "ring00":
         allowed = None
 
@@ -280,11 +292,25 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
             "cellZ": int(math.floor(ocz / cell)),
             "area": round(area, 2),
             "source": source_id.split("/")[0],
+            "footprint": [{"x": round(p[0], 3), "z": round(p[1], 3)} for p in (pts[:-1] if pts and pts[0] == pts[-1] else pts)],
         })
+
+    relation_member_ways = set()
+    for rel in osm["elements"]:
+        if rel.get("type") != "relation":
+            continue
+        tags = rel.get("tags") or {}
+        if "building" not in tags:
+            continue
+        for member in rel.get("members") or []:
+            if member.get("type") == "way" and member.get("ref") is not None:
+                relation_member_ways.add(member.get("ref"))
 
     for way in ways.values():
         tags = way.get("tags") or {}
         if "building" not in tags:
+            continue
+        if way["id"] in relation_member_ways:
             continue
         add_building(f"way/{way['id']}", tags, way_points(way, proj))
 
@@ -296,12 +322,29 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
             continue
         add_building(f"relation/{rel['id']}", tags, relation_points(rel, ways, proj))
 
-    osm_centroids = [(b["centerX"], b["centerZ"]) for b in buildings]
+    print(f"{ring_id}: OSM buildings {len(buildings)}", flush=True)
+    from overlap import source_polygon, polygons_intersect
+    from shapely.strtree import STRtree
+
+    def overlaps_existing(shape, polys, tree) -> bool:
+        if tree is None or shape.is_empty:
+            return False
+        for idx in tree.query(shape):
+            other = polys[int(idx)]
+            if polygons_intersect(shape, other):
+                return True
+            inter = shape.intersection(other).area
+            if inter / max(min(shape.area, other.area), 1.0) >= 0.28:
+                return True
+        return False
+
+    osm_polys = [source_polygon(b) for b in buildings]
+    osm_tree = STRtree(osm_polys) if osm_polys else None
     for poly in city_polys:
         if poly["objectId"] in used_city:
             continue
-        cx, cz = poly["centroid"]
-        if any(math.hypot(cx - ox, cz - oz) < 10 for ox, oz in osm_centroids):
+        city_shape = source_polygon({"footprint": [{"x": p[0], "z": p[1]} for p in poly["points"]], "centerX": poly["centroid"][0], "centerZ": poly["centroid"][1], "width": 4, "depth": 4, "yawDeg": 0})
+        if overlaps_existing(city_shape, osm_polys, osm_tree):
             continue
         tags = {"building": "yes"}
         lucode = poly.get("lucode")
@@ -309,25 +352,18 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
             tags["building"] = "apartments"
         add_building(f"city/{poly['objectId']}", tags, poly["points"])
 
-    have = [(b["centerX"], b["centerZ"]) for b in buildings]
+    have_polys = [source_polygon(b) for b in buildings]
+    have_tree = STRtree(have_polys) if have_polys else None
     for poly in load_ms_gap(proj, ring, allowed):
-        cx, cz = poly["centroid"]
-        if any(math.hypot(cx - ox, cz - oz) < 10 for ox, oz in have):
+        ms_shape = source_polygon({"footprint": [{"x": p[0], "z": p[1]} for p in poly["points"]], "centerX": poly["centroid"][0], "centerZ": poly["centroid"][1], "width": 4, "depth": 4, "yawDeg": 0})
+        if overlaps_existing(ms_shape, have_polys, have_tree):
             continue
         add_building(poly["id"], {"building": "yes"}, poly["points"], extra_height=poly.get("height"))
-        have.append((cx, cz))
+        if buildings:
+            have_polys.append(source_polygon(buildings[-1]))
+            have_tree = STRtree(have_polys)
 
-    buildings.sort(key=lambda b: -b["area"])
-    deduped = []
-    for b in buildings:
-        if any(
-            math.hypot(b["centerX"] - o["centerX"], b["centerZ"] - o["centerZ"]) < 6
-            and abs(b["area"] - o["area"]) / max(b["area"], 1) < 0.45
-            for o in deduped
-        ):
-            continue
-        deduped.append(b)
-    buildings = sorted(deduped, key=lambda b: b["id"])
+    buildings = sorted(buildings, key=lambda b: b["id"])
 
     # Fabio-bot-16: tag off-core commercial strip malls without changing gameplay archetype.
     _strip_dir = Path(__file__).resolve().parents[1] / "fabio_bot_16"
@@ -541,6 +577,30 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
         "attribution": "OpenStreetMap ODbL; City of Las Vegas footprints/heights; Microsoft Global ML Building Footprints.",
     }
     resolve_layout(layout)
+    from clearance import apply_clearance
+    extra = None
+    if ring_id != "ring00":
+        ring0_path = ROOT / "Assets/_Project/City/Data/ring00_layout.json"
+        if ring0_path.exists():
+            extra = json.loads(ring0_path.read_text()).get("buildings") or []
+    print(f"{ring_id}: applying clearance to {len(layout['buildings'])} buildings", flush=True)
+    layout = apply_clearance(layout, extra_obstacles=extra)
+    print(f"{ring_id}: clearance {layout.get('clearanceStats')}", flush=True)
+    allowed_cells = {(int(c["x"]), int(c["z"])) for c in layout.get("cells") or []}
+    if allowed_cells:
+        layout["buildings"] = [b for b in layout["buildings"] if (int(b["cellX"]), int(b["cellZ"])) in allowed_cells]
+        layout["dressing"] = [d for d in layout["dressing"] if (int(d.get("cellX", 0)), int(d.get("cellZ", 0))) in allowed_cells]
+        from clearance import refresh_counts
+        layout = refresh_counts(layout)
+        # Cell filtering can drop a neighbor that was holding a trimmed volume off the sidewalk.
+        layout = apply_clearance(layout, extra_obstacles=extra)
+        layout["buildings"] = [b for b in layout["buildings"] if (int(b["cellX"]), int(b["cellZ"])) in allowed_cells]
+        layout["dressing"] = [d for d in layout["dressing"] if (int(d.get("cellX", 0)), int(d.get("cellZ", 0))) in allowed_cells]
+        layout = refresh_counts(layout)
+    buildings = layout["buildings"]
+    dressing = layout["dressing"]
+    counts = layout["buildingCounts"]
+    dress_counts = layout["dressingCounts"]
     if ring_id == "ring00":
         plaza = build_spawn_plaza(layout)
         layout["spawnPlaza"] = plaza

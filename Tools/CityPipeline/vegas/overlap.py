@@ -117,12 +117,37 @@ def obb_along_yaw_poly(poly: Polygon, yaw_deg: float) -> tuple[float, float, flo
     return cx, cz, width, depth
 
 
+def _area_road(road: dict, pts: list[tuple[float, float]]) -> bool:
+    if road.get("area"):
+        return True
+    highway = road.get("highway") or ""
+    if highway not in {"pedestrian", "service", "footway", "path"} or len(pts) < 4:
+        return False
+    closed = math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) <= 0.35
+    if not closed:
+        return False
+    poly = Polygon(pts)
+    return poly.is_valid and poly.area >= 80.0
+
+
 def road_polygons(layout: dict) -> tuple[list[Polygon], list[Polygon]]:
     roads: list[Polygon] = []
     walks: list[Polygon] = []
     for road in layout.get("roads") or []:
         pts = [(float(p["x"]), float(p["z"])) for p in road.get("points") or []]
         if len(pts) < 2:
+            continue
+        # OSM area=yes highways are plazas. Fill the polygon instead of stroking
+        # a wide ribbon along the building fronts.
+        if _area_road(road, pts):
+            ring = pts if pts[0] == pts[-1] else pts + [pts[0]]
+            plaza = Polygon(ring)
+            if not plaza.is_valid:
+                plaza = plaza.buffer(0)
+            if plaza.geom_type == "MultiPolygon":
+                plaza = max(plaza.geoms, key=lambda g: g.area)
+            if plaza.geom_type == "Polygon" and plaza.area > 1.0:
+                walks.append(plaza)
             continue
         width = float(road.get("width") or 8.0)
         sidewalk = float(road.get("sidewalkWidth") or 3.0)
