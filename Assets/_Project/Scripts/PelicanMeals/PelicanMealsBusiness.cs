@@ -114,6 +114,9 @@ namespace Gabagool.PelicanMeals
         private float _trayTimer;
         private string _prompt = string.Empty;
         private string _feedback = string.Empty;
+        private string _textFeedbackSource;
+        private float _textFeedbackUntil;
+        private string _textFeedbackDisplay;
         private float _feedbackUntil;
         private readonly Dictionary<int, float> _baseWalk = new Dictionary<int, float>();
         private readonly Dictionary<int, float> _baseSprint = new Dictionary<int, float>();
@@ -718,20 +721,53 @@ namespace Gabagool.PelicanMeals
             }
 
             string line = _pendingPrompt;
-            if (!string.IsNullOrEmpty(_feedback) && Time.time < _feedbackUntil) line = _feedback;
+            if (!string.IsNullOrEmpty(_feedback) && Time.time < _feedbackUntil)
+            {
+                if (_textFeedbackSource != _feedback || _textFeedbackUntil != _feedbackUntil)
+                {
+                    _textFeedbackSource = _feedback;
+                    _textFeedbackUntil = _feedbackUntil;
+                    _textFeedbackDisplay = Gabagool.Writing.PelicanText.Feedback(this, _feedback);
+                }
+                line = _textFeedbackDisplay;
+            }
+            else if (!string.IsNullOrEmpty(_pendingPrompt))
+            {
+                string extra = _pendingPrompt.StartsWith("Warm me first", StringComparison.Ordinal)
+                    ? Gabagool.Writing.TextDB.Get("r4_pelican.order_texts.prep.needs_warming", "")
+                    : Gabagool.Writing.PelicanText.PromptExtra(this, _pendingAction);
+                if (!string.IsNullOrEmpty(extra)) line = _pendingPrompt + "\n" + extra;
+            }
             if (carry.Kind != 0)
             {
                 string c = carry.Kind == 1 ? "Carrying: cold meal (F to eat)" : carry.Kind == 3 ? "Carrying: restock tray" : carry.Kind == 2 ? "Carrying: hot order - NOT WARMED" : "Carrying: hot order  Heat " + Mathf.RoundToInt(CurrentHeat(carry));
                 GUI.Box(new Rect(Screen.width * 0.5f - 180f, Screen.height - 160f, 360f, 28f), c, _style);
             }
             if (!string.IsNullOrEmpty(line))
-                GUI.Box(new Rect(Screen.width * 0.5f - 230f, Screen.height - 190f, 460f, 28f), line, _style);
+            {
+                if (line.IndexOf('\n') >= 0)
+                    GUI.Box(new Rect(Screen.width * 0.5f - 380f, Screen.height - 320f, 760f, 84f), line, _style);
+                else
+                    GUI.Box(new Rect(Screen.width * 0.5f - 230f, Screen.height - 190f, 460f, 28f), line, _style);
+            }
             if (inside && IsOwned && local.CompanyId.Value == OwnerCompany && carry.Kind == 0)
             {
                 string eq = null;
                 if (NearFridge(pos) && NextFridgeCost >= 0) eq = "R: Buy fridge upgrade " + (BoughtFridges.Value + 1) + " ($" + NextFridgeCost.ToString("N0") + ")";
                 else if ((Near(pos, LocalWarming, 4f) || Near(pos, LocalWarmerPickup, 3.5f)) && NextWarmerCost >= 0) eq = "R: Buy warmer " + (BoughtWarmers.Value + 1) + " ($" + NextWarmerCost.ToString("N0") + ")";
-                if (eq != null) GUI.Box(new Rect(Screen.width * 0.5f - 230f, Screen.height - 220f, 460f, 26f), eq + "   [fridges +" + BoughtFridges.Value + ", warmers " + BoughtWarmers.Value + "]", _style);
+                if (eq != null)
+                {
+                    int equipmentTier = Mathf.Clamp(Tier.Value, 1, 5);
+                    string equipmentKey = NearFridge(pos) && NextFridgeCost >= 0
+                        ? "r4_pelican.fridges.tiers." : "r4_pelican.warmers.tiers.";
+                    string equipmentText = Gabagool.Writing.TextDB.Get(equipmentKey + equipmentTier, "");
+                    string equipmentLine = eq + "   [fridges +" + BoughtFridges.Value + ", warmers " + BoughtWarmers.Value + "]";
+                    if (!string.IsNullOrEmpty(equipmentText))
+                        GUI.Box(new Rect(Screen.width * 0.5f - 380f, Screen.height - 368f, 760f, 46f),
+                            equipmentLine + "\n" + equipmentText, _style);
+                    else
+                        GUI.Box(new Rect(Screen.width * 0.5f - 230f, Screen.height - 220f, 460f, 26f), equipmentLine, _style);
+                }
             }
         }
     }
