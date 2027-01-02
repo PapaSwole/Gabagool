@@ -49,6 +49,15 @@ namespace Gabagool.Interiors.LA
 
             Transform parent = interiorParent != null ? interiorParent : transform;
             SpawnedInterior = LAInteriorSnapper.Snap(transform, PickedKit, parent);
+            if (SpawnedInterior != null)
+            {
+                LAInteriorLookRandomizer look = SpawnedInterior.GetComponent<LAInteriorLookRandomizer>();
+                if (look == null)
+                    look = SpawnedInterior.GetComponentInChildren<LAInteriorLookRandomizer>(true);
+                if (look != null)
+                    look.Apply(seed);
+            }
+
             return SpawnedInterior;
         }
     }

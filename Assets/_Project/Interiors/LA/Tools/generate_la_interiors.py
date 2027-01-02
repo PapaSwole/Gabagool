@@ -73,6 +73,7 @@ SCRIPT = {
     "hook": None,
     "kit": None,
     "registry": None,
+    "look": None,
 }
 
 
@@ -189,6 +190,10 @@ class Prefab:
             "door": None,
             "hook": None,
             "stripped": None,
+            "probe": None,
+            "lightprobes": None,
+            "look": None,
+            "active": 1,
         }
         if parent is not None:
             parent["children"].append(node)
@@ -327,6 +332,12 @@ class Prefab:
                 comps.append(node["door"]["id"])
             if node["hook"]:
                 comps.append(node["hook"]["id"])
+            if node.get("probe"):
+                comps.append(node["probe"]["id"])
+            if node.get("lightprobes"):
+                comps.append(node["lightprobes"]["id"])
+            if node.get("look"):
+                comps.append(node["look"]["id"])
             chunks.append(self._game_object(node, comps))
             chunks.append(self._transform(node))
             if mesh:
@@ -342,6 +353,12 @@ class Prefab:
                 chunks.append(self._door(node))
             if node["hook"]:
                 chunks.append(self._hook(node))
+            if node.get("probe"):
+                chunks.append(self._probe(node))
+            if node.get("lightprobes"):
+                chunks.append(self._lightprobes(node))
+            if node.get("look"):
+                chunks.append(self._look(node))
         for inst in self.prefab_instances:
             chunks.append(self._prefab_instance(inst))
         return "".join(chunks)
@@ -367,7 +384,7 @@ class Prefab:
                 "  m_Icon: {fileID: 0}\n",
                 "  m_NavMeshLayer: 0\n",
                 f"  m_StaticEditorFlags: {node['static']}\n",
-                "  m_IsActive: 1\n",
+                f"  m_IsActive: {node.get('active', 1)}\n",
             ]
         )
         return "".join(lines)
@@ -642,6 +659,88 @@ class Prefab:
             "  purchasable: 1\n"
         )
 
+    def _probe(self, node: dict) -> str:
+        probe = node["probe"]
+        sx, sy, sz = probe["size"]
+        return (
+            f"--- !u!215 &{probe['id']}\n"
+            "ReflectionProbe:\n"
+            "  m_ObjectHideFlags: 0\n"
+            "  m_CorrespondingSourceObject: {fileID: 0}\n"
+            "  m_PrefabInstance: {fileID: 0}\n"
+            "  m_PrefabAsset: {fileID: 0}\n"
+            f"  m_GameObject: {{fileID: {node['go']}}}\n"
+            "  m_Enabled: 1\n"
+            "  serializedVersion: 2\n"
+            "  m_Type: 0\n"
+            "  m_Mode: 0\n"
+            "  m_RefreshMode: 0\n"
+            "  m_TimeSlicingMode: 0\n"
+            "  m_Resolution: 128\n"
+            "  m_UpdateFrequency: 0\n"
+            f"  m_BoxSize: {{x: {fmt(sx)}, y: {fmt(sy)}, z: {fmt(sz)}}}\n"
+            "  m_BoxOffset: {x: 0, y: 0, z: 0}\n"
+            "  m_NearClip: 0.3\n"
+            "  m_FarClip: 40\n"
+            "  m_ShadowDistance: 20\n"
+            "  m_ClearFlags: 1\n"
+            "  m_BackGroundColor: {r: 0.12, g: 0.11, b: 0.10, a: 1}\n"
+            "  m_CullingMask:\n"
+            "    serializedVersion: 2\n"
+            "    m_Bits: 4294967295\n"
+            "  m_IntensityMultiplier: 1\n"
+            "  m_BlendDistance: 1\n"
+            "  m_HDR: 1\n"
+            "  m_BoxProjection: 1\n"
+            "  m_RenderDynamicObjects: 0\n"
+            "  m_UseOcclusionCulling: 1\n"
+            "  m_Importance: 1\n"
+            "  m_CustomBakedTexture: {fileID: 0}\n"
+        )
+
+    def _lightprobes(self, node: dict) -> str:
+        pts = "".join(
+            f"  - {{x: {fmt(x)}, y: {fmt(y)}, z: {fmt(z)}}}\n" for x, y, z in node["lightprobes"]["points"]
+        )
+        return (
+            f"--- !u!220 &{node['lightprobes']['id']}\n"
+            "LightProbeGroup:\n"
+            "  m_ObjectHideFlags: 0\n"
+            "  m_CorrespondingSourceObject: {fileID: 0}\n"
+            "  m_PrefabInstance: {fileID: 0}\n"
+            "  m_PrefabAsset: {fileID: 0}\n"
+            f"  m_GameObject: {{fileID: {node['go']}}}\n"
+            "  m_Enabled: 1\n"
+            "  m_ProbePositions:\n"
+            f"{pts}"
+        )
+
+    def _look(self, node: dict) -> str:
+        look = node["look"]
+        looks = "".join(f"  - {{fileID: {gid}}}\n" for gid in look["looks"])
+        clutter = "".join(f"  - {{fileID: {gid}}}\n" for gid in look["clutter"])
+        return (
+            f"--- !u!114 &{look['id']}\n"
+            "MonoBehaviour:\n"
+            "  m_ObjectHideFlags: 0\n"
+            "  m_CorrespondingSourceObject: {fileID: 0}\n"
+            "  m_PrefabInstance: {fileID: 0}\n"
+            "  m_PrefabAsset: {fileID: 0}\n"
+            f"  m_GameObject: {{fileID: {node['go']}}}\n"
+            "  m_Enabled: 1\n"
+            "  m_EditorHideFlags: 0\n"
+            f"  m_Script: {{fileID: 11500000, guid: {SCRIPT['look']}, type: 3}}\n"
+            "  m_Name: \n"
+            "  m_EditorClassIdentifier: Gabagool.Interiors.LA::Gabagool.Interiors.LA.LAInteriorLookRandomizer\n"
+            "  lookSets:\n"
+            f"{looks}"
+            "  clutter:\n"
+            f"{clutter}"
+            "  tintRenderers: []\n"
+            "  appliedSeed: 0\n"
+            "  appliedLook: 0\n"
+        )
+
     def _prefab_instance(self, inst: dict) -> str:
         px, py, pz = inst["pos"]
         rx, ry, rz, rw = inst["rot"]
@@ -693,8 +792,8 @@ def palette(category: str, variant: str) -> dict:
     if category == "Bank":
         modern = variant == "B"
         return {
-            "wall": "stucco_cream" if modern else "stucco_white",
-            "floor": "concrete" if modern else "interior_lit",
+            "wall": "bank_cream" if modern else "bank_plaster",
+            "floor": "bank_marble",
             "ceiling": "ceiling",
             "trim": "gold" if not modern else "aluminum",
             "counter": "wood",
@@ -708,8 +807,8 @@ def palette(category: str, variant: str) -> dict:
         }
     deli = variant == "B"
     return {
-        "wall": "pawn_wall" if deli else "diner_wall",
-        "floor": "pawn_floor" if deli else "diner_floor",
+        "wall": "syn_plaster",
+        "floor": "syn_tile" if deli else "syn_concrete",
         "ceiling": "ceiling",
         "trim": "diner_trim" if deli else "chrome",
         "counter": "diner_cream",
@@ -947,6 +1046,28 @@ def build_kit(category: str, size: str, variant: str) -> tuple[str, Prefab, dict
     else:
         dress_syndicate(p, size, variant, w, d, h, pal)
     add_lights(p, size, d, h, pal)
+    from quality_dress import apply_quality
+    apply_quality(
+        p,
+        category,
+        size,
+        variant,
+        w,
+        d,
+        h,
+        {
+            "gold": MAT["gold"],
+            "gold_emit": MAT.get("bank_gold", MAT["gold"]),
+            "wood": MAT["wood"],
+            "felt": MAT["felt"],
+            "metal": MAT.get("bank_metal", MAT["steel"]),
+            "glass": MAT["glass"],
+            "neon": MAT.get("syn_neon", MAT["gold"]),
+            "warm": MAT.get("syn_warm", MAT["gold"]),
+            "screen": MAT.get("bank_screen", MAT["gold"]),
+            "window": MAT.get("window", MAT["glass"]),
+        },
+    )
     meta = {
         "id": kid,
         "category": category,
@@ -1033,6 +1154,7 @@ def write_script_metas() -> None:
         "Assets/_Project/Interiors/LA/Core/LAInteriorOwnershipHook.cs": "hook",
         "Assets/_Project/Interiors/LA/Core/LAInteriorKit.cs": "kit",
         "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.cs": "registry",
+        "Assets/_Project/Interiors/LA/Core/LAInteriorLookRandomizer.cs": "look",
     }
     scripts = [
         "Assets/_Project/Interiors/LA/Core/LAInteriorCategory.cs",
@@ -1044,6 +1166,7 @@ def write_script_metas() -> None:
         "Assets/_Project/Interiors/LA/Core/LAInteriorSnapper.cs",
         "Assets/_Project/Interiors/LA/Core/LAStorefrontInteriorSlot.cs",
         "Assets/_Project/Interiors/LA/Core/LAInteriorOwnershipHook.cs",
+        "Assets/_Project/Interiors/LA/Core/LAInteriorLookRandomizer.cs",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorValidator.cs",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
@@ -1076,6 +1199,29 @@ def main() -> None:
         ensure_folder(folder)
 
     write_script_metas()
+    guid_file = LA / "Tools" / "pbr_guids.txt"
+    if guid_file.exists():
+        for line in guid_file.read_text().splitlines():
+            if "=" not in line:
+                continue
+            name, guid = line.split("=", 1)
+            key = {
+                "M_LA_Bank_Marble": "bank_marble",
+                "M_LA_Bank_Plaster": "bank_plaster",
+                "M_LA_Bank_Cream": "bank_cream",
+                "M_LA_Bank_Metal": "bank_metal",
+                "M_LA_Bank_GoldEmit": "bank_gold",
+                "M_LA_Bank_Screen": "bank_screen",
+                "M_LA_Syn_Plaster": "syn_plaster",
+                "M_LA_Syn_Tile": "syn_tile",
+                "M_LA_Syn_Concrete": "syn_concrete",
+                "M_LA_Syn_Metal": "syn_metal",
+                "M_LA_Syn_Neon": "syn_neon",
+                "M_LA_Syn_WarmLamp": "syn_warm",
+                "M_LA_WindowCard": "window",
+            }.get(name)
+            if key:
+                MAT[key] = guid
 
     kit_guids = []
     for category, folder in (("Bank", "Bank"), ("SyndicateBackroom", "Syndicate")):
@@ -1090,8 +1236,8 @@ def main() -> None:
                 kit_guids.append(write_kit_asset(kit_path, meta, prefab_guid))
                 print(f"wrote {kid}")
 
-    write_registry(kit_guids)
-    print(f"registry kits={len(kit_guids)}")
+    # Do not rewrite LAInteriorRegistry.asset: other squads have appended kits.
+    print(f"bank+syndicate kits={len(kit_guids)} (registry left intact)")
 
 
 if __name__ == "__main__":
