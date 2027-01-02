@@ -95,3 +95,5 @@ namespace Gabagool.City.Vegas.Signage.Editor
         class Manifest { public SignRec[] signs; }
     }
 }
+
+#endif

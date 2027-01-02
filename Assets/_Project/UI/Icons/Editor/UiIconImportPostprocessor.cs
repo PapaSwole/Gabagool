@@ -42,3 +42,5 @@ namespace Gabagool.UI.Icons.Editor
         }
     }
 }
+
+#endif
