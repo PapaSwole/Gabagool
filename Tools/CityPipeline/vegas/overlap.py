@@ -277,6 +277,29 @@ def assemble_ring01_layout() -> dict:
     return recovered
 
 
+def _emit_fields(building: dict) -> dict:
+    """Scene recovery only stores pose and size. Emit still needs archetype fields."""
+    filled = dict(building)
+    height = float(filled.get("height") or 4.0)
+    enterable = bool(filled.get("enterable"))
+    if not filled.get("archetype"):
+        if enterable and height >= 28.0:
+            filled["archetype"] = "tower"
+        elif enterable:
+            filled["archetype"] = "commercial"
+        else:
+            filled["archetype"] = "solid"
+    filled.setdefault("name", "")
+    filled.setdefault("sourceId", str(filled.get("id") or "").replace("_", "/", 1))
+    filled.setdefault("seed", abs(hash(str(filled.get("id")))) % 1_000_000_007)
+    filled.setdefault("stories", max(1, int(round(height / 3.2))))
+    filled.setdefault("heightEstimated", True)
+    filled.setdefault("heightSource", "scene")
+    filled.setdefault("lucode", -1)
+    filled.setdefault("streetFacing", enterable)
+    return filled
+
+
 def recover_missing_from_cells(layout: dict, cap: str) -> dict:
     """Fill buildings/roads that a sector fragment omitted, using emitted cell YAML."""
     cell_folder = ROOT / f"Assets/_Project/City/Vegas/{cap}/Cells"
@@ -297,7 +320,7 @@ def recover_missing_from_cells(layout: dict, cap: str) -> dict:
             if b["id"] in have_b:
                 continue
             have_b.add(b["id"])
-            buildings.append(b)
+            buildings.append(_emit_fields(b))
         if cell not in have_road_cells:
             scene_roads = parse_scene_roads(text, cell)
             if scene_roads:
