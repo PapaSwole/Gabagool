@@ -63,7 +63,9 @@ SOURCE_PR_RULES = (
     ("Assets/_Project/Homes/Vegas/", "86", "MeatYourMaker"),
     ("Assets/_Project/Homes/LA/", "79", "MeatYourMaker"),
     ("Assets/_Project/Landmarks/LA/SetA/", "80", "MeatYourMaker"),
-    ("Assets/_Project/Landmarks/LA/SetB/", "81", "MeatYourMaker"),
+    ("Assets/_Project/Landmarks/Vegas/SetB/", "89", "MeatYourMaker"),
+    ("Assets/_Project/Interiors/LA/Nightlife/", "85", "Fabio-LA-int-2"),
+    ("Assets/_Project/Interiors/LA/Ambience/", "84", "Fabio-LA-int-7"),
     ("Assets/_Project/Interiors/LA/Vegas/", "87", "Fabio-LA-int-6"),
     ("Assets/_Project/Interiors/LA/Restaurant/", "83", "Fabio-LA-int-3"),
     ("Assets/_Project/Interiors/LA/Retail/", "83", "Fabio-LA-int-3"),
@@ -107,8 +109,9 @@ HOMES_CATALOGS = (
 )
 
 OPEN_PR_NOTES = (
-    "PR #81 LA landmarks Set B is open and held; do not merge from this audit.",
-    "PR #82 interior lighting/QA, #84 ambience, and #85 nightlife still write Interiors/LA.",
+    "PR #81 LA landmarks Set B was closed without merge. Vegas Set B landed in PR #89 under Landmarks/Vegas/SetB.",
+    "PR #82 interior lighting/QA is still open and writes Interiors/LA.",
+    "PR #91 Vegas freeway network is open; keep freeway work out of a building-folder move.",
 )
 
 
@@ -147,6 +150,8 @@ def source_for(path: str) -> tuple[str, str]:
 def city_for(path: str) -> str:
     if "/Homes/LA/" in path or "/Landmarks/LA/" in path:
         return "LA-legacy"
+    if "/Landmarks/Vegas/" in path:
+        return "Vegas"
     if path.startswith("Assets/_Project/Environment/") or path.startswith("Assets/_Project/Scenes/Block01"):
         return "LA-legacy"
     if path.startswith("Assets/_Project/Interiors/Prefabs/"):
@@ -169,6 +174,16 @@ def district_for(path: str, used_by: list[str]) -> str:
         return "suburbs"
     if "/Homes/LA/" in p or "/Landmarks/LA/" in p:
         return "LA-legacy"
+    if "/Landmarks/Vegas/" in p:
+        if "fremont" in name or "neonmuseum" in name or "neon_museum" in name:
+            return "Downtown/Fremont"
+        if "allegiant" in name:
+            return "suburbs"
+        return "Strip"
+    if "/Interiors/LA/Nightlife/" in p:
+        if "fremont" in name:
+            return "Downtown/Fremont"
+        return "Strip"
     if "/Interiors/LA/Vegas/" in p:
         if "fremont" in name or "pawn" in name:
             return "Downtown/Fremont"
@@ -744,6 +759,8 @@ def scripts_notes(root: Path) -> list[str]:
         "LAInterior",
         "Homes/LA",
         "Landmarks/LA",
+        "Landmarks/Vegas",
+        "Interiors/LA",
         "Interiors/LA",
         "Prefabs/Fremont",
         "Vegas_R00",
@@ -1105,8 +1122,9 @@ def main(argv: list[str] | None = None) -> int:
         "git_head": git_head(root),
         "summary": summary,
         "open_prs": {
-            "held": [81],
-            "in_flight_interiors": [82, 84, 85],
+            "held_or_closed": [81],
+            "in_flight_interiors": [82],
+            "other_open": [91],
         },
         "assets": records,
         "audit": {

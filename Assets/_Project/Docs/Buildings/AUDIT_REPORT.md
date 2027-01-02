@@ -1,21 +1,21 @@
 # Building content audit
 
-Generated: 2027-01-02T04:17:44Z
-Repo HEAD: `d56e250cf56d3ee83b902c67c2fe1e6a95a2f9f3`
+Generated: 2027-01-02T04:18:59Z
+Repo HEAD: `ad8881a1afd482508cc2a07eb37ea68927533c84`
 
 This report is produced by `python3 tools/validate_buildings.py`. It does not open Unity.
 
 ## Inventory counts
 
-Catalogued assets: **8312**
+Catalogued assets: **8439**
 
 ### By type
 
 | Type | Count |
 | --- | ---: |
-| `building-catalog-data` | 9 |
-| `building-material` | 188 |
-| `building-mesh` | 409 |
+| `building-catalog-data` | 11 |
+| `building-material` | 227 |
+| `building-mesh` | 445 |
 | `building-related-prefab` | 1 |
 | `building-wrapper` | 5 |
 | `casino-data` | 1 |
@@ -24,15 +24,15 @@ Catalogued assets: **8312**
 | `city-building-prefab` | 5237 |
 | `city-cell` | 2087 |
 | `city-district-scene` | 4 |
-| `city-layout-data` | 22 |
+| `city-layout-data` | 31 |
 | `facade-material-source` | 42 |
 | `home-definition` | 13 |
 | `home-prefab` | 13 |
-| `interior-kit-asset` | 84 |
-| `interior-kit-prefab` | 88 |
+| `interior-kit-asset` | 99 |
+| `interior-kit-prefab` | 108 |
 | `interior-registry` | 2 |
 | `landmark-mesh-asset` | 18 |
-| `landmark-prefab` | 6 |
+| `landmark-prefab` | 12 |
 | `legacy-block01-building` | 4 |
 | `legacy-scene` | 2 |
 | `rooftop-mesh` | 12 |
@@ -46,31 +46,31 @@ Catalogued assets: **8312**
 | --- | ---: |
 | Arts District | 3283 |
 | Block01-legacy | 18 |
-| Downtown/Fremont | 949 |
+| Downtown/Fremont | 969 |
 | LA-legacy | 99 |
-| Strip | 2711 |
-| citywide | 1200 |
-| suburbs | 52 |
+| Strip | 2785 |
+| citywide | 1226 |
+| suburbs | 59 |
 
 ### By city tag
 
 | City | Count |
 | --- | ---: |
 | LA-legacy | 113 |
-| Vegas | 8199 |
+| Vegas | 8326 |
 
 ## Top findings
 
 - 1296 prefab filenames exist in more than one folder (Fremont vs Vegas downtown copies are the largest set).
-- 2354 building prefabs/kits have no GUID or path references.
+- 2359 building prefabs/kits have no GUID or path references.
 - No broken project GUID references found in scanned YAML assets.
 - 19 Unity package shader/script GUIDs are referenced (URP Lit, Volume components, and similar). Those packages are not vendored under Assets/, so they are listed separately from broken project refs.
 - 3 .meta files have no matching asset or folder.
 - No duplicate .meta GUIDs.
 - 12 LA-legacy home/landmark prefabs are catalogued and are not placed on the Vegas map.
 - The two LAInteriorRegistry.asset copies currently match.
-- 170 Vegas interior assets still live under Interiors/LA or use the LA_ prefix.
-- Interior kit prefixes are mixed: 96 LA_* kits and 72 LV_Sig_* kits.
+- 205 Vegas interior assets still live under Interiors/LA or use the LA_ prefix.
+- Interior kit prefixes are mixed: 126 LA_* kits and 72 LV_Sig_* kits.
 - Downtown buildings exist in both City/Prefabs/Fremont (113) and City/Prefabs/Vegas (3624).
 - Ring 1 sector folders are inconsistent: s01/Buildings, s02, s03, s04/Prefabs, s05/Buildings, s06, s07, s08, s09, s10
 
@@ -402,11 +402,11 @@ Same-filename prefab groups: **1296**
 
 ## Orphaned building prefabs
 
-Prefabs/kits with no GUID or path references: **2354**
+Prefabs/kits with no GUID or path references: **2359**
 
 - `building-wrapper`: 5
 - `city-building-prefab`: 2326
-- `interior-kit-prefab`: 4
+- `interior-kit-prefab`: 9
 - `storefront-facade`: 9
 - `storefront-part`: 10
 
@@ -530,7 +530,7 @@ Prefabs/kits with no GUID or path references: **2354**
 - `Assets/_Project/City/Prefabs/Vegas/Bld_city_94103.prefab` (city-building-prefab, Vegas)
 - `Assets/_Project/City/Prefabs/Vegas/Bld_city_94162.prefab` (city-building-prefab, Vegas)
 - `Assets/_Project/City/Prefabs/Vegas/Bld_city_94169.prefab` (city-building-prefab, Vegas)
-- … 2234 more
+- … 2239 more
 
 ## Broken GUID references
 
@@ -538,7 +538,7 @@ Project YAML refs whose GUID has no Assets .meta: **0**
 
 - None. Building prefabs, kits, homes, landmarks, and city cells resolve against project .meta GUIDs.
 
-Unity package shader/script GUIDs with no Assets .meta: **19** unique, **256** files/lines. These are URP/Cinemachine/package assets, not missing project files.
+Unity package shader/script GUIDs with no Assets .meta: **19** unique, **304** files/lines. These are URP/Cinemachine/package assets, not missing project files.
 - `0b2db86121404754db890f4c8dfe81b2` e.g. `Assets/_Project/City/Lighting/City_DayProfile.asset`
 - `172515602e62fb746b5d573b38a5fe58` e.g. `Assets/_Project/Environment/Block01_Environment.unity`
 - `221518ef91623a7438a71fef23660601` e.g. `Assets/_Project/City/Lighting/City_DayProfile.asset`
@@ -572,8 +572,8 @@ Duplicate GUIDs: **0**
 
 ## Naming inconsistencies
 
-- 170 Vegas interior assets still live under Interiors/LA or use the LA_ prefix.
-- Interior kit prefixes are mixed: 96 LA_* kits and 72 LV_Sig_* kits.
+- 205 Vegas interior assets still live under Interiors/LA or use the LA_ prefix.
+- Interior kit prefixes are mixed: 126 LA_* kits and 72 LV_Sig_* kits.
 - Downtown buildings exist in both City/Prefabs/Fremont (113) and City/Prefabs/Vegas (3624).
 - Ring 1 sector folders are inconsistent: s01/Buildings, s02, s03, s04/Prefabs, s05/Buildings, s06, s07, s08, s09, s10
 
@@ -603,8 +603,8 @@ LA-legacy catalogued assets: **113**. With no Vegas scene/home use: **107**.
 ## Shared registry conflicts
 
 Registry copies identical: **True**
-- `Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset` exists=True guid_refs=85 missing=0
-- `Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset` exists=True guid_refs=85 missing=0
+- `Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset` exists=True guid_refs=100 missing=0
+- `Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset` exists=True guid_refs=100 missing=0
 Unregistered interior kit assets: **0**
 
 LAInteriorCategory values:
@@ -646,7 +646,6 @@ Assets/_Project/Scripts/ is owned by Kota. This audit only records mentions.
 - Assets/_Project/Scripts/Core/GameSettingsBootstrap.cs: Block01_Play
 - Assets/_Project/Scripts/Core/CityPlayFlow.cs: Block01_Play, Vegas_R00
 - Assets/_Project/Scripts/Core/GameFlow.cs: Block01_Play, Vegas_R00
-- Assets/_Project/Scripts/Player/LocalPlayerViewGuard.cs: Block01_Play
 - Assets/_Project/Scripts/PelicanMeals/PelicanMealsInstaller.cs: Block01_Play
 - Assets/_Project/Scripts/Casino/CasinoRuntimeBootstrap.cs: Block01_Play
 - Assets/_Project/Scripts/Editor/GabagoolInteriorBuilder.cs: Building_01, Building_02, Building_03, Building_04, Block01_Play
@@ -658,8 +657,9 @@ Assets/_Project/Scripts/ is owned by Kota. This audit only records mentions.
 
 ## Open PRs that still touch building folders
 
-- PR #81 LA landmarks Set B is open and held; do not merge from this audit.
-- PR #82 interior lighting/QA, #84 ambience, and #85 nightlife still write Interiors/LA.
+- PR #81 LA landmarks Set B was closed without merge. Vegas Set B landed in PR #89 under Landmarks/Vegas/SetB.
+- PR #82 interior lighting/QA is still open and writes Interiors/LA.
+- PR #91 Vegas freeway network is open; keep freeway work out of a building-folder move.
 
 ## Safe fixes applied in this PR
 

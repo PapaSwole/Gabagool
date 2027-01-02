@@ -1,12 +1,12 @@
 {
-  "generated_at": "2027-01-02T04:17:44Z",
-  "git_head": "d56e250cf56d3ee83b902c67c2fe1e6a95a2f9f3",
+  "generated_at": "2027-01-02T04:18:59Z",
+  "git_head": "ad8881a1afd482508cc2a07eb37ea68927533c84",
   "summary": {
-    "total": 8312,
+    "total": 8439,
     "by_type": {
-      "building-catalog-data": 9,
-      "building-material": 188,
-      "building-mesh": 409,
+      "building-catalog-data": 11,
+      "building-material": 227,
+      "building-mesh": 445,
       "building-related-prefab": 1,
       "building-wrapper": 5,
       "casino-data": 1,
@@ -15,15 +15,15 @@
       "city-building-prefab": 5237,
       "city-cell": 2087,
       "city-district-scene": 4,
-      "city-layout-data": 22,
+      "city-layout-data": 31,
       "facade-material-source": 42,
       "home-definition": 13,
       "home-prefab": 13,
-      "interior-kit-asset": 84,
-      "interior-kit-prefab": 88,
+      "interior-kit-asset": 99,
+      "interior-kit-prefab": 108,
       "interior-registry": 2,
       "landmark-mesh-asset": 18,
-      "landmark-prefab": 6,
+      "landmark-prefab": 12,
       "legacy-block01-building": 4,
       "legacy-scene": 2,
       "rooftop-mesh": 12,
@@ -34,31 +34,33 @@
     "by_district": {
       "Arts District": 3283,
       "Block01-legacy": 18,
-      "Downtown/Fremont": 949,
+      "Downtown/Fremont": 969,
       "LA-legacy": 99,
-      "Strip": 2711,
-      "citywide": 1200,
-      "suburbs": 52
+      "Strip": 2785,
+      "citywide": 1226,
+      "suburbs": 59
     },
     "by_city": {
       "LA-legacy": 113,
-      "Vegas": 8199
+      "Vegas": 8326
     },
     "by_type_district": {
       "building-catalog-data | Downtown/Fremont": 1,
       "building-catalog-data | LA-legacy": 2,
-      "building-catalog-data | Strip": 2,
-      "building-catalog-data | citywide": 2,
+      "building-catalog-data | Strip": 3,
+      "building-catalog-data | citywide": 3,
       "building-catalog-data | suburbs": 2,
       "building-material | Arts District": 3,
       "building-material | Block01-legacy": 8,
       "building-material | Downtown/Fremont": 13,
       "building-material | LA-legacy": 19,
-      "building-material | citywide": 125,
+      "building-material | Strip": 28,
+      "building-material | citywide": 136,
       "building-material | suburbs": 20,
-      "building-mesh | Downtown/Fremont": 347,
+      "building-mesh | Downtown/Fremont": 359,
       "building-mesh | LA-legacy": 42,
-      "building-mesh | suburbs": 20,
+      "building-mesh | Strip": 18,
+      "building-mesh | suburbs": 26,
       "building-related-prefab | Downtown/Fremont": 1,
       "building-wrapper | citywide": 5,
       "casino-data | citywide": 1,
@@ -74,7 +76,7 @@
       "city-district-scene | Arts District": 1,
       "city-district-scene | Downtown/Fremont": 2,
       "city-district-scene | Strip": 1,
-      "city-layout-data | citywide": 22,
+      "city-layout-data | citywide": 31,
       "facade-material-source | citywide": 42,
       "home-definition | Downtown/Fremont": 2,
       "home-definition | LA-legacy": 6,
@@ -82,16 +84,19 @@
       "home-prefab | Downtown/Fremont": 2,
       "home-prefab | LA-legacy": 6,
       "home-prefab | suburbs": 5,
-      "interior-kit-asset | Downtown/Fremont": 12,
-      "interior-kit-asset | Strip": 24,
+      "interior-kit-asset | Downtown/Fremont": 15,
+      "interior-kit-asset | Strip": 36,
       "interior-kit-asset | citywide": 48,
       "interior-kit-prefab | Block01-legacy": 4,
-      "interior-kit-prefab | Downtown/Fremont": 12,
-      "interior-kit-prefab | Strip": 24,
-      "interior-kit-prefab | citywide": 48,
+      "interior-kit-prefab | Downtown/Fremont": 15,
+      "interior-kit-prefab | Strip": 36,
+      "interior-kit-prefab | citywide": 53,
       "interior-registry | citywide": 2,
       "landmark-mesh-asset | LA-legacy": 18,
+      "landmark-prefab | Downtown/Fremont": 2,
       "landmark-prefab | LA-legacy": 6,
+      "landmark-prefab | Strip": 3,
+      "landmark-prefab | suburbs": 1,
       "legacy-block01-building | Block01-legacy": 4,
       "legacy-scene | Block01-legacy": 2,
       "rooftop-mesh | citywide": 12,
@@ -102,13 +107,14 @@
     }
   },
   "open_prs": {
-    "held": [
+    "held_or_closed": [
       81
     ],
     "in_flight_interiors": [
-      82,
-      84,
-      85
+      82
+    ],
+    "other_open": [
+      91
     ]
   },
   "assets": [
@@ -181,9 +187,13 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_L_B.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_M_B.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs"
+        "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab"
       ],
-      "used_by_count": 5
+      "used_by_count": 9
     },
     {
       "path": "Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Glass_Curtain.mat",
@@ -197,9 +207,17 @@
         "Assets/_Project/Art/FabioPbrWeathered/Resources/FabioPbrWeatheredLibrary.asset",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_L_B.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab"
+        "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
       ],
-      "used_by_count": 4
+      "used_by_count": 12
     },
     {
       "path": "Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Roof_Weathered.mat",
@@ -314,6 +332,7 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_M_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_M_A.prefab",
@@ -321,7 +340,7 @@
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_S_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_S_B.prefab"
       ],
-      "used_by_count": 11
+      "used_by_count": 12
     },
     {
       "path": "Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Terracotta.mat",
@@ -377,11 +396,16 @@
         "Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Terracotta.mat",
         "Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Tile_Barrel.mat",
         "Assets/_Project/City/Materials/M_City_Asphalt.mat",
-        "Tools/CityPipeline/fabio_bot_20_validate_cc0.py",
-        "Tools/CityPipeline/fabio_pbr_weathered/generate_library.py",
-        "Tools/CityPipeline/validate_weathering.py"
+        "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_Brick.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_BrushedMetal.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_Concrete.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_Plaster.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_Brick.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_BrushedMetal.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_Concrete.mat",
+        "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_Plaster.mat"
       ],
-      "used_by_count": 19
+      "used_by_count": 27
     },
     {
       "path": "Assets/_Project/Art/FabioPbrWeathered/Textures/AluminumBrushed_Albedo.jpg",
@@ -2021,6 +2045,15 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_M_B.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_B.prefab",
@@ -2029,18 +2062,9 @@
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_M_A.prefab"
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_B.prefab"
       ],
-      "used_by_count": 30
+      "used_by_count": 39
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Door_1.fbx",
@@ -2050,8 +2074,24 @@
       "city": "Vegas",
       "source_pr": "",
       "owner": "",
-      "used_by": [],
-      "used_by_count": 0
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 15
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Door_Double.fbx",
@@ -2061,8 +2101,24 @@
       "city": "Vegas",
       "source_pr": "",
       "owner": "",
-      "used_by": [],
-      "used_by_count": 0
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 15
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Kitchen_Cabinet1.fbx",
@@ -2149,25 +2205,25 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_B.prefab"
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab"
       ],
-      "used_by_count": 91
+      "used_by_count": 106
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Shelf_1.fbx",
@@ -2178,6 +2234,15 @@
       "source_pr": "",
       "owner": "",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_L_A.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_L_B.prefab",
@@ -2192,7 +2257,7 @@
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_B.prefab"
       ],
-      "used_by_count": 13
+      "used_by_count": 22
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Shelf_Large.fbx",
@@ -2220,6 +2285,21 @@
       "source_pr": "",
       "owner": "",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
@@ -2228,16 +2308,9 @@
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_A.prefab"
       ],
-      "used_by_count": 16
+      "used_by_count": 31
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Table_RoundSmall.fbx",
@@ -2290,6 +2363,12 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_M_B.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
@@ -2299,7 +2378,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 14
+      "used_by_count": 20
     },
     {
       "path": "Assets/_Project/Art/ThirdParty/Quaternius_UltimateHouseInterior/FBX/Window_Large1.fbx",
@@ -2534,6 +2613,7 @@
         "Assets/_Project/City/Data/vegas_manifest.json",
         "Assets/_Project/City/Editor/CityRoadBuildingValidator.cs",
         "Assets/_Project/City/Editor/VegasCityValidator.cs",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/perf_stage.py",
         "Tools/CityPipeline/fabio_bot_15_downtown/build.py",
         "Tools/CityPipeline/fabio_bot_15_downtown/validate.py",
         "Tools/CityPipeline/vegas/build_ring.py",
@@ -2542,7 +2622,7 @@
         "Tools/CityPipeline/vegas/validate_road_buildings.py",
         "Tools/CityPipeline/vegas/validate_spawn.py"
       ],
-      "used_by_count": 11
+      "used_by_count": 12
     },
     {
       "path": "Assets/_Project/City/Data/ring01/s01_layout.json",
@@ -2686,10 +2766,11 @@
       "used_by": [
         "Assets/_Project/City/Data/vegas_manifest.json",
         "Assets/_Project/City/Editor/CityRoadBuildingValidator.cs",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/perf_stage.py",
         "Tools/CityPipeline/vegas/overlap.py",
         "Tools/CityPipeline/vegas/validate_road_buildings.py"
       ],
-      "used_by_count": 4
+      "used_by_count": 5
     },
     {
       "path": "Assets/_Project/City/Data/ring02/gap_layout.json",
@@ -2767,6 +2848,116 @@
         "Tools/CityPipeline/vegas/helpers/ring02_west.py"
       ],
       "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/day_night_presets.json",
+      "guid": "157c0c2f009d79bb2635cad01ffc49fb",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/light_budget.json",
+      "guid": "644d7ab6ccbb2138319072b78fa70c2b",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/lod_impostor_manifest.json",
+      "guid": "8b43e81674d5d0f075f448a203c83ba3",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/memory_budget_report.json",
+      "guid": "e197929f0a69f7da19f9e33efeaec48d",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/FOR_COORDINATOR.md",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/mesh_combine_manifest.json",
+      "guid": "e546e77c247460cd0caba20e0cdebb66",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/occlusion_setup.json",
+      "guid": "dee2cb5246dde6594f04ac2b7e369f21",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/probe_layout.json",
+      "guid": "b2a31af7901ddb41d199c2a3be5761ee",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [
+        "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+        "Assets/_Project/City/Vegas/Lighting/Pipeline/run_stage.py"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/City/Data/vegas/lighting/vegas_lighting_config.json",
+      "guid": "9fed8e0eff6ed17d5e7c6315e534a4bc",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [],
+      "used_by_count": 0
     },
     {
       "path": "Assets/_Project/City/Data/vegas_manifest.json",
@@ -3903,7 +4094,7 @@
         "Assets/_Project/City/Prefabs/Fremont/Bld_way_1093169256.prefab",
         "Assets/_Project/City/Prefabs/Fremont/Bld_way_1231124449.prefab"
       ],
-      "used_by_count": 5220
+      "used_by_count": 5221
     },
     {
       "path": "Assets/_Project/City/Materials/M_City_Lamp.mat",
@@ -4011,7 +4202,7 @@
         "Assets/_Project/City/Fremont/Cells/Fremont_Cell_0_2.unity",
         "Assets/_Project/City/Fremont/Cells/Fremont_Cell_1_-1.unity"
       ],
-      "used_by_count": 156
+      "used_by_count": 160
     },
     {
       "path": "Assets/_Project/City/Materials/M_City_Neon.mat",
@@ -4047,7 +4238,7 @@
         "Assets/_Project/City/Fremont/Cells/Fremont_Cell_2_1.unity",
         "Assets/_Project/City/Fremont/Cells/Fremont_Cell_3_0.unity"
       ],
-      "used_by_count": 122
+      "used_by_count": 129
     },
     {
       "path": "Assets/_Project/City/Materials/M_City_PaintedMetal.mat",
@@ -55820,6 +56011,61 @@
       "used_by_count": 2
     },
     {
+      "path": "Assets/_Project/City/Vegas/Lighting/Materials/M_Vegas_DaySky.mat",
+      "guid": "8cb6899b54df4f81c35bae3050cb6f7f",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/City/Vegas/Lighting/Materials/M_Vegas_GoldenSky.mat",
+      "guid": "25f9c8e86e81f7fb4909da485f7b094a",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/City/Vegas/Lighting/Materials/M_Vegas_NightSky.mat",
+      "guid": "050f05dd39f3d6c4351b53aa042b33fb",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/City/Vegas/Lighting/Resources/VegasLighting/lod_impostor_manifest.json",
+      "guid": "7ceccb96e0ae1753611241c58c980165",
+      "type": "building-catalog-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/City/Vegas/Lighting/Resources/VegasLighting/probe_layout.json",
+      "guid": "3de5a8ed5274e62d30290c5865147712",
+      "type": "city-layout-data",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "",
+      "owner": "",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
       "path": "Assets/_Project/City/Vegas/Vegas_R00/Cells/Vegas_R00_Cell_-1_-1.unity",
       "guid": "a660775c1d79d297031538b9ff368ef9",
       "type": "city-cell",
@@ -103988,6 +104234,149 @@
       "used_by_count": 3
     },
     {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Fixtures/LAInterior_AmbienceFixture_M.prefab",
+      "guid": "b96dcfb0572ad4410d344ebb77267570",
+      "type": "interior-kit-prefab",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_Brick.mat",
+      "guid": "acf3c3192889a857684e70c53d328c06",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_BrushedMetal.mat",
+      "guid": "5b9f706b2e0deba37912c07231c0efc4",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_Concrete.mat",
+      "guid": "3e40c5949121ca2b03692bc973408513",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Materials/M_LA_Amb_Plaster.mat",
+      "guid": "39ea251c18bc5595634b3a154d11f49b",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_CeilingFan.prefab",
+      "guid": "2c7d98352fc3ffda9739db0570256e11",
+      "type": "interior-kit-prefab",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_NeonFlicker.prefab",
+      "guid": "802684aa328e68f9e5f2721bf73e025a",
+      "type": "interior-kit-prefab",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_Register.prefab",
+      "guid": "41acdfb311e42e16481f232f3e5b1216",
+      "type": "interior-kit-prefab",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_StaffPoint.prefab",
+      "guid": "d15a1eeac7cfd0929e7ff4f87168236b",
+      "type": "interior-kit-prefab",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_Brick.mat",
+      "guid": "216ec883a2dd533a040abc7001653b99",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_BrushedMetal.mat",
+      "guid": "155f46d43e3cc5b39fd1013b30a007ef",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_Concrete.mat",
+      "guid": "0a66007a9bb584f843736d0acbf7411e",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Ambience/Resources/LAInteriorAmbience/M_LA_Amb_Plaster.mat",
+      "guid": "b30134f5f2775ff6cbe61e84a5dabaf8",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "84",
+      "owner": "Fabio-LA-int-7",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
       "path": "Assets/_Project/Interiors/LA/Bank/Kits/LA_Bank_L_A.asset",
       "guid": "2424c0f482ac461f0c3145ae91deab8a",
       "type": "interior-kit-asset",
@@ -104174,6 +104563,671 @@
       "owner": "Fabio-LA-int-1",
       "used_by": [
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_L_Fremont.asset",
+      "guid": "059d2b28eaf8783d098441f99d4142e2",
+      "type": "interior-kit-asset",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_L_Lounge.asset",
+      "guid": "fa6f86521d80e5a610c60c4c9e55d822",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_L_Sports.asset",
+      "guid": "3b4a1e36e2f498d403d6552a97cdc6ab",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_M_Fremont.asset",
+      "guid": "563607e1f519fce2069e41bb2a376e29",
+      "type": "interior-kit-asset",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_M_Lounge.asset",
+      "guid": "7eaecfc84fb8417dc3ad2949b19b1674",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_M_Sports.asset",
+      "guid": "58e5442cd7fa1b090b1fb0ff22b44ad9",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_S_Fremont.asset",
+      "guid": "9198557acfe4528cfac1abc307d3ab4b",
+      "type": "interior-kit-asset",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_S_Lounge.asset",
+      "guid": "4fc77f77caee855a1697947e6f8f765f",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_S_Sports.asset",
+      "guid": "a8b4b5ef2df2f8dcaee5effa6bb332bc",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_L_Mega.asset",
+      "guid": "047d85a60d68205582c33fd051c75f08",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_L_Strip.asset",
+      "guid": "13009674570a753ccb726b5249096fed",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_M_Mega.asset",
+      "guid": "3176343ca7bcf63c9958c07bc72d1692",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_M_Strip.asset",
+      "guid": "9f09888f6622fbc243ed7728a5234482",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_S_Mega.asset",
+      "guid": "8a8209b9d8d72af68e5e7e830be010b2",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_S_Strip.asset",
+      "guid": "aa0a121a3125bdde8cd4ad22bccc0154",
+      "type": "interior-kit-asset",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_CanopyLed.mat",
+      "guid": "a71c0e11b2d34f56a7890abcde100006",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab"
+      ],
+      "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Dance_Hollywood.mat",
+      "guid": "a71c0e11b2d34f56a7890abcde100002",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab"
+      ],
+      "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Dance_Sunset.mat",
+      "guid": "a71c0e11b2d34f56a7890abcde100001",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_Brick.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200003",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab"
+      ],
+      "used_by_count": 6
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_Ceiling.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200007",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 12
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_ClayWall.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200002",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab"
+      ],
+      "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_Concrete.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200005",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 6
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_Metal.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200006",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab"
+      ],
+      "used_by_count": 9
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_Millwork.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200008",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 15
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_Plaster.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200001",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 6
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Pbr_TileFloor.mat",
+      "guid": "b71c0e11b2d34f56a7890abcde200004",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab"
+      ],
+      "used_by_count": 9
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_PoolFelt.mat",
+      "guid": "a71c0e11b2d34f56a7890abcde100004",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab"
+      ],
+      "used_by_count": 9
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_PoolWater.mat",
+      "guid": "a71c0e11b2d34f56a7890abcde100005",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Materials/M_Nightlife_Rope.mat",
+      "guid": "a71c0e11b2d34f56a7890abcde100003",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab"
+      ],
+      "used_by_count": 6
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+      "guid": "c57ec81ce995dd7c039375f70fd3f8c8",
+      "type": "interior-kit-prefab",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_L_Fremont.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+      "guid": "5187861d23abdf46c992f7db42edcb3e",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_L_Lounge.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+      "guid": "395b6d3955a141fafe27e1fc2ba7cbf8",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_L_Sports.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+      "guid": "fd7dcfae744efd6c6e41cf2b74e7e62b",
+      "type": "interior-kit-prefab",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_M_Fremont.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+      "guid": "a3b88ddb226d75152b163865c9a83cdf",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_M_Lounge.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+      "guid": "9b3ae0a779340c821ad4c345c216f366",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_M_Sports.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+      "guid": "71c8d1a5445f0796d55f99621981b6da",
+      "type": "interior-kit-prefab",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_S_Fremont.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+      "guid": "6a07a3bfaed9404d7c8c2f047739995c",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_S_Lounge.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+      "guid": "3bb4db7531d6cc017500c2aa47f27ee7",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Bar_S_Sports.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+      "guid": "796e0d743a8c9eef4f1809576f5212e8",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_L_Mega.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+      "guid": "f85b40a6f75204024c7b6eff41c52d86",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_L_Strip.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+      "guid": "bd0cab0f5b5b38d9a81a85939f91aa13",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_M_Mega.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+      "guid": "97140dab9d4880f7712d547de2070259",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_M_Strip.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+      "guid": "161f736dc9a4d0b0ddf24bf0ab6f2549",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_S_Mega.asset"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
+      "guid": "7ad794171f042ad2ce1a0d3de4e3c752",
+      "type": "interior-kit-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "85",
+      "owner": "Fabio-LA-int-2",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Kits/LA_Nightclub_S_Strip.asset"
       ],
       "used_by_count": 1
     },
@@ -106701,6 +107755,22 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_L_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_M_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_S_B.prefab",
@@ -106708,12 +107778,9 @@
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_A.prefab"
       ],
-      "used_by_count": 11
+      "used_by_count": 27
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Casino_BarTop.mat",
@@ -106724,10 +107791,20 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 2
+      "used_by_count": 12
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Casino_CageBars.mat",
@@ -106754,6 +107831,7 @@
       "used_by": [
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_L_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_L_B.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_A.prefab",
         "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Editor/LAVegasSignatureInteriorBuilder.cs",
@@ -106766,7 +107844,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 13
+      "used_by_count": 14
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Casino_Chip.mat",
@@ -106829,6 +107907,7 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_Register.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_L_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_L_B.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_M_A.prefab",
@@ -106836,25 +107915,24 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Editor/LAVegasSignatureInteriorBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_M_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_XL_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_XL_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_M_B.prefab"
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_S_A.prefab"
       ],
-      "used_by_count": 34
+      "used_by_count": 45
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Casino_SlotBody.mat",
@@ -106865,10 +107943,11 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_Register.prefab",
         "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 2
+      "used_by_count": 3
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Casino_SlotScreen.mat",
@@ -106893,6 +107972,7 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Editor/LAVegasSignatureInteriorBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_B.prefab",
@@ -106909,7 +107989,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 15
+      "used_by_count": 16
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Casino_Wood.mat",
@@ -106927,6 +108007,7 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_B.prefab",
@@ -106942,10 +108023,9 @@
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_S_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_L_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Souvenir_L_A.prefab"
+        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_S_B.prefab"
       ],
-      "used_by_count": 62
+      "used_by_count": 63
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Ceiling.mat",
@@ -106963,6 +108043,7 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
@@ -106978,10 +108059,9 @@
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_S_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_B.prefab"
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_A.prefab"
       ],
-      "used_by_count": 92
+      "used_by_count": 93
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Chrome.mat",
@@ -106992,7 +108072,19 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_CeilingFan.prefab",
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_Register.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
@@ -107003,21 +108095,9 @@
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_S_A.prefab"
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_A.prefab"
       ],
-      "used_by_count": 39
+      "used_by_count": 51
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Diner_Booth.mat",
@@ -107028,6 +108108,16 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
@@ -107041,14 +108131,9 @@
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_L_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_M_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_XL_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_XL_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_A.prefab"
       ],
-      "used_by_count": 19
+      "used_by_count": 29
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Diner_Cream.mat",
@@ -107095,6 +108180,8 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Editor/LAInteriorAmbienceBuilder.cs",
+        "Assets/_Project/Interiors/LA/Ambience/Fixtures/LAInterior_AmbienceFixture_M.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
@@ -107115,7 +108202,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 19
+      "used_by_count": 21
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Diner_Tile_Black.mat",
@@ -107207,6 +108294,7 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Editor/LAVegasSignatureInteriorBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_B.prefab",
@@ -107223,7 +108311,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 15
+      "used_by_count": 16
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Lounge_BarTop.mat",
@@ -107234,6 +108322,10 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_A.prefab",
@@ -107243,7 +108335,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 8
+      "used_by_count": 12
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Lounge_Curtain.mat",
@@ -107268,67 +108360,7 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
-      ],
-      "used_by_count": 8
-    },
-    {
-      "path": "Assets/_Project/Interiors/Materials/M_Lounge_Glass.mat",
-      "guid": "a654fc618bf3cb548a28d0b0b2deaac5",
-      "type": "building-material",
-      "district": "citywide",
-      "city": "Vegas",
-      "source_pr": "40",
-      "owner": "Fabio-bot-10",
-      "used_by": [
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
-      ],
-      "used_by_count": 8
-    },
-    {
-      "path": "Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat",
-      "guid": "d93b3379345fdd54791b19eca03d4669",
-      "type": "building-material",
-      "district": "citywide",
-      "city": "Vegas",
-      "source_pr": "40",
-      "owner": "Fabio-bot-10",
-      "used_by": [
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
-      ],
-      "used_by_count": 8
-    },
-    {
-      "path": "Assets/_Project/Interiors/Materials/M_Lounge_Stage.mat",
-      "guid": "60132f79224eff14da7a175d1a2060be",
-      "type": "building-material",
-      "district": "citywide",
-      "city": "Vegas",
-      "source_pr": "40",
-      "owner": "Fabio-bot-10",
-      "used_by": [
-        "Assets/_Project/Interiors/LA/Vegas/Editor/LAVegasSignatureInteriorBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_A.prefab",
@@ -107339,6 +108371,87 @@
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
       "used_by_count": 9
+    },
+    {
+      "path": "Assets/_Project/Interiors/Materials/M_Lounge_Glass.mat",
+      "guid": "a654fc618bf3cb548a28d0b0b2deaac5",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "40",
+      "owner": "Fabio-bot-10",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_B.prefab",
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_A.prefab",
+        "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_B.prefab",
+        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
+        "Assets/_Project/Scenes/Block01_Play.unity"
+      ],
+      "used_by_count": 10
+    },
+    {
+      "path": "Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat",
+      "guid": "d93b3379345fdd54791b19eca03d4669",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "40",
+      "owner": "Fabio-bot-10",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_NeonFlicker.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_A.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_B.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_A.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_B.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_A.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_B.prefab",
+        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
+        "Assets/_Project/Scenes/Block01_Play.unity"
+      ],
+      "used_by_count": 16
+    },
+    {
+      "path": "Assets/_Project/Interiors/Materials/M_Lounge_Stage.mat",
+      "guid": "60132f79224eff14da7a175d1a2060be",
+      "type": "building-material",
+      "district": "citywide",
+      "city": "Vegas",
+      "source_pr": "40",
+      "owner": "Fabio-bot-10",
+      "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Editor/LAVegasSignatureInteriorBuilder.cs",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_A.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_L_B.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_A.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_M_B.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_A.prefab",
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_showroom_S_B.prefab",
+        "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
+        "Assets/_Project/Scenes/Block01_Play.unity"
+      ],
+      "used_by_count": 19
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Lounge_Velvet.mat",
@@ -107356,6 +108469,13 @@
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_A.prefab",
         "Assets/_Project/Interiors/LA/Bank/Prefabs/LA_Bank_S_B.prefab",
         "Assets/_Project/Interiors/LA/Editor/LAInteriorKitFactory.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_B.prefab",
@@ -107365,16 +108485,9 @@
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_L_A.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_M_A.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Boutique_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_chapel_M_B.prefab"
+        "Assets/_Project/Interiors/LA/Syndicate/Prefabs/LA_Syndicate_L_A.prefab"
       ],
-      "used_by_count": 34
+      "used_by_count": 41
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Lounge_Wall.mat",
@@ -107385,10 +108498,13 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Editor/LAInteriorAmbienceBuilder.cs",
+        "Assets/_Project/Interiors/LA/Ambience/Fixtures/LAInterior_AmbienceFixture_M.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
         "Assets/_Project/Interiors/Prefabs/Interior_Building_02.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 2
+      "used_by_count": 5
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_MenuBoard.mat",
@@ -107440,6 +108556,13 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Strip.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Strip.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_B.prefab",
@@ -107456,13 +108579,9 @@
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_L_B.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_B.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_M_B.prefab"
       ],
-      "used_by_count": 21
+      "used_by_count": 28
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Neon_Gold.mat",
@@ -107473,6 +108592,16 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Lounge.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Steakhouse_M_A.prefab",
@@ -107486,19 +108615,9 @@
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Souvenir_L_A.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Souvenir_M_A.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Souvenir_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_S_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_S_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_casino_XL_A.prefab"
+        "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_buffet_L_A.prefab"
       ],
-      "used_by_count": 45
+      "used_by_count": 55
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Neon_Green.mat",
@@ -107509,6 +108628,10 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Sports.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Sports.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_L_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_M_B.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_S_B.prefab",
@@ -107518,7 +108641,7 @@
         "Assets/_Project/Interiors/Prefabs/Interior_Building_03.prefab",
         "Assets/_Project/Scenes/Block01_Play.unity"
       ],
-      "used_by_count": 8
+      "used_by_count": 12
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Neon_Red.mat",
@@ -107529,6 +108652,13 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Nightlife/Editor/LANightlifeKitBuilder.cs",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_L_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_M_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Bar_S_Fremont.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_L_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_M_Mega.prefab",
+        "Assets/_Project/Interiors/LA/Nightlife/Prefabs/LA_Nightclub_S_Mega.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_M_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_S_A.prefab",
@@ -107545,10 +108675,9 @@
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_A.prefab",
         "Assets/_Project/Interiors/LA/Vegas/Prefabs/LV_Sig_fremont_bar_S_B.prefab",
         "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
-        "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab",
-        "Assets/_Project/Scenes/Block01_Play.unity"
+        "Assets/_Project/Interiors/Prefabs/Interior_Building_04.prefab"
       ],
-      "used_by_count": 18
+      "used_by_count": 25
     },
     {
       "path": "Assets/_Project/Interiors/Materials/M_Pawn_CaseFrame.mat",
@@ -107816,6 +108945,8 @@
       "source_pr": "40",
       "owner": "Fabio-bot-10",
       "used_by": [
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_CeilingFan.prefab",
+        "Assets/_Project/Interiors/LA/Ambience/Prefabs/LAInterior_NeonFlicker.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Editor/LARestaurantRetailKitBuilder.cs",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_A.prefab",
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_Diner_L_B.prefab",
@@ -107837,11 +108968,9 @@
         "Assets/_Project/Interiors/LA/Restaurant/Prefabs/LA_Restaurant_TacoBurger_S_B.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_L_A.prefab",
         "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_L_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_M_A.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_M_B.prefab",
-        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_S_A.prefab"
+        "Assets/_Project/Interiors/LA/Retail/Prefabs/LA_Retail_Convenience_M_A.prefab"
       ],
-      "used_by_count": 33
+      "used_by_count": 35
     },
     {
       "path": "Assets/_Project/Interiors/Prefabs/Interior_Building_01.prefab",
@@ -108550,6 +109679,734 @@
       "used_by_count": 1
     },
     {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_Atlas.mat",
+      "guid": "9399fb056510025f59d6958ac059a62e",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_Beam.mat",
+      "guid": "17101b6d4f3f131c7cc8a5eee6ce878e",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_Glass.mat",
+      "guid": "b2168fd350d0ab65ce1e5ad53cab141e",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 6
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_Neon.mat",
+      "guid": "ae779811d15b08a88abd171866a03e1e",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 6
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_concrete.mat",
+      "guid": "1b06ffbe21afc270dcdaadb9543b60e9",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 4
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_dark.mat",
+      "guid": "d706327104e2426bb9231c447f6107b3",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_gold.mat",
+      "guid": "a84cf83b5b0f587abdd1d18d6445bdd6",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 5
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_grass.mat",
+      "guid": "a4a746e3bdce12dcb80d7ec938e63fa1",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_ground.mat",
+      "guid": "6527bba7bffdd50c7f19b8597e07fcd1",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_luxor_glass.mat",
+      "guid": "3ae68a3d6723146335fabb57cc83f0a4",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_marble.mat",
+      "guid": "273690390548d1b9e2fa73c418ac4d40",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_metal.mat",
+      "guid": "322a1341f9a0c3000168cac06cceac72",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 4
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_plates.mat",
+      "guid": "f6defb27bdd85db12a275f1d5c6968ca",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Materials/M_Vegas_SetB_sand.mat",
+      "guid": "4bb84194806b0827cd3fcfdfacb62ba7",
+      "type": "building-material",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 3
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_AllegiantStadium_LOD0.mtl",
+      "guid": "a3ff8b1df234b2081a7b682efae83e01",
+      "type": "building-mesh",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_AllegiantStadium_LOD0.obj",
+      "guid": "94f60240b4458cd06a86b3188291640d",
+      "type": "building-mesh",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_AllegiantStadium_LOD1.mtl",
+      "guid": "7d6c835f3d5b03df320da0b4a88f9da2",
+      "type": "building-mesh",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_AllegiantStadium_LOD1.obj",
+      "guid": "8a998733a18a94ed1f9aac20fd65b6d9",
+      "type": "building-mesh",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_AllegiantStadium_LOD2.mtl",
+      "guid": "6ec13003bf4c9c4d622cd41a9b799ea9",
+      "type": "building-mesh",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_AllegiantStadium_LOD2.obj",
+      "guid": "931b4e308b1b4956e780c7e797c5d0df",
+      "type": "building-mesh",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_CaesarsFrontage_LOD0.mtl",
+      "guid": "51af6e7fa70971e553eafd736d12d9f9",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_CaesarsFrontage_LOD0.obj",
+      "guid": "b1923e800592712d3a3b977e5a0700a5",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_CaesarsFrontage_LOD1.mtl",
+      "guid": "e074f9b6fa847745c2e3976e7916b760",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_CaesarsFrontage_LOD1.obj",
+      "guid": "67a73e7c090602d0a2d58c8f38aec583",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_CaesarsFrontage_LOD2.mtl",
+      "guid": "c3c6a5a9d82ff186d5ceec91a58b01eb",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_CaesarsFrontage_LOD2.obj",
+      "guid": "934cd9b7783a887c936e1ccc628ed94d",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_FremontCanopy_LOD0.mtl",
+      "guid": "fb50993e28d0d9931d07bbe801a1e72e",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_FremontCanopy_LOD0.obj",
+      "guid": "3c7c79c044eb4599716ff901a5ff2031",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_FremontCanopy_LOD1.mtl",
+      "guid": "8fe0542dd171b594034bf2a7b43cec47",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_FremontCanopy_LOD1.obj",
+      "guid": "728b1fbb66f1eb0b6e4a443b7a6cafe3",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_FremontCanopy_LOD2.mtl",
+      "guid": "aa21b63ab68fd53d8693ae4ca07f74d0",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_FremontCanopy_LOD2.obj",
+      "guid": "9ad68b040ccff16469828d5edbdcb27b",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_Luxor_LOD0.mtl",
+      "guid": "f839edd1797682ff43e095269b2e9ba8",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_Luxor_LOD0.obj",
+      "guid": "85568cd14e069d274275b0f5784b7d75",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_Luxor_LOD1.mtl",
+      "guid": "ae409e3d0bf51a2b6e41f3d6e7020fa4",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_Luxor_LOD1.obj",
+      "guid": "3a74490f8d3cb293e59c3ed39b177349",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_Luxor_LOD2.mtl",
+      "guid": "7e36bf6ccd2490087f8ebe98e6521050",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_Luxor_LOD2.obj",
+      "guid": "9012bae3e2d29bff5efb735bcbe76a61",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NeonMuseum_LOD0.mtl",
+      "guid": "f8def3c914862143fd6ed277a5dd86c2",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NeonMuseum_LOD0.obj",
+      "guid": "c0d8f635bf9dabbff5bc77af2dff4325",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NeonMuseum_LOD1.mtl",
+      "guid": "86f6214459d95b877aae67f30ccb77be",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NeonMuseum_LOD1.obj",
+      "guid": "fa9e277211138dcaf84311eefe88a713",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NeonMuseum_LOD2.mtl",
+      "guid": "f61a72f5111fa045f35083d0cc0b57ee",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NeonMuseum_LOD2.obj",
+      "guid": "150d963faea3124156aaa9474a83cba5",
+      "type": "building-mesh",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NewYorkNewYork_LOD0.mtl",
+      "guid": "f7e90d4d4870dfed4319cbc3d861756d",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NewYorkNewYork_LOD0.obj",
+      "guid": "08c373e6774b45d55ebdafc00577ebdc",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NewYorkNewYork_LOD1.mtl",
+      "guid": "27a343b930bcbdc5d9c6d9c3b371d240",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NewYorkNewYork_LOD1.obj",
+      "guid": "c97a3bc9733abc592131e318c3042a86",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NewYorkNewYork_LOD2.mtl",
+      "guid": "9172982a95a1661f40aaeb1a40df8ccd",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Meshes/VG_NewYorkNewYork_LOD2.obj",
+      "guid": "a2271674aa5c05d965989e441edbf01b",
+      "type": "building-mesh",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab"
+      ],
+      "used_by_count": 1
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+      "guid": "8404fb2c12a055cbcaa1993f40bf32ba",
+      "type": "landmark-prefab",
+      "district": "suburbs",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Editor/VegasSetBPlacement.cs",
+        "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+      "guid": "7d79c9be3bbd2a59263b1c23c2e8d036",
+      "type": "landmark-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Editor/VegasSetBPlacement.cs",
+        "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+      "guid": "1e29918a1a9ddb96f6daa55d021c07b8",
+      "type": "landmark-prefab",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Editor/VegasSetBPlacement.cs",
+        "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+      "guid": "5a72a0d8d2ba1b580fa142b6bfeeb2d2",
+      "type": "landmark-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Editor/VegasSetBPlacement.cs",
+        "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+      "guid": "ba2e5cf05e0a713f6c9100755c0f81bd",
+      "type": "landmark-prefab",
+      "district": "Downtown/Fremont",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Editor/VegasSetBPlacement.cs",
+        "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab",
+      "guid": "31d7b4a369d6df5f167336e4431af7c9",
+      "type": "landmark-prefab",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [
+        "Assets/_Project/Landmarks/Vegas/SetB/Editor/VegasSetBPlacement.cs",
+        "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+      ],
+      "used_by_count": 2
+    },
+    {
+      "path": "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json",
+      "guid": "4e20c0005a2ffa08c8490b073393af69",
+      "type": "building-catalog-data",
+      "district": "Strip",
+      "city": "Vegas",
+      "source_pr": "89",
+      "owner": "MeatYourMaker",
+      "used_by": [],
+      "used_by_count": 0
+    },
+    {
       "path": "Assets/_Project/Prefabs/SlotMachine.prefab",
       "guid": "ba5f445fab7caa44c839afe68e3daef9",
       "type": "casino-prop",
@@ -108598,7 +110455,7 @@
   ],
   "audit": {
     "duplicate_filename_groups": 1296,
-    "orphan_count": 2354,
+    "orphan_count": 2359,
     "broken_ref_count": 0,
     "package_ref_guid_count": 19,
     "missing_meta_count": 0,

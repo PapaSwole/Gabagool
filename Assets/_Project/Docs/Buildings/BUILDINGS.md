@@ -1,17 +1,17 @@
 # Gabagool building catalog
 
-Human index of building content on `main` after PRs #86 and #87. The machine-readable inventory is [`building_catalog.json`](building_catalog.json). Re-run `python3 tools/validate_buildings.py` to refresh the JSON and [`AUDIT_REPORT.md`](AUDIT_REPORT.md).
+Human index of building content on `main` after PRs #84, #85, #89, and #90. The machine-readable inventory is [`building_catalog.json`](building_catalog.json). Re-run `python3 tools/validate_buildings.py` to refresh the JSON and [`AUDIT_REPORT.md`](AUDIT_REPORT.md).
 
 The playable map is Las Vegas, 1:1 across the valley. Several folders still use LA names because that was the previous city brief. Those kits are Vegas content unless this catalog marks them **LA-legacy**.
 
-This PR does not move or rename anything. Open work that still writes building folders:
+This PR does not move or rename anything. Open work that still writes nearby folders:
 
 | PR | Status | Touches |
 | --- | --- | --- |
-| #81 LA landmarks Set B | Open, held, do not merge | `Landmarks/LA/SetB/` |
 | #82 Interior lighting + QA | Open | `Interiors/LA/Lighting/`, `Interiors/LA/QA/` |
-| #84 Interior staff + ambience | Open | `Interiors/LA/Ambience/` |
-| #85 Nightclub + bar interiors | Open | `Interiors/LA/Nightlife/`, both registries |
+| #91 Vegas freeway network | Open | valley roads; keep out of a building-folder move |
+
+PR #81 LA landmarks Set B was closed without merge. Vegas landmarks Set B landed in PR #89 under `Landmarks/Vegas/SetB/`.
 
 `Assets/_Project/Scripts/` is Kota-owned. `Block01_Play.unity` is frozen for this pass.
 
@@ -25,6 +25,7 @@ This PR does not move or rename anything. Open work that still writes building f
 | Older Fremont district still in `city_manifest.json` | `City/Fremont/` + `City/Prefabs/Fremont/` |
 | Enterable business interiors | `Interiors/LA/` (Vegas kits) |
 | Buyable homes | `Homes/Vegas/SetA/` |
+| Vegas landmark heroes | `Landmarks/Vegas/SetB/` |
 | LA leftover homes / landmarks | `Homes/LA/`, `Landmarks/LA/SetA/` |
 | Block01 greybox shops | `Environment/Prefabs/Building_01`–`04` |
 | Storefront art wrappers | `Art/Prefabs/Storefront/` |
@@ -32,36 +33,36 @@ This PR does not move or rename anything. Open work that still writes building f
 
 ## Counts on current main
 
-Catalogued building-related assets: **8312**.
+Catalogued building-related assets: **8439**.
 
 | Type | Count |
 | --- | ---: |
 | City building prefabs | 5237 |
 | Streamed city cells | 2087 |
-| Building meshes | 409 |
-| Building materials | 188 |
-| Interior kit prefabs | 88 |
-| Interior kit assets | 84 |
+| Building meshes | 445 |
+| Building materials | 227 |
+| Interior kit prefabs | 108 |
+| Interior kit assets | 99 |
 | Third-party building meshes | 44 |
 | Facade material sources | 42 |
-| City layout JSON | 22 |
+| City layout JSON | 31 |
 | Home prefabs / definitions | 13 / 13 |
 | Storefront facades / parts | 9 / 10 |
-| Landmark prefabs | 6 |
+| Landmark prefabs | 12 |
 | Block01 building prefabs | 4 |
 | District scenes | 4 |
 
 | District tag | Count | What it covers |
 | --- | ---: | --- |
 | Arts District | 3283 | Ring 1 cells, Ring 1 building prefabs, Ring 1 sector copies |
-| Strip | 2711 | Ring 2 north Strip cells and buildings, Strip signature interiors |
-| citywide | 1200 | Unused Vegas library prefabs, shared materials, bank/restaurant/retail kits, storefronts |
-| Downtown/Fremont | 949 | Ring 0, Fremont district, downtown deco catalog, Fremont bar / pawn kits, ranch homes |
+| Strip | 2785 | Ring 2 north Strip cells and buildings, Strip signature interiors, Strip landmarks |
+| citywide | 1226 | Unused Vegas library prefabs, shared materials, bank/restaurant/retail kits, storefronts |
+| Downtown/Fremont | 969 | Ring 0, Fremont district, downtown deco catalog, Fremont bar / pawn kits, ranch homes, Fremont landmarks |
 | LA-legacy | 99 | LA homes, LA landmarks Set A, related meshes |
-| suburbs | 52 | Vegas homes Set A plus Summerlin / Henderson assets |
+| suburbs | 59 | Vegas homes Set A plus Allegiant Stadium |
 | Block01-legacy | 18 | Greybox block, old interiors, play scenes |
 
-City tags: **8199 Vegas**, **113 LA-legacy**.
+City tags: **8326 Vegas**, **113 LA-legacy**.
 
 ## Generated city
 
@@ -135,7 +136,7 @@ Residential Spanish Colonial / mid-century dressing on OSM houses: PR #57, Fabio
 
 Snap contract: `LAStorefrontInteriorSlot` + `LAInteriorRegistry` + `LAInteriorSnapper`. Door opening 2.4 × 2.8 m. Type names stay `LA*` even though the kits are Vegas. City cells on main do **not** yet drop `LAStorefrontInteriorSlot` on storefronts, so kits are registered and unused by the streamed map.
 
-Both registry copies currently match: `Interiors/LA/Core/LAInteriorRegistry.asset` and `Interiors/LA/Core/Resources/LAInteriorRegistry.asset` (85 GUID refs, 84 kits + script).
+Both registry copies currently match: `Interiors/LA/Core/LAInteriorRegistry.asset` and `Interiors/LA/Core/Resources/LAInteriorRegistry.asset` (100 GUID refs, 99 kits + script).
 
 `LAInteriorCategory` on main already includes Casino through PawnShop (`0`–`13`). Office, Warehouse, and SupplyHub have enum values and no kits yet.
 
@@ -149,8 +150,8 @@ Both registry copies currently match: `Interiors/LA/Core/LAInteriorRegistry.asse
 | `Restaurant/` | #83 | Fabio-LA-int-3 | 18 (Diner, Steakhouse, TacoBurger) | citywide |
 | `Retail/` | #83 | Fabio-LA-int-3 | 18 (Boutique, Convenience, Souvenir) | citywide |
 | `Vegas/` | #87 | Fabio-LA-int-6 | 36 `LV_Sig_*` casino, showroom, buffet, chapel, pawn, Fremont bar | Strip, except pawn / Fremont bar → Downtown/Fremont |
-
-Nightclub and Bar kits are **not on main**. PR #85 adds them under `Interiors/LA/Nightlife/`.
+| `Nightlife/` | #85 | Fabio-LA-int-2 | 15 nightclub / bar kits | Strip, except Fremont bars → Downtown/Fremont |
+| `Ambience/` | #84 | Fabio-LA-int-7 | staff points, fans, neon flicker, register props | citywide |
 
 ### Older Block01 interiors
 
@@ -160,7 +161,7 @@ Nightclub and Bar kits are **not on main**. PR #85 adds them under `Interiors/LA
 
 | Set | PR | Owner | Prefabs | District | Vegas map use |
 | --- | --- | --- | --- | --- | --- |
-| Vegas Set A | #86 | MeatYourMaker | Summerlin A/B/C, Henderson A/B, Ranch A/B | suburbs, ranch → Downtown/Huntridge | Catalogued, not placed in city cells |
+| Vegas Set A | #86, georef #90 | MeatYourMaker | Summerlin A/B/C, Henderson A/B, Ranch A/B | suburbs, ranch → Downtown/Huntridge | Catalogued against the Fremont origin, not placed in city cells |
 | LA Set A | #79 | MeatYourMaker | Spanish A/B, Craftsman A/B, MidCentury A/B | LA-legacy | Catalogued for the old LA georef. Not placed in Vegas cells |
 
 Vegas homes reuse `Homes/LA/Core` markers and interior culling (`LaHomeInteriorCuller`, `LaHomeEntryMarker`, `LaHomeLotMarker`). Do not archive `Homes/LA/Core` while Vegas homes still reference those scripts.
@@ -172,9 +173,10 @@ Vegas homes reuse `Homes/LA/Core` markers and interior culling (`LaHomeInteriorC
 | Set | PR | Status | Prefabs | City |
 | --- | --- | --- | --- | --- |
 | LA Set A | #80 | Merged | Hollywood Sign, Griffith Observatory, Capitol Records, Walt Disney Concert Hall, US Bank Tower, Crypto.com Arena | LA-legacy, LA lat/lon |
-| LA Set B | #81 | Open, held | Santa Monica Pier, LAX Theme Building, Dodger Stadium, Coliseum, Venice, Rodeo Drive | Not on main |
+| LA Set B | #81 | Closed, not merged | Santa Monica Pier, LAX, Dodger Stadium, Coliseum, Venice, Rodeo Drive | Not on main |
+| Vegas Set B | #89 | Merged | Allegiant Stadium, Caesars frontage, Fremont canopy, Luxor, Neon Museum, New York-New York | Vegas |
 
-No Vegas landmark hero set is on main. LA Set A prefabs are referenced only by their own manifest and editor tools.
+LA Set A prefabs are referenced only by their own manifest and editor tools. Vegas Set B prefabs are referenced by their Set B manifest and tools.
 
 ## Casino
 
@@ -202,9 +204,10 @@ Treat as LA-legacy (archive candidates after a dedicated cleanup PR):
 
 Treat as Vegas content that only has an LA path or type name:
 
-- `Interiors/LA/**` kits, registries, and `LAStorefrontInteriorSlot`
+- `Interiors/LA/**` kits, registries, nightlife, ambience, and `LAStorefrontInteriorSlot`
 - `Homes/LA/Core/` (shared with Vegas homes)
 - `Homes/Vegas/SetA/`
+- `Landmarks/Vegas/SetB/`
 
 ## Where usage actually happens
 

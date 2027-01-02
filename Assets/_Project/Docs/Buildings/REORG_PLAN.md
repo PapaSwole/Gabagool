@@ -4,11 +4,11 @@ Proposal only. **Do not execute these moves in the catalog PR.** GUID references
 
 Wait until all of these have landed or been closed:
 
-1. PR #81 LA landmarks Set B (held; do not merge as-is)
-2. PR #82 interior lighting + QA
-3. PR #84 interior ambience
-4. PR #85 nightclub + bar kits
-5. Any other in-flight interior squad still writing `Assets/_Project/Interiors/LA/`
+1. PR #82 interior lighting + QA (still open; writes `Interiors/LA`)
+2. PR #91 Vegas freeway network (still open; valley roads, not buildings, but do not collide)
+3. Any other in-flight interior squad still writing `Assets/_Project/Interiors/LA/`
+
+Already settled on current main: #81 LA landmarks Set B closed without merge; #84 ambience, #85 nightlife, #89 Vegas landmarks Set B, and #90 Vegas home georef have landed.
 
 Then do the reorg in the order below. One concern per PR. Re-run `python3 tools/validate_buildings.py` after each PR.
 
@@ -62,7 +62,7 @@ A folder rename `Interiors/LA` → `Interiors/Vegas` is safe only after the type
 
 ### Step 0 — freeze
 
-Land or close #81, #82, #84, #85. Rebase this catalog if those PRs add kits. Do not start moves while those branches still write `Interiors/LA` or `Landmarks/LA`.
+Land or close #82. Keep #91 freeway work out of building folders. Re-run this catalog after #82 lands. Do not start moves while that branch still writes `Interiors/LA`.
 
 ### Step 1 — archive unused Ring 1 sector copies
 
@@ -139,7 +139,7 @@ Update Vegas home generators that import `Homes/LA/Houses/generate_house_assets.
 | Old path | New path | Action |
 | --- | --- | --- |
 | `Assets/_Project/Landmarks/LA/SetA/` | `Assets/_Project/Buildings/Archive/LA/LandmarksSetA/` | Archive. LA lat/lon, unused on Vegas. |
-| `Assets/_Project/Landmarks/LA/SetB/` | `Assets/_Project/Buildings/Archive/LA/LandmarksSetB/` | Only if #81 lands and is not converted to Vegas landmarks. |
+| `Assets/_Project/Landmarks/Vegas/SetB/` | `Assets/_Project/Buildings/Landmarks/Vegas/SetB/` | Keep. Current Vegas heroes. |
 
 Do not place LA landmarks on the Vegas georef. A Vegas landmark set should be a new folder under `Buildings/Landmarks/Vegas/`.
 
@@ -181,7 +181,8 @@ Leave `City/Runtime` streaming, lighting, and Kota loaders unless those owners j
 | `Interiors/LA` | `Buildings/Interiors/Vegas` | Only after open interior PRs land, type names stay `LA*`, Resources registry name stays `LAInteriorRegistry` |
 | `Homes/LA/Core` | `Buildings/Homes/Shared` | Yes, after Vegas home scripts and generators are updated in the same PR |
 | `Homes/LA/Houses` | archive | Yes, unused on Vegas |
-| `Landmarks/LA` | archive | Yes for Set A; wait on #81 for Set B |
+| `Landmarks/LA` | archive | Yes for Set A. #81 never landed. |
+| `Landmarks/Vegas/SetB` | `Buildings/Landmarks/Vegas/SetB` | Yes, after #82 if no landmark PR is open |
 | `LA_Bank_*` / `LA_Retail_*` prefab prefixes | `LV_*` | Optional later. Prefab renames are safe if `.meta` GUID stays. Do not rename in the same PR as the folder move. |
 | `LAInteriorCategory` | keep | Enum append-only. Do not reorder. |
 
@@ -190,7 +191,7 @@ Leave `City/Runtime` streaming, lighting, and Kota loaders unless those owners j
 **Archive, do not delete, in the first cleanup:**
 
 - LA homes Set A
-- LA landmarks Set A (and Set B if it lands)
+- LA landmarks Set A
 - Fremont library and Fremont cells
 - Unused Ring 1 sector copies
 - Unused Vegas library prefabs
