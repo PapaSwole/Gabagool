@@ -61,3 +61,7 @@ Reused in-repo art (no new third-party downloads):
 New nightlife materials under `Interiors/LA/Nightlife/Materials` are original URP Lit colors (dance floor, dayclub pool water, velvet rope, sports-bar felt). No new CC0 downloads.
 
 Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-repo CC0 maps (Poly Haven painted plaster, clay plaster, brick, terracotta tile, brushed concrete; ambientCG Metal009 and Plaster007). Those packed maps are 1K in this repository. No new downloads.
+
+## Ambience (Fabio-LA-int-7)
+
+Staff and patron bodies reuse the existing Quaternius character catalog, wardrobe pack, and face animation. Interior beds, register one-shots, slot jingles, and chip clatter reuse `Audio/Resources/GabagoolVegasAudio` and `GabagoolAudio`. Voice barks reuse the character voice synth. Fan, neon housing, and register dressing use CC0 ambientCG `Metal009` / `Plaster007` / `Concrete034` and Poly Haven `brick_wall_001` through `M_LA_Amb_*` weathered PBR materials. No new third-party packs were added.
