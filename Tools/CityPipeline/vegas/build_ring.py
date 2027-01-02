@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 from classify import classify, parody_name, parse_height, road_width, sidewalk_width
@@ -326,6 +327,13 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
             continue
         deduped.append(b)
     buildings = sorted(deduped, key=lambda b: b["id"])
+
+    # Fabio-bot-16: tag off-core commercial strip malls without changing gameplay archetype.
+    _strip_dir = Path(__file__).resolve().parents[1] / "fabio_bot_16"
+    if str(_strip_dir) not in sys.path:
+        sys.path.insert(0, str(_strip_dir))
+    from select_commercial_strip import tag_buildings as tag_commercial_strip_buildings
+    tag_commercial_strip_buildings(buildings, roads)
 
     node_lookup = {e["id"]: e for e in osm["elements"] if e["type"] == "node"}
     for way in ways.values():
