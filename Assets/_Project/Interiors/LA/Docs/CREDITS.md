@@ -65,3 +65,21 @@ Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-r
 ## Ambience (Fabio-LA-int-7)
 
 Staff and patron bodies reuse the existing Quaternius character catalog, wardrobe pack, and face animation. Interior beds, register one-shots, slot jingles, and chip clatter reuse `Audio/Resources/GabagoolVegasAudio` and `GabagoolAudio`. Voice barks reuse the character voice synth. Fan, neon housing, and register dressing use CC0 ambientCG `Metal009` / `Plaster007` / `Concrete034` and Poly Haven `brick_wall_001` through `M_LA_Amb_*` weathered PBR materials. No new third-party packs were added.
+
+## Fabio-LA-int-6 Vegas PBR quality pass
+
+Additional CC0 photoscanned materials from ambientCG (https://ambientcg.com), 2K JPG, used under `Interiors/LA/Vegas/Textures`:
+
+| Asset | Use |
+| --- | --- |
+| Carpet016 | showroom carpet |
+| Marble012 | casino and chapel floors |
+| WoodFloor051 | pawn and Fremont bar floors |
+| Wood062 | millwork, trim, counters |
+| Fabric051 | showroom seating |
+| Leather024 | booths and casino seating accents |
+| Tiles074 | buffet floors |
+| Metal032 | cage, racks, hardware |
+| PaintedPlaster017 | walls, ceilings, soffits |
+
+Packed masks store metalness, AO, and smoothness. Wear overlay `T_Vegas_WearDecal.jpg` is derived from the Carpet016 AO map.
