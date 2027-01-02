@@ -11,7 +11,7 @@ On each storefront **door anchor**:
 3. Set `availableFootprint` to the interior box the shell can hold, in metres: `x` = width, `y` = height, `z` = depth.
 4. Set `seed` from the building id so the same storefront always picks the same variant.
 
-At `Start`, the slot calls `LAInteriorRegistry.Pick` then `LAInteriorSnapper.Snap`. Kits are plain instantiated prefabs. There is no Addressables load and no additive scene streaming. The full map is already in memory behind the loading screen.
+At `Start`, the slot calls `LAInteriorRegistry.Pick` then `LAInteriorSnapper.Snap`, then `LAInteriorLookRandomizer.Apply(seed)` so each storefront gets one of three look sets plus seeded clutter. Kits are plain instantiated prefabs. There is no Addressables load and no additive scene streaming. The full map is already in memory behind the loading screen.
 
 Assign `slot.registry` to `Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset` when you can. If the field is empty, the slot uses `LAInteriorRegistry.Active`, then `Resources.Load("LAInteriorRegistry")` (copy under `Core/Resources/`).
 
@@ -51,6 +51,12 @@ Every kit root has `LAInteriorOwnershipHook` with category, default lease/day, p
 ## Registry for other interior squads
 
 Append your `LAInteriorKit` assets to `Core/LAInteriorRegistry.asset` **and** `Core/Resources/LAInteriorRegistry.asset` (same kit list). Do not duplicate Core types.
+
+## Quality pass
+
+Bank and Syndicate kits use CC0 photoscan PBR (`Gabagool/Weathered PBR`, `_Cc0Blend = 1`), practical emissive fixtures, a reflection probe, and a light-probe group. The front 3–4 m is dressed for the street view: window signage faces out, and syndicate back-of-house sits behind the partition. Each kit carries `LookSet_0..2` and a `WindowCard` with `Gabagool/LA Window Card` parallax for distant LODs. City bloom already lives on the Vegas volumes, so emissive signs pick it up without a Scripts change.
+
+Preview renders: `Docs/Renders/bank_interior_m.jpg`, `bank_street_glass.jpg`, `syndicate_interior_m.jpg`, `syndicate_street_glass.jpg`.
 
 ## Editor
 

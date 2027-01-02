@@ -14,6 +14,8 @@ All third-party art reused here is already in the Gabagool project and is CC0 / 
 | City interior material (`City/Materials/M_City_Interior`) | CC0-derived | Available shared interior fallback |
 | ambientCG / Poly Haven textures already in `Art/ThirdParty` and `Art/CC0` | CC0 | Source maps for the weathered PBR materials above |
 
+| CC0 pack (`Art/CC0`) | CC0 | Photoscan albedo/normal/mask for bank marble, plaster, metal and syndicate clay, tile, concrete |
+
 Quaternius: https://quaternius.com — CC0  
 Kenney: https://kenney.nl — CC0  
 ambientCG: https://ambientcg.com — CC0  
