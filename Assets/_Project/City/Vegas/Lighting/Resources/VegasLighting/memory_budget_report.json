@@ -1,0 +1,76 @@
+{
+  "loadMode": "upFront",
+  "streaming": false,
+  "georeference": {
+    "configSource": "Tools/CityPipeline/vegas/config.json",
+    "georefSource": null,
+    "originLat": 36.17005,
+    "originLon": -115.14155,
+    "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "projection": "WGS84 local tangent plane, east = +X meters, north = +Z meters, up = +Y",
+    "mode": "tangent",
+    "south": 36.0,
+    "west": -115.38,
+    "north": 36.34,
+    "east": -115.02,
+    "cellSizeMeters": 128,
+    "stripFallback": {
+      "lat": 36.1147,
+      "lon": -115.1728,
+      "world": {
+        "x": -2811.5537887785326,
+        "z": -6141.755339554879
+      }
+    },
+    "metersPerDegreeAtOrigin": {
+      "lat": 110962.15608951056,
+      "lon": 89969.72124091304
+    }
+  },
+  "committed": {
+    "cells": 2044,
+    "buildings": 9113,
+    "sceneYamlMB": 1063.95,
+    "sceneRenderers": 316992
+  },
+  "valleyEstimate": {
+    "widthMeters": 32389.1,
+    "depthMeters": 37727.1,
+    "cells": 74930,
+    "buildings": 334069,
+    "lod0Tris": 837690939
+  },
+  "measuredBudget": {
+    "trianglesDrawnTypical": 3893679,
+    "trianglesResidentAllLods": 32137488,
+    "drawCallsTypical": 2310,
+    "residentMemoryGB": 0.93
+  },
+  "fullValleyBudget": {
+    "trianglesDrawnTypical": 4477730,
+    "drawCallsTypical": 2490,
+    "residentMemoryGB": 1.903,
+    "rawCellSceneMemoryGBIfUncombined": 20.95,
+    "representation": "512 m region combines, shared facade kits, GPU instancing, LOD0-2 plus impostors"
+  },
+  "limits": {
+    "drawCalls": 4000,
+    "triangles": 25000000,
+    "residentMemoryGB": 6.0
+  },
+  "withinBudgetCommitted": true,
+  "withinBudgetFullValley": true,
+  "memoryBreakdownMB": {
+    "scenePacked": 372.38,
+    "meshes": 102.36,
+    "texturesShared": 180.0,
+    "hdri": 28.0,
+    "reflectionProbes": 57.0
+  },
+  "notes": [
+    "Full valley loads up front. Runtime cell streaming stays off.",
+    "LOD0 is hero quality up close. Far cells draw combined LOD2 plus impostors.",
+    "Shared CC0 atlases and GPU instancing keep texture memory flat as the valley grows.",
+    "Editor occlusion bake and Unity Memory Profiler captures still need an in-editor pass."
+  ]
+}

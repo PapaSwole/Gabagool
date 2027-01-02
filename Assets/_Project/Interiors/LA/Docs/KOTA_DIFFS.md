@@ -70,3 +70,47 @@ If a snapped interior sits inside an existing `BusinessProperty` volume, copy `h
 ## 4. NPC doors
 
 NavMesh bake should treat kit floors as walkable and leave the 2.4 × 2.8 openings unblocked. Door sockets are the query points for enter/exit links. Hidden syndicate doors stay closed to ambient shoppers; only players / syndicate NPCs path through `DoorSocket_Hidden`.
+
+## 5. Fabio-LA-int-3 Vegas restaurant + retail
+
+Restaurant and retail kit roots carry `LAInteriorOwnershipHook` with `category` `Restaurant` or `Retail`, `mapMarkers = ["B"]`, and default prices:
+
+| Kit | Lease / day | Purchase |
+| --- | --- | --- |
+| Restaurant S / M / L | 160 / 310 / 540 | 72000 / 155000 / 310000 |
+| Retail S / M / L | 140 / 280 / 490 | 64000 / 138000 / 275000 |
+
+Wire E-interact lease/buy through `NotifyLeased` / `NotifyPurchased` the same way as section 2. Persist `businessId` (kit prefab name, e.g. `LA_Restaurant_Diner_S_A`). Restaurant kits expose `DoorSocket_Back` as the kitchen door; retail kits expose `DoorSocket_Back` as the stockroom door. Do not bind F7 or F9.
+
+## 6. Fabio-LA-int-6 Vegas signature kits
+
+New categories appended to `LAInteriorCategory`: `Casino`, `Showroom`, `Buffet`, `WeddingChapel`, `PawnShop`. Fremont-style bars use existing `Bar`.
+
+Casino resort floors carry extra `LAInteriorOwnershipHook` children (`Slot_Bar`, `Slot_Shop`, and on L/XL `Slot_Restaurant`) so Kota can lease those inner businesses separately from the casino floor hook on the kit root.
+
+Pawn kits expose `DoorSocket_Hidden` into the syndicate backroom. Keep that door closed to ambient shoppers.
+
+Lease / purchase stays on E. Do not bind F7 or F9.
+
+| Kit | Category | Marker | Notes |
+| --- | --- | --- | --- |
+| Casino M / L / XL | Casino | B | XL footprint 36 × 48 m; kit size stays L because Core `LAInteriorSize` has no XL |
+| Showroom S / M / L | Showroom | N | L is double-height |
+| Buffet S / M / L | Buffet | B | |
+| Wedding chapel S / M / L | WeddingChapel | B | |
+| Pawn S / M / L | PawnShop | ! | Hidden backroom door |
+| Fremont bar S / M / L | Bar | N | Interior canopy neon |
+
+## 7. Fabio-LA-int-2 — Vegas nightclub + bar
+
+Every nightlife kit root carries `LAInteriorOwnershipHook`. Map marker `N`.
+
+| Field | Nightclub S / M / L | Bar S / M / L |
+| --- | --- | --- |
+| `category` | `Nightclub` | `Bar` |
+| `leasePerDay` | 220 / 410 / 860 | 140 / 260 / 490 |
+| `purchasePrice` | 32000 / 68000 / 145000 | 20000 / 42000 / 90000 |
+| `leasable` / `purchasable` | true / true | true / true |
+| `businessId` | `LA_Nightclub_{S\|M\|L}_{Strip\|Mega}` | `LA_Bar_{S\|M\|L}_{Fremont\|Lounge\|Sports}` |
+
+Same E-key lease/purchase path as section 2. Nightlife kits do not reference `BusinessProperty`, `CompanyEconomyManager`, or NGO types. Casino floors, showrooms, chapels, and pawn shops are out of this squad's scope.
