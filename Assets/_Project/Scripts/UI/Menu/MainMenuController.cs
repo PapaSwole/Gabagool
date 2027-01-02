@@ -23,6 +23,7 @@ namespace Gabagool.UI
         private Button _hostSteamButton;
         private Button _joinSteamButton;
         private bool _busy;
+        internal bool IsBusy => _busy;
 
         private void Awake()
         {
