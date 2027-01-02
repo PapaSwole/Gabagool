@@ -147,6 +147,23 @@ public class CityStartLoader : MonoBehaviour
                 SceneManager.UnloadSceneAsync(scene);
                 Debug.Log("[CityStartLoader] Unloaded overlapping held district scene " + scene.name);
             }
+
+            bool cityVisible = false;
+            for (int j = 0; j < SceneManager.sceneCount; j++)
+            {
+                Scene other = SceneManager.GetSceneAt(j);
+                if (other.IsValid() && other.isLoaded && (other.name == "City_Bootstrap" || other.name.StartsWith("Vegas_R")))
+                {
+                    cityVisible = true;
+                    break;
+                }
+            }
+
+            if (cityVisible && scene.name == "Block01_Play")
+            {
+                SceneManager.UnloadSceneAsync(scene);
+                Debug.Log("[CityStartLoader] Unloaded Block01_Play so it cannot sit on top of the 1:1 city.");
+            }
         }
     }
 

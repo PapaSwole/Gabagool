@@ -39,8 +39,6 @@ public static class CityStreamingCatalogBuilder
         if (File.Exists(VegasManifestPath))
             AddVegasRings(File.ReadAllText(VegasManifestPath), districts);
         AddRing01(districts);
-        if (File.Exists(CityManifestPath))
-            AddFremont(File.ReadAllText(CityManifestPath), districts);
         DiscoverDiskCells(districts);
 
         int cells = 0;
@@ -164,9 +162,7 @@ public static class CityStreamingCatalogBuilder
     static void DiscoverDiskCells(List<CityStreamingDistrict> districts)
     {
         var vegasRx = new Regex(@"^Vegas_R(\d+)_Cell_(-?\d+)_(-?\d+)$");
-        var fremontRx = new Regex(@"^Fremont_Cell_(-?\d+)_(-?\d+)$");
         DiscoverFolder(districts, "Assets/_Project/City/Vegas", vegasRx, true);
-        DiscoverFolder(districts, "Assets/_Project/City/Fremont/Cells", fremontRx, false);
     }
 
     static void DiscoverFolder(List<CityStreamingDistrict> districts, string folder, Regex regex, bool vegas)

@@ -350,8 +350,7 @@ public static class CityPerformanceSetup
     {
         string[] roots =
         {
-            "Assets/_Project/City/Vegas",
-            "Assets/_Project/City/Fremont"
+            "Assets/_Project/City/Vegas"
         };
         for (int r = 0; r < roots.Length; r++)
         {
