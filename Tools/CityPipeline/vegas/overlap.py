@@ -131,6 +131,14 @@ def _area_road(road: dict, pts: list[tuple[float, float]]) -> bool:
 
 
 def road_polygons(layout: dict) -> tuple[list[Polygon], list[Polygon]]:
+    if layout.get("roadNetwork") == "global-deduped-v1":
+        try:
+            from road_network import road_polygons_from_network
+            roads, walks = road_polygons_from_network()
+            if roads:
+                return roads, walks
+        except (FileNotFoundError, OSError, ValueError, KeyError):
+            pass
     roads: list[Polygon] = []
     walks: list[Polygon] = []
     for road in layout.get("roads") or []:

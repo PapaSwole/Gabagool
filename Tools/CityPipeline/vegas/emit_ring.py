@@ -325,7 +325,8 @@ def emit_ring(
 
     street_i = walk_i = 0
     fill_i = 0
-    for road in layout["roads"]:
+    # Road surfaces are emitted later from the global clipped network.
+    for road in []:
         pts = road["points"]
         width = float(road["width"])
         sw = float(road.get("sidewalkWidth") or 3.0)
@@ -456,6 +457,12 @@ def emit_ring(
                 scene.add_prefab(dress_root, guid, go, tr, f"{d['kind']}_{d['id']}", (d["x"], 0.0, d["z"]), d.get("yawDeg") or 0.0)
         rel = f"Assets/_Project/City/Vegas/{cap}/Cells/{cap}_Cell_{cx}_{cz}.unity"
         write_scene(rel, scene.dump())
+        try:
+            from road_network import get_network
+            from emit_roads import emit_cell
+            emit_cell(get_network(fetch=False), ring_id, (cx, cz))
+        except (FileNotFoundError, OSError, RuntimeError) as exc:
+            print(f"road mesh emit skipped for {cap} {cx},{cz}: {exc}", flush=True)
         cell_records.append({
             "x": cx,
             "z": cz,

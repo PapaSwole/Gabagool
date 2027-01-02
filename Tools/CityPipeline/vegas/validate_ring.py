@@ -325,6 +325,25 @@ def validate_ring(
             check(not (disk & ring0), "Ring 2 cells do not overlap Ring 0")
             check(not (disk & ring1), "Ring 2 cells do not overlap Ring 1")
 
+        road_scope = None
+        if cells:
+            road_scope = set(cells)
+        elif fragment and layout_cells:
+            road_scope = {(int(c["x"]), int(c["z"])) for c in layout_cells}
+        roads_marked = bool(layout.get("roadNetwork")) or any(
+            (frag.get("roadNetwork") for frag in (layout.get("fragments") or []))
+        )
+        if roads_marked or road_scope is not None or not fragment:
+            from audit_roads import seam_failures
+            seams = seam_failures(ring_id, road_scope)
+            check(seams.get("overlappingRoadPairs", 0) == 0, f"zero overlapping road segments ({seams.get('overlappingRoadPairs', 0)})")
+            check(seams.get("piecesOutsideCell", 0) == 0, f"zero road pieces crossing cell bounds ({seams.get('piecesOutsideCell', 0)})")
+            check(seams.get("coplanarOverlaps", 0) == 0, f"zero coplanar road overlaps ({seams.get('coplanarOverlaps', 0)})")
+            if road_scope is None:
+                check(seams.get("edgeGaps", 0) == 0, f"zero edge cracks or mismatches ({seams.get('edgeGaps', 0)} gaps, {seams.get('widthMismatches', 0)} width, {seams.get('heightMismatches', 0)} height)")
+                check(seams.get("widthMismatches", 0) == 0, f"zero edge width mismatches ({seams.get('widthMismatches', 0)})")
+                check(seams.get("heightMismatches", 0) == 0, f"zero edge height mismatches ({seams.get('heightMismatches', 0)})")
+
     if scene_path.exists():
         scene = scene_path.read_text()
         if ring_id == "ring00":
