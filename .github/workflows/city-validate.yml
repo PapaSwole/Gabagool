@@ -1,0 +1,57 @@
+name: City validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-city:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependencies
+        run: python3 -m pip install shapely
+      - name: Fetch Vegas branches
+        run: |
+          git fetch origin --prune
+          git fetch origin cursor/la-city-pipeline || true
+      - name: Overlap audit
+        run: python3 Tools/CityPipeline/vegas/audit_overlap.py
+      - name: Roads through buildings
+        run: python3 Tools/CityPipeline/vegas/validate_road_buildings.py --layouts-only
+      - name: Building overlaps (#62)
+        run: python3 Tools/CityPipeline/vegas/validate_overlaps.py
+        continue-on-error: true
+      - name: Spawn plaza
+        run: python3 Tools/CityPipeline/vegas/validate_spawn.py
+      - name: Ring validators
+        run: |
+          python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring00
+          python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01
+          python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring02
+      - name: Vegas QA selftest
+        run: python3 Assets/_Project/City/Vegas/QA/Tools/selftest.py
+      - name: Vegas QA aggregate
+        run: python3 Assets/_Project/City/Vegas/QA/Tools/validate_vegas.py --json-out Assets/_Project/City/Data/vegas/qa/last_run.json
+      - name: Vegas QA branch sweep
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        run: python3 Assets/_Project/City/Vegas/QA/Tools/sweep_branches.py --include-head
+      - name: Write Vegas validation status
+        if: always()
+        run: python3 Assets/_Project/City/Vegas/QA/Tools/write_status.py
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vegas-qa
+          path: |
+            Assets/_Project/City/Data/vegas/qa/
+            Docs/VEGAS_VALIDATION_STATUS.md

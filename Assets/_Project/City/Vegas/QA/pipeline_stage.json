@@ -1,0 +1,20 @@
+{
+  "id": "vegas-qa",
+  "owner": "Ricky-bot-19",
+  "stage": "validate",
+  "command": "python3 Assets/_Project/City/Vegas/QA/pipeline_hook.py --stage validate",
+  "sweep": "python3 Assets/_Project/City/Vegas/QA/pipeline_hook.py --stage all",
+  "writes": [
+    "Assets/_Project/City/Vegas/QA/",
+    "Assets/_Project/City/Data/vegas/qa/",
+    "Docs/VEGAS_VALIDATION_STATUS.md"
+  ],
+  "reads": [
+    "config/cities/vegas.json",
+    "Tools/CityPipeline/city/vegas.json",
+    "Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+    "Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+    "Tools/CityPipeline/vegas/validate_overlaps.py",
+    "Tools/CityPipeline/vegas/validate_road_buildings.py"
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "generatedAt": "2027-01-02T04:05:24.522681+00:00",
+  "root": "/agent/repos/Gabagool",
+  "georef": {
+    "configPath": "Tools/CityPipeline/vegas/config.json",
+    "originLat": 36.17005,
+    "originLon": -115.14155,
+    "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "usedFallback": false,
+    "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+    "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+    "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+  },
+  "summary": {
+    "status": "FAIL",
+    "counts": {
+      "PASS": 6,
+      "WARN": 9,
+      "FAIL": 2,
+      "INFO": 6
+    }
+  },
+  "checks": [
+    {
+      "name": "overlap62",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "overlap62",
+          "message": "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+          "pairs": [
+            [
+              "way_864027291",
+              "ms_ms_023013100.csv_127"
+            ]
+          ]
+        }
+      ],
+      "buildings": 9121
+    },
+    {
+      "name": "road",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "road",
+          "message": "layout roads do not pass through buildings"
+        },
+        {
+          "severity": "INFO",
+          "check": "road",
+          "message": "new vegas layouts have no building+road pairs yet"
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "findings": [
+        {
+          "severity": "INFO",
+          "check": "regions",
+          "message": "loaded 8 land regions from origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V6 and V9 overlap by 121.8 m^2"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V7 and V8 overlap by 61.2 m^2"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
+        }
+      ],
+      "helperClaims": []
+    },
+    {
+      "name": "poi",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "poi",
+          "message": "18/21 POIs/landmarks have nearby placed content; missing 3",
+          "missing": [
+            "vegas.poi.summerlin_homes",
+            "vegas.poi.henderson_homes",
+            "welcome_sign"
+          ]
+        }
+      ],
+      "covered": 18,
+      "total": 21,
+      "missing": [
+        "vegas.poi.summerlin_homes",
+        "vegas.poi.henderson_homes",
+        "welcome_sign"
+      ]
+    },
+    {
+      "name": "doors",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "doors",
+          "message": "5124 doorways keep a 1.5 m x 2.4 m clear zone"
+        },
+        {
+          "severity": "WARN",
+          "check": "doors",
+          "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
+        }
+      ],
+      "enterable": 5124,
+      "blocked": 0,
+      "slots": 0
+    },
+    {
+      "name": "business",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "business",
+          "message": "14 unique stable business ids"
+        }
+      ],
+      "indexCount": 0,
+      "stableCount": 14,
+      "duplicates": 0
+    },
+    {
+      "name": "navmesh",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "navmesh",
+          "message": "80/80 sampled cells contain sidewalks"
+        },
+        {
+          "severity": "WARN",
+          "check": "navmesh",
+          "message": "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step"
+        },
+        {
+          "severity": "INFO",
+          "check": "navmesh",
+          "message": "colliders in sample: box 12079, mesh 0"
+        }
+      ],
+      "cells": 2044,
+      "sampled": 80,
+      "sidewalkScenes": 80,
+      "navSurfaces": 0
+    },
+    {
+      "name": "quality",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "quality",
+          "message": "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime"
+        },
+        {
+          "severity": "FAIL",
+          "check": "quality",
+          "message": "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+        },
+        {
+          "severity": "FAIL",
+          "check": "quality",
+          "message": "1 sampled materials have no albedo map",
+          "sample": [
+            "Mat_Building.mat"
+          ]
+        },
+        {
+          "severity": "INFO",
+          "check": "quality",
+          "message": "1113 material slots on sampled prefabs use instancing-enabled materials"
+        },
+        {
+          "severity": "PASS",
+          "check": "quality",
+          "message": "Fabio weathered PBR library is present"
+        },
+        {
+          "severity": "PASS",
+          "check": "quality",
+          "message": "CC0 pack from #61 is present"
+        }
+      ],
+      "sampledPrefabs": 120,
+      "cubeShells": 120,
+      "lodGroups": 0,
+      "untextured": 1
+    },
+    {
+      "name": "perf",
+      "findings": [
+        {
+          "severity": "INFO",
+          "check": "perf",
+          "message": "cells 2044, prefabs 5788, sampled renderers 7195, unique materials in sample 8, city disk 1437.7 MiB"
+        },
+        {
+          "severity": "INFO",
+          "check": "perf",
+          "message": "sample cube meshes 7186 (~86232 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+        },
+        {
+          "severity": "WARN",
+          "check": "perf",
+          "message": "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+        }
+      ],
+      "cells": 2044,
+      "prefabs": 5788,
+      "sampledRenderers": 7195,
+      "uniqueMaterialsSample": 8,
+      "estimatedSampleTris": 86232,
+      "estimatedDrawCalls": 128682,
+      "cityDiskBytes": 1507516882,
+      "streamingPresent": true,
+      "lodMissing": true
+    }
+  ],
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "overlap62",
+      "message": "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+      "pairs": [
+        [
+          "way_864027291",
+          "ms_ms_023013100.csv_127"
+        ]
+      ]
+    },
+    {
+      "severity": "PASS",
+      "check": "road",
+      "message": "layout roads do not pass through buildings"
+    },
+    {
+      "severity": "INFO",
+      "check": "road",
+      "message": "new vegas layouts have no building+road pairs yet"
+    },
+    {
+      "severity": "INFO",
+      "check": "regions",
+      "message": "loaded 8 land regions from origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V6 and V9 overlap by 121.8 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V7 and V8 overlap by 61.2 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "poi",
+      "message": "18/21 POIs/landmarks have nearby placed content; missing 3",
+      "missing": [
+        "vegas.poi.summerlin_homes",
+        "vegas.poi.henderson_homes",
+        "welcome_sign"
+      ]
+    },
+    {
+      "severity": "PASS",
+      "check": "doors",
+      "message": "5124 doorways keep a 1.5 m x 2.4 m clear zone"
+    },
+    {
+      "severity": "WARN",
+      "check": "doors",
+      "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
+    },
+    {
+      "severity": "PASS",
+      "check": "business",
+      "message": "14 unique stable business ids"
+    },
+    {
+      "severity": "PASS",
+      "check": "navmesh",
+      "message": "80/80 sampled cells contain sidewalks"
+    },
+    {
+      "severity": "WARN",
+      "check": "navmesh",
+      "message": "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step"
+    },
+    {
+      "severity": "INFO",
+      "check": "navmesh",
+      "message": "colliders in sample: box 12079, mesh 0"
+    },
+    {
+      "severity": "WARN",
+      "check": "quality",
+      "message": "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime"
+    },
+    {
+      "severity": "FAIL",
+      "check": "quality",
+      "message": "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+    },
+    {
+      "severity": "FAIL",
+      "check": "quality",
+      "message": "1 sampled materials have no albedo map",
+      "sample": [
+        "Mat_Building.mat"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "check": "quality",
+      "message": "1113 material slots on sampled prefabs use instancing-enabled materials"
+    },
+    {
+      "severity": "PASS",
+      "check": "quality",
+      "message": "Fabio weathered PBR library is present"
+    },
+    {
+      "severity": "PASS",
+      "check": "quality",
+      "message": "CC0 pack from #61 is present"
+    },
+    {
+      "severity": "INFO",
+      "check": "perf",
+      "message": "cells 2044, prefabs 5788, sampled renderers 7195, unique materials in sample 8, city disk 1437.7 MiB"
+    },
+    {
+      "severity": "INFO",
+      "check": "perf",
+      "message": "sample cube meshes 7186 (~86232 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+    },
+    {
+      "severity": "WARN",
+      "check": "perf",
+      "message": "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+    }
+  ]
+}
