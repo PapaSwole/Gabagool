@@ -14,7 +14,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = Path(__file__).resolve().parents[6]
 CACHE = ROOT / "Tools/CityPipeline/.cache/la/r6_westside"
 TMP_CACHE = Path("/tmp/r6_westside_cache")
 USER_AGENT = "GabagoolCityPipeline/1.0 (la r6 westside cache)"
