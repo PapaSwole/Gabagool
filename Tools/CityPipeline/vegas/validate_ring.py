@@ -84,6 +84,47 @@ def _aggregate_ring01() -> dict:
     }
 
 
+def _aggregate_ring02() -> dict:
+    folder = ROOT / "Assets/_Project/City/Data/ring02"
+    fragments = []
+    if folder.exists():
+        for path in sorted(folder.glob("*_layout.json")):
+            fragments.append(json.loads(path.read_text()))
+    buildings, dressing, cells, roads = [], [], [], []
+    seen_b, seen_c, seen_r = set(), set(), set()
+    for frag in fragments:
+        for building in frag.get("buildings") or []:
+            bid = building.get("id")
+            if bid in seen_b:
+                continue
+            seen_b.add(bid)
+            buildings.append(building)
+        dressing.extend(frag.get("dressing") or [])
+        for cell in frag.get("cells") or []:
+            key = (int(cell["x"]), int(cell["z"]))
+            if key in seen_c:
+                continue
+            seen_c.add(key)
+            cells.append(cell)
+        for road in frag.get("roads") or []:
+            key = road.get("id") or json.dumps(road.get("points"), sort_keys=True)
+            if key in seen_r:
+                continue
+            seen_r.add(key)
+            roads.append(road)
+    return {
+        "ringId": "ring02",
+        "doorWidth": 2.4,
+        "doorHeight": 2.8,
+        "cellSizeMeters": 128,
+        "buildings": buildings,
+        "dressing": dressing,
+        "cells": cells,
+        "roads": roads,
+        "fragments": fragments,
+    }
+
+
 def _enterable_prefab_dirs(ring_id: str) -> list[Path]:
     dirs = [ROOT / "Assets/_Project/City/Prefabs/Vegas"]
     if ring_id == "ring01":
@@ -139,8 +180,10 @@ def validate_ring(
         layout = json.loads(default_layout.read_text())
     elif ring_id == "ring01":
         layout = _aggregate_ring01()
+    elif ring_id == "ring02":
+        layout = _aggregate_ring02()
 
-    check(layout is not None, "layout or Ring 1 fragments exist")
+    check(layout is not None, "layout or ring fragments exist")
     check(manifest_path.exists(), "vegas_manifest exists")
     check(scene_path.exists(), "ring district scene exists")
     check((ROOT / "Assets/_Project/City/Fremont/Fremont_District.unity").exists(), "held Fremont district still present")
@@ -272,6 +315,15 @@ def validate_ring(
             check(disk == expected, f"disk cells cover Ring 1 ({len(disk)}/{len(expected)})")
             check(not (listed & ring0), "Ring 1 cells do not overlap Ring 0")
             check(len(listed) == len(layout_cells), "no duplicate Ring 1 cells in fragments")
+        if ring_id == "ring02" and not fragment and not cells:
+            listed = {(int(c["x"]), int(c["z"])) for c in layout_cells}
+            disk = {_scene_cell(p, cap) for p in (cell_folder.glob(f"{cap}_Cell_*.unity") if cell_folder.exists() else [])}
+            ring0 = ring_cell_set("ring00")
+            ring1 = ring_cell_set("ring01")
+            check(len(disk) == 1260, f"disk cells cover Ring 2 ({len(disk)}/1260)")
+            check(listed == disk, f"Ring 2 layouts cover disk cells ({len(listed)}/{len(disk)})")
+            check(not (disk & ring0), "Ring 2 cells do not overlap Ring 0")
+            check(not (disk & ring1), "Ring 2 cells do not overlap Ring 1")
 
     if scene_path.exists():
         scene = scene_path.read_text()
