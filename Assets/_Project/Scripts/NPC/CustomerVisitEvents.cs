@@ -22,13 +22,25 @@ namespace Gabagool.NPC
         /// </summary>
         public static event Action<string> OnCustomerVisit;
 
+        /// <summary>
+        /// Same visit as <see cref="OnCustomerVisit"/>, plus the walker id so
+        /// relationship systems can credit the named NPC who arrived.
+        /// </summary>
+        public static event Action<string, byte> OnCustomerServed;
+
         public static void Raise(string buildingId)
+        {
+            Raise(buildingId, 0);
+        }
+
+        public static void Raise(string buildingId, byte walkerId)
         {
             if (string.IsNullOrEmpty(buildingId))
                 return;
 
             Debug.Log("[Gabagool] OnCustomerVisit buildingId=" + buildingId);
             OnCustomerVisit?.Invoke(buildingId);
+            OnCustomerServed?.Invoke(buildingId, walkerId);
         }
     }
 }

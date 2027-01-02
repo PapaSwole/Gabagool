@@ -187,6 +187,29 @@ namespace Gabagool.NPC
             return false;
         }
 
+        public bool TryGetVisitTargetForBuilding(string buildingId, out Vector3 standPoint)
+        {
+            standPoint = Vector3.zero;
+            if (string.IsNullOrEmpty(buildingId))
+                return false;
+
+            for (int i = 0; i < _buildings.Count; i++)
+            {
+                BuildingVisit building = _buildings[i];
+                if (building.Register == null || building.BuildingId != buildingId)
+                    continue;
+
+                Vector3 customerSide = building.Register.position + building.Register.forward * 0.9f;
+                customerSide.y = building.Register.position.y - 1.05f;
+                if (!Block01NavMeshBaker.Sample(customerSide, out Vector3 sampled, 2.2f))
+                    continue;
+                standPoint = sampled;
+                return true;
+            }
+
+            return false;
+        }
+
         public bool TryGetRegisterLookTarget(string buildingId, out Vector3 lookAt)
         {
             lookAt = Vector3.zero;
