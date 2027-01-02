@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 from classify import classify, parody_name, parse_height, road_width, sidewalk_width
@@ -16,6 +17,7 @@ from ring_cells import cell_of, meters_fit, palms_fit, ring_cell_set
 from spawn_plaza import build_spawn_plaza, default_spawn_from_plaza
 
 ROOT = Path(__file__).resolve().parents[3]
+PIPELINE = Path(__file__).resolve().parents[1]
 ROAD_KEEP = {
     "motorway", "motorway_link", "primary", "primary_link", "secondary", "secondary_link",
     "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
@@ -363,6 +365,13 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
 
     buildings = sorted(buildings, key=lambda b: b["id"])
 
+    # Fabio-bot-16: tag off-core commercial strip malls without changing gameplay archetype.
+    _strip_dir = Path(__file__).resolve().parents[1] / "fabio_bot_16"
+    if str(_strip_dir) not in sys.path:
+        sys.path.insert(0, str(_strip_dir))
+    from select_commercial_strip import tag_buildings as tag_commercial_strip_buildings
+    tag_commercial_strip_buildings(buildings, roads)
+
     node_lookup = {e["id"]: e for e in osm["elements"] if e["type"] == "node"}
     for way in ways.values():
         nodes = way.get("nodes") or []
@@ -512,6 +521,13 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
             mx, mz = (cx + 0.5) * cell, (cz + 0.5) * cell
             if in_ring(mx, mz, ring, proj, allowed) or any(b["cellX"] == cx and b["cellZ"] == cz for b in buildings):
                 kept.append((cx, cz))
+
+    if ring_id == "ring00":
+        import sys
+        if str(PIPELINE) not in sys.path:
+            sys.path.insert(0, str(PIPELINE))
+        from fabio_bot_15_downtown.select import tag_buildings
+        tag_buildings(buildings, ring_id)
 
     counts = {}
     for b in buildings:
