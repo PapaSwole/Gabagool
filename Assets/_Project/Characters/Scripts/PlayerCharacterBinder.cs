@@ -20,8 +20,14 @@ namespace Gabagool.Characters
             var players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
             for (int i = 0; i < players.Length; i++)
             {
-                if (players[i] != null && players[i].GetComponent<PlayerCharacterAppearance>() == null)
+                if (players[i] == null)
+                    continue;
+                if (players[i].GetComponent<PlayerCharacterAppearance>() == null)
                     players[i].gameObject.AddComponent<PlayerCharacterAppearance>();
+                if (players[i].GetComponent<PlayerPoseDriver>() == null)
+                    players[i].gameObject.AddComponent<PlayerPoseDriver>();
+                if (players[i].GetComponent<PlayerEmoteInput>() == null)
+                    players[i].gameObject.AddComponent<PlayerEmoteInput>();
             }
         }
     }
