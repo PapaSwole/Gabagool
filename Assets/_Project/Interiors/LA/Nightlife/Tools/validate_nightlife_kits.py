@@ -428,6 +428,12 @@ def validate_prefab(path: str, guids: Dict[str, str], core_required: bool) -> Li
         errors.append(f"{name}: {realtime} realtime lights exceeds cap of 4")
     if "LODGroup:" not in text:
         errors.append(f"{name}: no LOD groups on props")
+    if "ReflectionProbe:" not in text:
+        errors.append(f"{name}: missing ReflectionProbe")
+    if "LightProbeGroup:" not in text:
+        errors.append(f"{name}: missing LightProbeGroup")
+    if "Baseboard_L" not in names or "Crown_L" not in names:
+        errors.append(f"{name}: missing architectural trim")
     if "m_StaticEditorFlags: 23" not in text:
         errors.append(f"{name}: static batching flags missing")
     return errors

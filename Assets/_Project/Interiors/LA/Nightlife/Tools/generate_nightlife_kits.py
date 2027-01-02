@@ -57,6 +57,14 @@ MAT = {
     "city_neon": "81c6de712852a410f616ccd2f406e2ad",
     "city_metal": "fd9aa3058116b801e88d5114242b8cf3",
     "city_interior": "05728632984428c33e69365fdf3b1bea",
+    "pbr_plaster": "b71c0e11b2d34f56a7890abcde200001",
+    "pbr_clay": "b71c0e11b2d34f56a7890abcde200002",
+    "pbr_brick": "b71c0e11b2d34f56a7890abcde200003",
+    "pbr_tile": "b71c0e11b2d34f56a7890abcde200004",
+    "pbr_concrete_nl": "b71c0e11b2d34f56a7890abcde200005",
+    "pbr_metal_nl": "b71c0e11b2d34f56a7890abcde200006",
+    "pbr_ceiling": "b71c0e11b2d34f56a7890abcde200007",
+    "pbr_millwork": "b71c0e11b2d34f56a7890abcde200008",
 }
 
 FBX = {
@@ -694,6 +702,63 @@ def emit_lod(fid_lod, fid_go, lod0: int, lod1: int, size: float) -> str:
     )
 
 
+def emit_reflection_probe(fid_p, fid_go, sx, sy, sz) -> str:
+    return "\n".join(
+        [
+            f"--- !u!215 &{fid_p}",
+            "ReflectionProbe:",
+            "  m_ObjectHideFlags: 0",
+            "  m_CorrespondingSourceObject: {fileID: 0}",
+            "  m_PrefabInstance: {fileID: 0}",
+            "  m_PrefabAsset: {fileID: 0}",
+            f"  m_GameObject: {{fileID: {fid_go}}}",
+            "  m_Enabled: 1",
+            "  serializedVersion: 2",
+            "  m_Type: 0",
+            "  m_Mode: 0",
+            "  m_RefreshMode: 0",
+            "  m_TimeSlicingMode: 0",
+            "  m_Resolution: 128",
+            "  m_UpdateFrequency: 0",
+            f"  m_BoxSize: {{x: {fmt(sx)}, y: {fmt(sy)}, z: {fmt(sz)}}}",
+            "  m_BoxOffset: {x: 0, y: 0, z: 0}",
+            "  m_NearClip: 0.3",
+            "  m_FarClip: 40",
+            "  m_ShadowDistance: 20",
+            "  m_ClearFlags: 1",
+            "  m_BackGroundColor: {r: 0.08, g: 0.06, b: 0.07, a: 1}",
+            "  m_CullingMask:",
+            "    serializedVersion: 2",
+            "    m_Bits: 4294967295",
+            "  m_Intensity: 1",
+            "  m_BlendDistance: 1",
+            "  m_HDR: 1",
+            "  m_BoxProjection: 1",
+            "  m_RenderDynamicObjects: 0",
+            "  m_UseOcclusionCulling: 1",
+            "  m_Importance: 1",
+            "  m_CustomBakedTexture: {fileID: 0}",
+        ]
+    )
+
+
+def emit_light_probes(fid_p, fid_go, points) -> str:
+    lines = [
+        f"--- !u!220 &{fid_p}",
+        "LightProbeGroup:",
+        "  m_ObjectHideFlags: 0",
+        "  m_CorrespondingSourceObject: {fileID: 0}",
+        "  m_PrefabInstance: {fileID: 0}",
+        "  m_PrefabAsset: {fileID: 0}",
+        f"  m_GameObject: {{fileID: {fid_go}}}",
+        "  m_Enabled: 1",
+        "  m_ProbePositions:",
+    ]
+    for x, y, z in points:
+        lines.append(f"  - {{x: {fmt(x)}, y: {fmt(y)}, z: {fmt(z)}}}")
+    return "\n".join(lines)
+
+
 def emit_monobehaviour(fid_mb, fid_go, script_guid: str, class_id: str, fields: List[str]) -> str:
     body = [
         f"--- !u!114 &{fid_mb}",
@@ -847,7 +912,16 @@ class Emitter:
                     ],
                 )
             )
-        if node.hook and self.hook_guid:
+        if node.hook and node.hook.get("probe") == "reflection":
+            pid = fid(self.kit.name, node.path, "refl")
+            comps.append(pid)
+            sx, sy, sz = node.hook["size"]
+            extra.append(emit_reflection_probe(pid, go, sx, sy, sz))
+        elif node.hook and node.hook.get("probe") == "light":
+            pid = fid(self.kit.name, node.path, "lpg")
+            comps.append(pid)
+            extra.append(emit_light_probes(pid, go, node.hook["points"]))
+        elif node.hook and self.hook_guid:
             mb = fid(self.kit.name, node.path, "hook")
             comps.append(mb)
             h = node.hook
@@ -920,13 +994,13 @@ def palette(variant: str, category: str) -> dict:
     if category == "Nightclub":
         mega = variant == "Mega"
         return {
-            "floor": MAT["casino_carpet"] if mega else MAT["lounge_floor"],
-            "wall": MAT["casino_wall"] if mega else MAT["lounge_wall"],
+            "floor": MAT["pbr_tile"] if mega else MAT["pbr_concrete_nl"],
+            "wall": MAT["pbr_brick"] if mega else MAT["pbr_plaster"],
             "trim": MAT["casino_gold"] if mega else MAT["city_neon"],
             "neon_a": MAT["neon_gold"] if mega else MAT["lounge_neon"],
             "neon_b": MAT["neon_red"] if mega else MAT["neon_cyan"],
-            "bar_body": MAT["casino_wood"] if mega else MAT["lounge_bar_body"],
-            "bar_top": MAT["casino_bartop"] if mega else MAT["lounge_bar_top"],
+            "bar_body": MAT["pbr_millwork"],
+            "bar_top": MAT["pbr_metal_nl"] if mega else MAT["casino_bartop"],
             "velvet": MAT["diner_booth"] if mega else MAT["lounge_velvet"],
             "dance": MAT["dance_hollywood"] if mega else MAT["dance_sunset"],
             "stage": MAT["lounge_stage"],
@@ -935,17 +1009,17 @@ def palette(variant: str, category: str) -> dict:
             "glass": MAT["pbr_glass"],
             "chrome": MAT["chrome"],
             "bottle": MAT["bottle"],
-            "ceiling": MAT["ceiling"],
-            "light": (1.0, 0.55, 0.25) if mega else (1.0, 0.28, 0.72),
+            "ceiling": MAT["pbr_ceiling"],
+            "light": (1.0, 0.72, 0.48) if mega else (1.0, 0.62, 0.42),
         }
     if variant == "Fremont":
         return {
-            "floor": MAT["casino_wood"],
-            "wall": MAT["casino_wall"],
+            "floor": MAT["pbr_tile"],
+            "wall": MAT["pbr_brick"],
             "trim": MAT["city_neon"],
             "neon_a": MAT["neon_red"],
             "neon_b": MAT["neon_cyan"],
-            "bar_body": MAT["casino_wood"],
+            "bar_body": MAT["pbr_millwork"],
             "bar_top": MAT["casino_bartop"],
             "velvet": MAT["diner_booth"],
             "dance": MAT["pool_felt"],
@@ -953,19 +1027,19 @@ def palette(variant: str, category: str) -> dict:
             "curtain": MAT["lounge_curtain"],
             "gold": MAT["casino_gold"],
             "glass": MAT["lounge_glass"],
-            "chrome": MAT["city_metal"],
+            "chrome": MAT["pbr_metal_nl"],
             "bottle": MAT["bottle"],
             "ceiling": MAT["canopy_led"],
             "light": (1.0, 0.35, 0.45),
         }
     if variant == "Sports":
         return {
-            "floor": MAT["city_interior"],
-            "wall": MAT["pbr_stucco"],
+            "floor": MAT["pbr_concrete_nl"],
+            "wall": MAT["pbr_plaster"],
             "trim": MAT["neon_gold"],
             "neon_a": MAT["neon_gold"],
             "neon_b": MAT["neon_green"],
-            "bar_body": MAT["casino_wood"],
+            "bar_body": MAT["pbr_millwork"],
             "bar_top": MAT["casino_bartop"],
             "velvet": MAT["diner_booth"],
             "dance": MAT["pool_felt"],
@@ -973,18 +1047,18 @@ def palette(variant: str, category: str) -> dict:
             "curtain": MAT["lounge_curtain"],
             "gold": MAT["casino_gold"],
             "glass": MAT["pbr_glass"],
-            "chrome": MAT["chrome"],
+            "chrome": MAT["pbr_metal_nl"],
             "bottle": MAT["bottle"],
-            "ceiling": MAT["ceiling"],
+            "ceiling": MAT["pbr_ceiling"],
             "light": (1.0, 0.88, 0.62),
         }
     return {
-        "floor": MAT["lounge_floor"],
-        "wall": MAT["lounge_wall"],
+        "floor": MAT["pbr_tile"],
+        "wall": MAT["pbr_clay"],
         "trim": MAT["casino_gold"],
         "neon_a": MAT["lounge_neon"],
         "neon_b": MAT["neon_gold"],
-        "bar_body": MAT["lounge_bar_body"],
+        "bar_body": MAT["pbr_millwork"],
         "bar_top": MAT["lounge_bar_top"],
         "velvet": MAT["lounge_velvet"],
         "dance": MAT["pool_felt"],
@@ -994,8 +1068,8 @@ def palette(variant: str, category: str) -> dict:
         "glass": MAT["lounge_glass"],
         "chrome": MAT["chrome"],
         "bottle": MAT["bottle"],
-        "ceiling": MAT["ceiling"],
-        "light": (0.95, 0.45, 0.7),
+        "ceiling": MAT["pbr_ceiling"],
+        "light": (1.0, 0.74, 0.52),
     }
 
 
@@ -1043,6 +1117,41 @@ def build_shell(kit: Kit, w: float, d: float, pal: dict, height: float, back_doo
     kit.box(r, "NeonBand_R", (w * 0.5 - 0.1, 3.15, d * 0.5), (0.04, 0.08, d - 0.3), pal["trim"])
     kit.model(r, "DoorFrame_Main", "door_double", (0, 0, 0.02), 0.0, 1.0)
     kit.model(r, "DoorFrame_Back", "door", (back_door_x, 0, d - 0.02), 180.0, 1.0)
+    # Architectural depth: baseboards, crown, coffered soffit, door jambs. Visual only.
+    mill = MAT["pbr_millwork"]
+    kit.box(r, "Baseboard_L", (-w * 0.5 + 0.12, 0.08, d * 0.5), (0.06, 0.16, d - 0.2), mill)
+    kit.box(r, "Baseboard_R", (w * 0.5 - 0.12, 0.08, d * 0.5), (0.06, 0.16, d - 0.2), mill)
+    kit.box(r, "Crown_L", (-w * 0.5 + 0.14, height - 0.12, d * 0.5), (0.10, 0.14, d - 0.25), mill)
+    kit.box(r, "Crown_R", (w * 0.5 - 0.14, height - 0.12, d * 0.5), (0.10, 0.14, d - 0.25), mill)
+    kit.box(r, "DoorJamb_L", (-1.28, 1.4, 0.10), (0.12, 2.8, 0.18), mill)
+    kit.box(r, "DoorJamb_R", (1.28, 1.4, 0.10), (0.12, 2.8, 0.18), mill)
+    kit.box(r, "DoorHeaderTrim", (0, 2.92, 0.10), (2.7, 0.16, 0.18), mill)
+    coffer_n = 3 if w < 8 else 5
+    for i in range(coffer_n):
+        z = 1.6 + i * ((d - 3.2) / max(1, coffer_n - 1))
+        kit.box(r, f"CofferBeam_{i}", (0, height - 0.18, z), (w - 0.5, 0.12, 0.16), mill)
+        kit.box(r, f"SoffitLight_{i}", (0, height - 0.28, z), (w - 1.2, 0.04, 0.08), pal["neon_b"])
+
+
+def add_probes(kit: Kit, w: float, d: float, height: float) -> None:
+    probe = Node("ReflectionProbe", pos=(0.0, height * 0.45, d * 0.5))
+    probe.light = None
+    kit.add(kit.root, probe)
+    probe.socket = None
+    # Mark via name; emitter writes ReflectionProbe + LightProbeGroup from these nodes.
+    kit.root.children[-1].hook = {"probe": "reflection", "size": (w - 0.4, height - 0.2, d - 0.4)}
+    group = Node("LightProbeGroup", pos=(0.0, 0.0, 0.0))
+    kit.add(kit.root, group)
+    kit.root.children[-1].hook = {
+        "probe": "light",
+        "points": [
+            (0.0, 1.2, 1.2),
+            (0.0, 1.2, d * 0.5),
+            (0.0, 1.2, d - 1.4),
+            (-w * 0.25, 1.6, d * 0.5),
+            (w * 0.25, 1.6, d * 0.5),
+        ],
+    }
 
 
 def add_sockets(kit: Kit, d: float, back_door_x: float, hook: dict) -> None:
@@ -1119,7 +1228,8 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
     bar_len = {"S": 2.2, "M": 5.2, "L": 8.0}[size]
     bar_z = 2.2 + bar_len * 0.5
     kit.box(kit.root, "Bar_Body", (w * 0.5 - 0.7, 0.55, bar_z), (0.85, 1.1, bar_len), pal["bar_body"], collider=True, lod=True)
-    kit.box(kit.root, "Bar_Top", (w * 0.5 - 0.65, 1.13, bar_z), (1.05, 0.06, bar_len + 0.15), pal["bar_top"])
+    kit.box(kit.root, "Bar_Top", (w * 0.5 - 0.65, 1.13, bar_z), (1.05, 0.08, bar_len + 0.15), pal["bar_top"])
+    kit.box(kit.root, "Bar_EdgeProfile", (w * 0.5 - 1.18, 1.08, bar_z), (0.06, 0.10, bar_len + 0.15), MAT["pbr_millwork"])
     kit.box(kit.root, "Bar_Neon", (w * 0.5 - 1.15, 0.95, bar_z), (0.03, 0.05, bar_len), pal["neon_b"])
     stool_n = {"S": 3, "M": 5, "L": 8}[size]
     for i in range(stool_n):
@@ -1198,6 +1308,7 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
         "lease": lease,
         "price": price,
     }
+    add_probes(kit, w, d, height)
     add_sockets(kit, d, back_x, hook)
     return {
         "name": kit.name,
@@ -1224,7 +1335,8 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
     bar_len = {"S": 2.7, "M": 7.4, "L": 12.0}[size]
     bar_z = 2.0 + bar_len * 0.5
     kit.box(kit.root, "LongBar_Body", (-w * 0.5 + 0.7, 0.55, bar_z), (0.9, 1.1, bar_len), pal["bar_body"], collider=True, lod=True)
-    kit.box(kit.root, "LongBar_Top", (-w * 0.5 + 0.65, 1.13, bar_z), (1.1, 0.06, bar_len + 0.2), pal["bar_top"])
+    kit.box(kit.root, "LongBar_Top", (-w * 0.5 + 0.65, 1.13, bar_z), (1.1, 0.08, bar_len + 0.2), pal["bar_top"])
+    kit.box(kit.root, "LongBar_EdgeProfile", (-w * 0.5 + 1.22, 1.08, bar_z), (0.06, 0.10, bar_len + 0.2), MAT["pbr_millwork"])
     kit.box(kit.root, "LongBar_Neon", (-w * 0.5 + 1.18, 0.95, bar_z), (0.03, 0.05, bar_len), pal["neon_a"])
     stool_n = {"S": 4, "M": 7, "L": 11}[size]
     for i in range(stool_n):
@@ -1300,6 +1412,7 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
         "lease": lease,
         "price": price,
     }
+    add_probes(kit, w, d, height)
     add_sockets(kit, d, back_x, hook)
     return {
         "name": kit.name,
@@ -1383,6 +1496,8 @@ def ensure_tree() -> None:
 
 def main() -> None:
     ensure_tree()
+    import emit_nightlife_pbr
+    emit_nightlife_pbr.main()
     emit_materials()
     socket_guid = read_meta_guid(os.path.join(CORE, "LAInteriorDoorSocket.cs.meta"))
     hook_guid = read_meta_guid(os.path.join(CORE, "LAInteriorOwnershipHook.cs.meta"))
