@@ -21,6 +21,9 @@ namespace Gabagool.Core
         public const string PrefResolutionHeight = "Gabagool.ResolutionHeight";
         public const string PrefFullScreenMode = "Gabagool.FullScreenMode";
         public const string PrefUseVegasCity = "Gabagool.UseVegasCity";
+        // Set to 1 only when the player picks a resolution or window mode in a settings menu.
+        public const string PrefResolutionChosen = "Gabagool.ResolutionChosen";
+        public const int MinReadableWidth = 1280;
 
         public const float DefaultMouseSensitivity = 0.18f;
         public const float MinMouseSensitivity = 0.04f;
@@ -83,9 +86,14 @@ namespace Gabagool.Core
             InvertY = PlayerPrefs.GetInt(PrefInvertY, 0) == 1;
             DisplayName = SanitizeDisplayName(PlayerPrefs.GetString(PrefDisplayName, "Boss"));
 
-            ResolutionWidth = PlayerPrefs.GetInt(PrefResolutionWidth, Screen.width);
-            ResolutionHeight = PlayerPrefs.GetInt(PrefResolutionHeight, Screen.height);
-            int storedMode = PlayerPrefs.GetInt(PrefFullScreenMode, (int)FullScreenMode.FullScreenWindow);
+            // Only a resolution the player chose in settings counts. Unity's own Screenmanager
+            // values and older saved values are ignored unless they came from the settings menu.
+            bool chosen = PlayerPrefs.GetInt(PrefResolutionChosen, 0) == 1 && PlayerPrefs.HasKey(PrefResolutionWidth);
+            ResolutionWidth = chosen ? PlayerPrefs.GetInt(PrefResolutionWidth, 0) : 0;
+            ResolutionHeight = chosen ? PlayerPrefs.GetInt(PrefResolutionHeight, 0) : 0;
+            int storedMode = chosen
+                ? PlayerPrefs.GetInt(PrefFullScreenMode, (int)FullScreenMode.FullScreenWindow)
+                : (int)FullScreenMode.FullScreenWindow;
             FullScreenMode = Enum.IsDefined(typeof(FullScreenMode), storedMode)
                 ? (FullScreenMode)storedMode
                 : FullScreenMode.FullScreenWindow;
@@ -120,6 +128,29 @@ namespace Gabagool.Core
             ApplyAudio();
         }
 
+        public static bool HasCommandLineScreenSize()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (string.Equals(args[i], "-screen-width", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(args[i], "-screen-height", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        public static bool IsTooSmallResolution(int width, int height)
+        {
+            if (width < MinReadableWidth)
+                return true;
+            if (width == 640 && height == 360)
+                return true;
+            if (width == 1024 && height == 768)
+                return true;
+            return false;
+        }
+
         public static bool HasCliFlag(string[] args, string flag)
         {
             if (args == null || string.IsNullOrEmpty(flag)) return false;
@@ -130,18 +161,36 @@ namespace Gabagool.Core
 
         public static void ApplyDisplay()
         {
+            // Command-line sizes and automated test runs win and are never saved as the player's choice.
             string[] cliArgs = Environment.GetCommandLineArgs();
-            if (HasCliFlag(cliArgs, "-screen-fullscreen") || HasCliFlag(cliArgs, "-screen-width") || HasCliFlag(cliArgs, "-playtest") || HasCliFlag(cliArgs, "-autoplay") || HasCliFlag(cliArgs, "-pelicantest"))
+            if (HasCliFlag(cliArgs, "-screen-fullscreen") || HasCliFlag(cliArgs, "-screen-width") || HasCliFlag(cliArgs, "-screen-height") || HasCliFlag(cliArgs, "-playtest") || HasCliFlag(cliArgs, "-autoplay") || HasCliFlag(cliArgs, "-pelicantest"))
                 return;
-            EnsureLoaded();
-            int width = ResolutionWidth > 0 ? ResolutionWidth : Screen.width;
-            int height = ResolutionHeight > 0 ? ResolutionHeight : Screen.height;
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-audiocheck") >= 0)
+            if (HasCliFlag(cliArgs, "-audiocheck"))
             {
-                Screen.SetResolution(640, 360, UnityEngine.FullScreenMode.Windowed);
+                Screen.SetResolution(640, 360, FullScreenMode.Windowed);
                 return;
             }
-            Screen.SetResolution(width, height, FullScreenMode);
+
+            EnsureLoaded();
+
+            bool chosen = PlayerPrefs.GetInt(PrefResolutionChosen, 0) == 1 && ResolutionWidth > 0 && ResolutionHeight > 0;
+            if (chosen && !IsTooSmallResolution(ResolutionWidth, ResolutionHeight))
+            {
+                Screen.SetResolution(ResolutionWidth, ResolutionHeight, FullScreenMode);
+                return;
+            }
+
+            // No usable player choice: if the window Unity restored is tiny (for example 640x360
+            // left by a minimized test run) or nothing was chosen, use the monitor's native size.
+            Resolution native = Screen.currentResolution;
+            if (!chosen || IsTooSmallResolution(Screen.width, Screen.height) || IsTooSmallResolution(ResolutionWidth, ResolutionHeight))
+            {
+                if (native.width > 0 && native.height > 0)
+                {
+                    Screen.SetResolution(native.width, native.height, FullScreenMode.FullScreenWindow);
+                    Debug.Log("[Gabagool] Display set to native " + native.width + "x" + native.height + " borderless (no saved player resolution).");
+                }
+            }
         }
 
         public static void SetMasterVolume(float value)
@@ -202,6 +251,7 @@ namespace Gabagool.Core
             PlayerPrefs.SetInt(PrefResolutionWidth, ResolutionWidth);
             PlayerPrefs.SetInt(PrefResolutionHeight, ResolutionHeight);
             PlayerPrefs.SetInt(PrefFullScreenMode, (int)FullScreenMode);
+            PlayerPrefs.SetInt(PrefResolutionChosen, 1);
             ApplyDisplay();
             NotifyChanged();
         }
