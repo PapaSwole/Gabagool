@@ -16,6 +16,66 @@ MESH = ROOT / "Assets/_Project/City/Vegas/Freeways/Meshes"
 CELL = 128.0
 
 
+def landmark_clips() -> list[str]:
+    """Fail if any freeway mesh vertex sits inside a Set B clear footprint."""
+    import math
+
+    path = ROOT / "Assets/_Project/Landmarks/Vegas/SetB/vegas_landmarks_setB.json"
+    if not path.exists():
+        return ["landmark manifest missing"]
+    data = json.loads(path.read_text())
+    origin_lat = 36.17005
+    origin_lon = -115.14155
+    lat = math.radians(origin_lat)
+    m_lat = 111132.92 - 559.82 * math.cos(2 * lat) + 1.175 * math.cos(4 * lat)
+    m_lon = 111412.84 * math.cos(lat) - 93.5 * math.cos(3 * lat)
+
+    def to_local(lat_d, lon_d):
+        return (lon_d - origin_lon) * m_lon, (lat_d - origin_lat) * m_lat
+
+    def rotate(lx, lz, heading):
+        th = math.radians(heading)
+        return lx * math.cos(th) + lz * math.sin(th), -lx * math.sin(th) + lz * math.cos(th)
+
+    def inside(x, z, poly):
+        hit = False
+        j = len(poly) - 1
+        for i, (xi, zi) in enumerate(poly):
+            xj, zj = poly[j]
+            if ((zi > z) != (zj > z)) and (x < (xj - xi) * (z - zi) / ((zj - zi) or 1e-15) + xi):
+                hit = not hit
+            j = i
+        return hit
+
+    polys = []
+    for lm in data["landmarks"]:
+        cx, cz = to_local(lm["lat"], lm["lon"])
+        poly = []
+        for lx, lz in lm["clear_footprint_xz"]:
+            dx, dz = rotate(float(lx), float(lz), float(lm["heading_deg"]))
+            poly.append((cx + dx, cz + dz))
+        xs = [p[0] for p in poly]
+        zs = [p[1] for p in poly]
+        polys.append((lm["id"], poly, min(xs), max(xs), min(zs), max(zs)))
+
+    hits = []
+    for obj in MESH.glob("Vegas_FW_Cell_*.obj"):
+        for line in obj.read_text().splitlines():
+            if not line.startswith("v "):
+                continue
+            _t, xs, _ys, zs = line.split()
+            x, z = float(xs), float(zs)
+            for lid, poly, minx, maxx, minz, maxz in polys:
+                if x < minx or x > maxx or z < minz or z > maxz:
+                    continue
+                if inside(x, z, poly):
+                    hits.append(f"{lid} in {obj.name}")
+                    break
+            if hits and hits[-1].endswith(obj.name):
+                break
+    return hits
+
+
 def main() -> int:
     errors: list[str] = []
     layout = json.loads(DATA.read_text())
@@ -98,6 +158,10 @@ def main() -> int:
     ids = [tuple(c["cell"]) for c in cells]
     if len(ids) != len(set(ids)):
         errors.append("duplicate cell records")
+
+    landmark_hits = landmark_clips()
+    if landmark_hits:
+        errors.append("landmark footprint clips: " + ", ".join(landmark_hits))
 
     report = {
         "ok": not errors,

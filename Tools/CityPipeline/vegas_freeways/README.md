@@ -4,6 +4,7 @@ Builds grade-separated freeway decks for the Las Vegas valley from cached OSM.
 
 ```bash
 python3 Tools/CityPipeline/vegas_freeways/build_freeways.py
+python3 Tools/CityPipeline/vegas_freeways/clip_landmark_footprints.py
 python3 Tools/CityPipeline/vegas_freeways/validate_freeways.py
 ```
 
