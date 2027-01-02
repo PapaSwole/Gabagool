@@ -1,0 +1,44 @@
+{
+  "id": "la",
+  "displayName": "Los Angeles 1:1",
+  "crs": {
+    "geographic": "EPSG:4326",
+    "datum": "WGS84",
+    "local": "local tangent plane",
+    "unity": "+X east, +Z north, +Y up",
+    "units": "meters",
+    "metersPerUnit": 1
+  },
+  "originLat": 34.0483,
+  "originLon": -118.2517,
+  "originName": "Pershing Square",
+  "south": 33.91,
+  "west": -118.545,
+  "north": 34.188,
+  "east": -118.145,
+  "cellSizeMeters": 128,
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "interiorClearZoneMeters": 1.5,
+  "sidewalkWidthDefault": 3.0,
+  "regionsFile": "Assets/_Project/City/Data/la/la_regions.geojson",
+  "poiManifest": "Assets/_Project/City/Data/la/la_poi_manifest.json",
+  "georeference": "Assets/_Project/City/Data/la/la_georeference.json",
+  "footprints": {
+    "osm": "Overpass",
+    "lariac": [
+      "https://maps.lacity.org/arcgis/rest/services/Mapping/NavigateLA/MapServer/393/query",
+      "https://dpw.gis.lacounty.gov/dpw/rest/services/buildingfootprints/MapServer/0/query"
+    ],
+    "microsoftFallback": true
+  },
+  "load": {
+    "upFront": true,
+    "runtimeCellStreaming": false
+  },
+  "contracts": {
+    "interiors": "Assets/_Project/Interiors/LA/Docs/README.md",
+    "landmarks": "Assets/_Project/Landmarks/LA/",
+    "homes": "Assets/_Project/Homes/LA/"
+  }
+}
