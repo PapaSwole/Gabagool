@@ -55,6 +55,8 @@ Shader "Gabagool/Realistic Facade"
         _EmissionFromMap("Use Emission Map", Float) = 0
         _WindowGlow("Night Glow On Dark Glass", Range(0, 4)) = 0.6
         _Cull("Cull", Float) = 2
+        [HideInInspector] _WeatheringUseBounds("Weathering Use Bounds", Float) = 0
+        [HideInInspector] _WeatheringMeshRoofY("Weathering Mesh Roof Y", Float) = 0
     }
 
     SubShader
@@ -64,6 +66,7 @@ Shader "Gabagool/Realistic Facade"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "../../Weathering/Shaders/GabagoolWeathering.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -95,6 +98,8 @@ Shader "Gabagool/Realistic Facade"
             half _EmissionFromMap;
             half _WindowGlow;
             half _Cull;
+            half _WeatheringUseBounds;
+            float _WeatheringMeshRoofY;
         CBUFFER_END
 
         float _GabagoolNight;
@@ -305,6 +310,7 @@ Shader "Gabagool/Realistic Facade"
                 half metallic = saturate(_Metallic);
                 half occlusion = lerp(1.0, mask.g, _OcclusionStrength);
                 half smoothness = saturate(mask.a * _Smoothness * 0.6 + _GlassBoost * glassMask * 0.5);
+                GabagoolApplyWeathering(p, n, _WeatheringUseBounds, _WeatheringMeshRoofY, albedo, occlusion, smoothness);
 
                 float3 normalWS = normalize(t * nTS.x + b * nTS.y + n * nTS.z);
                 if (isRoof && n.y < 0) normalWS = n; // undersides stay flat
@@ -581,6 +587,7 @@ Shader "Gabagool/Realistic Facade"
                 half metallic = saturate(_Metallic);
                 half occlusion = lerp(1.0, mask.g, _OcclusionStrength);
                 half smoothness = saturate(mask.a * _Smoothness * 0.6 + _GlassBoost * glassMask * 0.5);
+                GabagoolApplyWeathering(p, n, _WeatheringUseBounds, _WeatheringMeshRoofY, albedo, occlusion, smoothness);
 
                 float3 normalWS = normalize(t * nTS.x + b * nTS.y + n * nTS.z);
                 if (isRoof && n.y < 0) normalWS = n; // undersides stay flat
