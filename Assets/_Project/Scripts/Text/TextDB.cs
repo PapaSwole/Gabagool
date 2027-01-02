@@ -28,6 +28,15 @@ namespace Gabagool.Writing
         }
         [Serializable] public class RivalTaunt { public string id; public string situation; public string speaker; public string text; }
         [Serializable] public class Group { public string key; public string[] lines; }
+        [Serializable] public class Achievement
+        {
+            public string id;
+            public string name;
+            public string description;
+            public string trigger;
+            public string triggerData;
+            public string triggerSource;
+        }
         [Serializable] private class Data
         {
             public Entry[] entries;
@@ -38,7 +47,7 @@ namespace Gabagool.Writing
             public NamedEntry[] missions;
             public Venue[] venues;
             public RivalTaunt[] rivals;
-            public Group[] groups;
+            public Group[] groups; public Achievement[] achievements;
         }
 
         private static Data _data;
@@ -87,6 +96,21 @@ namespace Gabagool.Writing
                 Entries.Clear();
                 Debug.LogWarning("[Gabagool Text] Using default text: " + ex.Message);
             }
+        }
+
+        public static IReadOnlyList<Achievement> Achievements
+        {
+            get { EnsureLoaded(); return _data.achievements ?? Array.Empty<Achievement>(); }
+        }
+
+        /// <summary>Formats named placeholders using alternating name/value arguments.</summary>
+        public static string Format(string key, string fallback, params string[] values)
+        {
+            string result = Get(key, fallback);
+            if (result == null || values == null) return result;
+            for (int i = 0; i + 1 < values.Length; i += 2)
+                result = result.Replace("{" + values[i] + "}", values[i + 1] ?? string.Empty);
+            return result;
         }
 
         public static bool TryGet(string key, out string text)
