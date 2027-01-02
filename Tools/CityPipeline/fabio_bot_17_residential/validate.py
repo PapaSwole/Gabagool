@@ -169,6 +169,8 @@ def main() -> int:
         check("LODGroup" in text, "dresser builds LOD groups")
         check("FabioBot17ResidentialSelect" in text, "dresser uses residential building type selection")
         check("FabioBot15Downtown" in text, "dresser skips downtown dressed buildings")
+        check("FacadeGeometry" in text, "dresser replaces generic facade geometry on houses")
+        check("DefaultExecutionOrder(-70)" in text, "dresser runs after the shared facade installer")
     if select.exists():
         text = select.read_text()
         check("Vegas_R01_Cell_" in text, "dresser hooks residential Ring 1 cells")

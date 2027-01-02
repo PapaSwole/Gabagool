@@ -87,7 +87,7 @@ def write_script_metas() -> None:
     scripts = {
         "FabioBot17ResidentialSelect.cs": 0,
         "FabioBot17MeshBuild.cs": 0,
-        "FabioBot17ResidentialDresser.cs": -100,
+        "FabioBot17ResidentialDresser.cs": -70,
     }
     for name, order in scripts.items():
         path = runtime / name

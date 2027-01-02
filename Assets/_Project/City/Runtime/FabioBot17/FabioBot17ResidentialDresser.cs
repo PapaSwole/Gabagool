@@ -10,7 +10,7 @@ namespace Gabagool.City.FabioBot17
     /// Spanish Colonial Revival or mid-century modern LOD meshes. Collision
     /// stays on the original cube. Downtown dressed buildings are left alone.
     /// </summary>
-    [DefaultExecutionOrder(-100)]
+    [DefaultExecutionOrder(-70)]
     public class FabioBot17ResidentialDresser : MonoBehaviour
     {
         public const string RootName = "FabioBot17Residential";
@@ -139,6 +139,7 @@ namespace Gabagool.City.FabioBot17
                 return;
 
             HideOriginalVisuals(building);
+            HideFacadeGeometry(buildingsRoot, building);
             HideRooftopHolder(buildingsRoot, building.name);
 
             var spec = new FabioBot17MeshBuild.Spec
@@ -266,6 +267,19 @@ namespace Gabagool.City.FabioBot17
                 if (r.transform.name == RootName || (r.transform.parent != null && r.transform.parent.name == RootName))
                     continue;
                 r.enabled = false;
+            }
+        }
+
+        static void HideFacadeGeometry(Transform buildingsRoot, Transform building)
+        {
+            Transform child = building.Find("FacadeGeometry");
+            if (child != null)
+                child.gameObject.SetActive(false);
+            if (buildingsRoot != null)
+            {
+                Transform sibling = buildingsRoot.Find(building.name + "_FacadeGeometry");
+                if (sibling != null)
+                    sibling.gameObject.SetActive(false);
             }
         }
 
