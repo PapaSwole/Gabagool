@@ -529,6 +529,12 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
         from fabio_bot_15_downtown.select import tag_buildings
         tag_buildings(buildings, ring_id)
 
+    import sys
+    if str(PIPELINE) not in sys.path:
+        sys.path.insert(0, str(PIPELINE))
+    from fabio_bot_17_residential.select import tag_buildings as tag_residential
+    tag_residential(buildings, ring_id)
+
     counts = {}
     for b in buildings:
         counts[b["archetype"]] = counts.get(b["archetype"], 0) + 1
