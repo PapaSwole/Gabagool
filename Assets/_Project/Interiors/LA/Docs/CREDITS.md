@@ -61,3 +61,7 @@ Reused in-repo art (no new third-party downloads):
 New nightlife materials under `Interiors/LA/Nightlife/Materials` are original URP Lit colors (dance floor, dayclub pool water, velvet rope, sports-bar felt). No new CC0 downloads.
 
 Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-repo CC0 maps (Poly Haven painted plaster, clay plaster, brick, terracotta tile, brushed concrete; ambientCG Metal009 and Plaster007). Those packed maps are 1K in this repository. No new downloads.
+
+## Lighting / QA (Fabio-LA-int-8)
+
+Lighting profiles, probe rigs, and the QA validator reuse the project's existing URP Volume scripts and interior art. No new third-party packs were added.
