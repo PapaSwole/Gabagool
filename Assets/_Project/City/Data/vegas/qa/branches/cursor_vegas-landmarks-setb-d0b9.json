@@ -1,0 +1,461 @@
+{
+  "generatedAt": "2027-01-02T04:15:16.602057+00:00",
+  "root": "/tmp/vegas-qa-worktrees/cursor_vegas-landmarks-setb-d0b9",
+  "georef": {
+    "configPath": "Tools/CityPipeline/vegas/config.json",
+    "originLat": 36.17005,
+    "originLon": -115.14155,
+    "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "usedFallback": false,
+    "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+    "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+    "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+  },
+  "summary": {
+    "status": "FAIL",
+    "counts": {
+      "PASS": 5,
+      "WARN": 9,
+      "FAIL": 2,
+      "INFO": 6
+    }
+  },
+  "checks": [
+    {
+      "name": "overlap62",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "overlap62",
+          "message": "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+          "pairs": [
+            [
+              "way_864027291",
+              "ms_ms_023013100.csv_127"
+            ]
+          ]
+        }
+      ],
+      "buildings": 9121
+    },
+    {
+      "name": "road",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "road",
+          "message": "layout roads do not pass through buildings"
+        },
+        {
+          "severity": "INFO",
+          "check": "road",
+          "message": "no new vegas layout folder yet"
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "findings": [
+        {
+          "severity": "INFO",
+          "check": "regions",
+          "message": "loaded 8 land regions from origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V6 and V9 overlap by 121.8 m^2"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V7 and V8 overlap by 61.2 m^2"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
+        }
+      ],
+      "helperClaims": []
+    },
+    {
+      "name": "poi",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "poi",
+          "message": "18/21 POIs/landmarks have nearby placed content; missing 3",
+          "missing": [
+            "vegas.poi.summerlin_homes",
+            "vegas.poi.henderson_homes",
+            "welcome_sign"
+          ]
+        }
+      ],
+      "covered": 18,
+      "total": 21,
+      "missing": [
+        "vegas.poi.summerlin_homes",
+        "vegas.poi.henderson_homes",
+        "welcome_sign"
+      ]
+    },
+    {
+      "name": "doors",
+      "findings": [
+        {
+          "severity": "FAIL",
+          "check": "doors",
+          "message": "6/5130 enterable prefabs have props inside the 1.5 m door clear zone",
+          "samples": [
+            {
+              "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+              "blockers": [
+                "VG_AllegiantStadium",
+                "LOD0",
+                "LOD1",
+                "LOD2"
+              ]
+            },
+            {
+              "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+              "blockers": [
+                "VG_CaesarsFrontage",
+                "LOD0",
+                "LOD1",
+                "LOD2"
+              ]
+            },
+            {
+              "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+              "blockers": [
+                "VG_FremontCanopy",
+                "LOD0",
+                "LOD1",
+                "LOD2"
+              ]
+            },
+            {
+              "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+              "blockers": [
+                "VG_Luxor",
+                "LOD0",
+                "LOD1",
+                "LOD2"
+              ]
+            },
+            {
+              "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+              "blockers": [
+                "VG_NeonMuseum",
+                "LOD0",
+                "LOD1",
+                "LOD2"
+              ]
+            },
+            {
+              "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab",
+              "blockers": [
+                "VG_NewYorkNewYork",
+                "LOD0",
+                "LOD1",
+                "LOD2"
+              ]
+            }
+          ]
+        },
+        {
+          "severity": "WARN",
+          "check": "doors",
+          "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
+        }
+      ],
+      "enterable": 5130,
+      "blocked": 6,
+      "slots": 0
+    },
+    {
+      "name": "business",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "business",
+          "message": "31 unique stable business ids"
+        }
+      ],
+      "indexCount": 0,
+      "stableCount": 31,
+      "duplicates": 0
+    },
+    {
+      "name": "navmesh",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "navmesh",
+          "message": "80/80 sampled cells contain sidewalks"
+        },
+        {
+          "severity": "WARN",
+          "check": "navmesh",
+          "message": "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step"
+        },
+        {
+          "severity": "INFO",
+          "check": "navmesh",
+          "message": "colliders in sample: box 12079, mesh 0"
+        }
+      ],
+      "cells": 2044,
+      "sampled": 80,
+      "sidewalkScenes": 80,
+      "navSurfaces": 0
+    },
+    {
+      "name": "quality",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "quality",
+          "message": "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime"
+        },
+        {
+          "severity": "FAIL",
+          "check": "quality",
+          "message": "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+        },
+        {
+          "severity": "INFO",
+          "check": "quality",
+          "message": "1107 material slots on sampled prefabs use instancing-enabled materials"
+        },
+        {
+          "severity": "PASS",
+          "check": "quality",
+          "message": "Fabio weathered PBR library is present"
+        },
+        {
+          "severity": "PASS",
+          "check": "quality",
+          "message": "CC0 pack from #61 is present"
+        }
+      ],
+      "sampledPrefabs": 120,
+      "cubeShells": 120,
+      "lodGroups": 0,
+      "untextured": 0
+    },
+    {
+      "name": "perf",
+      "findings": [
+        {
+          "severity": "INFO",
+          "check": "perf",
+          "message": "cells 2044, prefabs 5794, sampled renderers 7195, unique materials in sample 8, city disk 1340.7 MiB"
+        },
+        {
+          "severity": "INFO",
+          "check": "perf",
+          "message": "sample cube meshes 7186 (~86232 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+        },
+        {
+          "severity": "WARN",
+          "check": "perf",
+          "message": "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+        }
+      ],
+      "cells": 2044,
+      "prefabs": 5794,
+      "sampledRenderers": 7195,
+      "uniqueMaterialsSample": 8,
+      "estimatedSampleTris": 86232,
+      "estimatedDrawCalls": 128682,
+      "cityDiskBytes": 1405798031,
+      "streamingPresent": true,
+      "lodMissing": true
+    }
+  ],
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "overlap62",
+      "message": "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+      "pairs": [
+        [
+          "way_864027291",
+          "ms_ms_023013100.csv_127"
+        ]
+      ]
+    },
+    {
+      "severity": "PASS",
+      "check": "road",
+      "message": "layout roads do not pass through buildings"
+    },
+    {
+      "severity": "INFO",
+      "check": "road",
+      "message": "no new vegas layout folder yet"
+    },
+    {
+      "severity": "INFO",
+      "check": "regions",
+      "message": "loaded 8 land regions from origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V6 and V9 overlap by 121.8 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V7 and V8 overlap by 61.2 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "poi",
+      "message": "18/21 POIs/landmarks have nearby placed content; missing 3",
+      "missing": [
+        "vegas.poi.summerlin_homes",
+        "vegas.poi.henderson_homes",
+        "welcome_sign"
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "check": "doors",
+      "message": "6/5130 enterable prefabs have props inside the 1.5 m door clear zone",
+      "samples": [
+        {
+          "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_AllegiantStadium.prefab",
+          "blockers": [
+            "VG_AllegiantStadium",
+            "LOD0",
+            "LOD1",
+            "LOD2"
+          ]
+        },
+        {
+          "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_CaesarsFrontage.prefab",
+          "blockers": [
+            "VG_CaesarsFrontage",
+            "LOD0",
+            "LOD1",
+            "LOD2"
+          ]
+        },
+        {
+          "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_FremontCanopy.prefab",
+          "blockers": [
+            "VG_FremontCanopy",
+            "LOD0",
+            "LOD1",
+            "LOD2"
+          ]
+        },
+        {
+          "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_Luxor.prefab",
+          "blockers": [
+            "VG_Luxor",
+            "LOD0",
+            "LOD1",
+            "LOD2"
+          ]
+        },
+        {
+          "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NeonMuseum.prefab",
+          "blockers": [
+            "VG_NeonMuseum",
+            "LOD0",
+            "LOD1",
+            "LOD2"
+          ]
+        },
+        {
+          "prefab": "Assets/_Project/Landmarks/Vegas/SetB/Prefabs/VG_NewYorkNewYork.prefab",
+          "blockers": [
+            "VG_NewYorkNewYork",
+            "LOD0",
+            "LOD1",
+            "LOD2"
+          ]
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "check": "doors",
+      "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
+    },
+    {
+      "severity": "PASS",
+      "check": "business",
+      "message": "31 unique stable business ids"
+    },
+    {
+      "severity": "PASS",
+      "check": "navmesh",
+      "message": "80/80 sampled cells contain sidewalks"
+    },
+    {
+      "severity": "WARN",
+      "check": "navmesh",
+      "message": "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step"
+    },
+    {
+      "severity": "INFO",
+      "check": "navmesh",
+      "message": "colliders in sample: box 12079, mesh 0"
+    },
+    {
+      "severity": "WARN",
+      "check": "quality",
+      "message": "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime"
+    },
+    {
+      "severity": "FAIL",
+      "check": "quality",
+      "message": "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+    },
+    {
+      "severity": "INFO",
+      "check": "quality",
+      "message": "1107 material slots on sampled prefabs use instancing-enabled materials"
+    },
+    {
+      "severity": "PASS",
+      "check": "quality",
+      "message": "Fabio weathered PBR library is present"
+    },
+    {
+      "severity": "PASS",
+      "check": "quality",
+      "message": "CC0 pack from #61 is present"
+    },
+    {
+      "severity": "INFO",
+      "check": "perf",
+      "message": "cells 2044, prefabs 5794, sampled renderers 7195, unique materials in sample 8, city disk 1340.7 MiB"
+    },
+    {
+      "severity": "INFO",
+      "check": "perf",
+      "message": "sample cube meshes 7186 (~86232 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+    },
+    {
+      "severity": "WARN",
+      "check": "perf",
+      "message": "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+    }
+  ],
+  "branch": "origin/cursor/vegas-landmarks-setb-d0b9",
+  "sha": "a6d6c27a69438029aba3eeee124a87f638a0db89",
+  "subject": "Add Vegas landmarks Set B hero prefabs and placement manifest"
+}

@@ -19,6 +19,8 @@ from checks import (  # noqa: E402
     check_overlap_62,
     check_performance,
     check_poi_coverage,
+    check_buildings_audit,
+    check_interior_registries,
     check_quality,
     check_region_overlaps,
     check_road_blockage,
@@ -41,6 +43,8 @@ def validate_tree(root: Path, allow_pipeline: bool = True) -> dict:
         check_navmesh(root),
         check_quality(root),
         check_performance(root),
+        check_interior_registries(root),
+        check_buildings_audit(root),
     ]
     findings = []
     for check in checks:

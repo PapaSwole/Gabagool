@@ -1,0 +1,369 @@
+{
+  "generatedAt": "2027-01-02T04:20:05.614809+00:00",
+  "root": "/tmp/vegas-qa-worktrees/cursor_vegas-r01-s10-331f",
+  "georef": {
+    "configPath": "Tools/CityPipeline/vegas/config.json",
+    "originLat": 36.17005,
+    "originLon": -115.14155,
+    "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+    "usedFallback": false,
+    "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+    "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+    "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+  },
+  "summary": {
+    "status": "FAIL",
+    "counts": {
+      "PASS": 2,
+      "WARN": 10,
+      "FAIL": 3,
+      "INFO": 6
+    }
+  },
+  "checks": [
+    {
+      "name": "overlap62",
+      "findings": [
+        {
+          "severity": "FAIL",
+          "check": "overlap62",
+          "message": "validate_overlaps.py is missing"
+        }
+      ],
+      "buildings": 0
+    },
+    {
+      "name": "road",
+      "findings": [
+        {
+          "severity": "FAIL",
+          "check": "road",
+          "message": "validate_road_buildings.py is missing"
+        },
+        {
+          "severity": "INFO",
+          "check": "road",
+          "message": "no new vegas layout folder yet"
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "findings": [
+        {
+          "severity": "INFO",
+          "check": "regions",
+          "message": "loaded 8 land regions from origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V6 and V9 overlap by 121.8 m^2"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V7 and V8 overlap by 61.2 m^2"
+        },
+        {
+          "severity": "WARN",
+          "check": "regions",
+          "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
+        }
+      ],
+      "helperClaims": []
+    },
+    {
+      "name": "poi",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "poi",
+          "message": "4/21 POIs/landmarks have nearby placed content; missing 17",
+          "missing": [
+            "vegas.poi.bellagio",
+            "vegas.poi.caesars",
+            "vegas.poi.luxor",
+            "vegas.poi.wynn",
+            "vegas.poi.downtown_homes",
+            "vegas.poi.summerlin_homes",
+            "vegas.poi.henderson_homes",
+            "strat",
+            "sphere",
+            "bellagio_fountains",
+            "paris_eiffel",
+            "high_roller",
+            "welcome_sign",
+            "luxor",
+            "nyny",
+            "allegiant_stadium",
+            "caesars_frontage"
+          ]
+        }
+      ],
+      "covered": 4,
+      "total": 21,
+      "missing": [
+        "vegas.poi.bellagio",
+        "vegas.poi.caesars",
+        "vegas.poi.luxor",
+        "vegas.poi.wynn",
+        "vegas.poi.downtown_homes",
+        "vegas.poi.summerlin_homes",
+        "vegas.poi.henderson_homes",
+        "strat",
+        "sphere",
+        "bellagio_fountains",
+        "paris_eiffel",
+        "high_roller",
+        "welcome_sign",
+        "luxor",
+        "nyny",
+        "allegiant_stadium",
+        "caesars_frontage"
+      ]
+    },
+    {
+      "name": "doors",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "doors",
+          "message": "1369 doorways keep a 1.5 m x 2.4 m clear zone"
+        },
+        {
+          "severity": "WARN",
+          "check": "doors",
+          "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
+        }
+      ],
+      "enterable": 1369,
+      "blocked": 0,
+      "slots": 0
+    },
+    {
+      "name": "business",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "business",
+          "message": "no businessIndex or stable business ids found yet; rivals/saves need unique ids"
+        }
+      ],
+      "indexCount": 0,
+      "stableCount": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "navmesh",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "navmesh",
+          "message": "80/80 sampled cells contain sidewalks"
+        },
+        {
+          "severity": "WARN",
+          "check": "navmesh",
+          "message": "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step"
+        },
+        {
+          "severity": "INFO",
+          "check": "navmesh",
+          "message": "colliders in sample: box 10403, mesh 0"
+        }
+      ],
+      "cells": 598,
+      "sampled": 80,
+      "sidewalkScenes": 80,
+      "navSurfaces": 0
+    },
+    {
+      "name": "quality",
+      "findings": [
+        {
+          "severity": "WARN",
+          "check": "quality",
+          "message": "120/120 sampled building prefabs are still cube-shell YAML"
+        },
+        {
+          "severity": "FAIL",
+          "check": "quality",
+          "message": "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+        },
+        {
+          "severity": "INFO",
+          "check": "quality",
+          "message": "0 material slots on sampled prefabs use instancing-enabled materials"
+        },
+        {
+          "severity": "WARN",
+          "check": "quality",
+          "message": "Fabio weathered PBR library is missing"
+        },
+        {
+          "severity": "WARN",
+          "check": "quality",
+          "message": "CC0 pack is missing"
+        }
+      ],
+      "sampledPrefabs": 120,
+      "cubeShells": 120,
+      "lodGroups": 0,
+      "untextured": 0
+    },
+    {
+      "name": "perf",
+      "findings": [
+        {
+          "severity": "INFO",
+          "check": "perf",
+          "message": "cells 598, prefabs 1839, sampled renderers 5430, unique materials in sample 8, city disk 353.7 MiB"
+        },
+        {
+          "severity": "INFO",
+          "check": "perf",
+          "message": "sample cube meshes 5411 (~64932 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+        }
+      ],
+      "cells": 598,
+      "prefabs": 1839,
+      "sampledRenderers": 5430,
+      "uniqueMaterialsSample": 8,
+      "estimatedSampleTris": 64932,
+      "estimatedDrawCalls": 28412,
+      "cityDiskBytes": 370891217,
+      "streamingPresent": false,
+      "lodMissing": true
+    }
+  ],
+  "findings": [
+    {
+      "severity": "FAIL",
+      "check": "overlap62",
+      "message": "validate_overlaps.py is missing"
+    },
+    {
+      "severity": "FAIL",
+      "check": "road",
+      "message": "validate_road_buildings.py is missing"
+    },
+    {
+      "severity": "INFO",
+      "check": "road",
+      "message": "no new vegas layout folder yet"
+    },
+    {
+      "severity": "INFO",
+      "check": "regions",
+      "message": "loaded 8 land regions from origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V6 and V9 overlap by 121.8 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V7 and V8 overlap by 61.2 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "regions",
+      "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
+    },
+    {
+      "severity": "WARN",
+      "check": "poi",
+      "message": "4/21 POIs/landmarks have nearby placed content; missing 17",
+      "missing": [
+        "vegas.poi.bellagio",
+        "vegas.poi.caesars",
+        "vegas.poi.luxor",
+        "vegas.poi.wynn",
+        "vegas.poi.downtown_homes",
+        "vegas.poi.summerlin_homes",
+        "vegas.poi.henderson_homes",
+        "strat",
+        "sphere",
+        "bellagio_fountains",
+        "paris_eiffel",
+        "high_roller",
+        "welcome_sign",
+        "luxor",
+        "nyny",
+        "allegiant_stadium",
+        "caesars_frontage"
+      ]
+    },
+    {
+      "severity": "PASS",
+      "check": "doors",
+      "message": "1369 doorways keep a 1.5 m x 2.4 m clear zone"
+    },
+    {
+      "severity": "WARN",
+      "check": "doors",
+      "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
+    },
+    {
+      "severity": "WARN",
+      "check": "business",
+      "message": "no businessIndex or stable business ids found yet; rivals/saves need unique ids"
+    },
+    {
+      "severity": "PASS",
+      "check": "navmesh",
+      "message": "80/80 sampled cells contain sidewalks"
+    },
+    {
+      "severity": "WARN",
+      "check": "navmesh",
+      "message": "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step"
+    },
+    {
+      "severity": "INFO",
+      "check": "navmesh",
+      "message": "colliders in sample: box 10403, mesh 0"
+    },
+    {
+      "severity": "WARN",
+      "check": "quality",
+      "message": "120/120 sampled building prefabs are still cube-shell YAML"
+    },
+    {
+      "severity": "FAIL",
+      "check": "quality",
+      "message": "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+    },
+    {
+      "severity": "INFO",
+      "check": "quality",
+      "message": "0 material slots on sampled prefabs use instancing-enabled materials"
+    },
+    {
+      "severity": "WARN",
+      "check": "quality",
+      "message": "Fabio weathered PBR library is missing"
+    },
+    {
+      "severity": "WARN",
+      "check": "quality",
+      "message": "CC0 pack is missing"
+    },
+    {
+      "severity": "INFO",
+      "check": "perf",
+      "message": "cells 598, prefabs 1839, sampled renderers 5430, unique materials in sample 8, city disk 353.7 MiB"
+    },
+    {
+      "severity": "INFO",
+      "check": "perf",
+      "message": "sample cube meshes 5411 (~64932 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+    }
+  ],
+  "branch": "origin/cursor/vegas-r01-s10-331f",
+  "sha": "b5c3d5fd71fc5db94c0432ea3ed1a4b7710f28bf",
+  "subject": "Add Vegas 1:1 Ring 1 sector 10 cells from OSM and city footprints"
+}

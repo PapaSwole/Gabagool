@@ -39,6 +39,8 @@ jobs:
           python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring02
       - name: Vegas QA selftest
         run: python3 Assets/_Project/City/Vegas/QA/Tools/selftest.py
+      - name: Building catalog audit (#92)
+        run: python3 tools/validate_buildings.py --no-write
       - name: Vegas QA aggregate
         run: python3 Assets/_Project/City/Vegas/QA/Tools/validate_vegas.py --json-out Assets/_Project/City/Data/vegas/qa/last_run.json
       - name: Vegas QA branch sweep

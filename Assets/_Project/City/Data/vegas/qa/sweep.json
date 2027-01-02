@@ -1,0 +1,868 @@
+{
+  "generatedAt": "2027-01-02T04:25:42.185206+00:00",
+  "branchCount": 23,
+  "results": [
+    {
+      "branch": "cursor/vegas-qa",
+      "sha": "4859597d0c71636d0e60f24f58040295a7e4419f",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 2,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      }
+    },
+    {
+      "branch": "origin/cursor/la-city-pipeline",
+      "sha": "1ca055c314609f9df9a76e480bceac20ef2a0650",
+      "subject": "Document Vegas pipeline hooks for the new layer bots.",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 1,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "config/cities/vegas.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-1to1-ring1-s04-e9af",
+      "sha": "9b60d9d93a5e79bfd2ae8c1be84dfbfd1cf70cc6",
+      "subject": "Merge origin/main into Ring 1 sector 04 after Ring 0 and sectors 01-03 landed Co-authored-by: PapaSwole <PapaSwole@users.noreply.github.com>",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-east",
+      "sha": "3f10dc303fbd4dd47454152fead432e0ec109e72",
+      "subject": "Start Vegas V8 Eastside pipeline and keep LA config unused.",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 1,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "config/cities/vegas.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-homes-seta-53dd",
+      "sha": "913f65e71a0ff0e56898ea059baf0d1f9c50135a",
+      "subject": "Add Vegas homes Set A: Summerlin tract, Henderson Mediterranean, mid-century ranch",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 1,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-host-join-city-92cb",
+      "sha": "078e395a61243c69b2f3628ebfdc2ffc1c6d75fd",
+      "subject": "Load streamed Vegas city in Host/Join play flow",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 11,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-landmarks-setb-d0b9",
+      "sha": "a6d6c27a69438029aba3eeee124a87f638a0db89",
+      "subject": "Add Vegas landmarks Set B hero prefabs and placement manifest",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 5,
+        "WARN": 9,
+        "FAIL": 2,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "6/5130 enterable prefabs have props inside the 1.5 m door clear zone",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-parking",
+      "sha": "353fda3098707b4f48ed79d61e470130c19f2873",
+      "subject": "WIP: add Vegas parking pipeline, georef, and PBR kit scaffolding",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 1,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-qa",
+      "sha": "4859597d0c71636d0e60f24f58040295a7e4419f",
+      "subject": "Add Vegas QA aggregate validator and first checkout report.",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 1,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-integrate-eaf9",
+      "sha": "30ce89759b3e802d44eaaf59e1fb26f3cf609978",
+      "subject": "Integrate Vegas Ring 1 cells, streaming shell, and shared pipeline fixes",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 11,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s01-21da",
+      "sha": "f0dce46a2d417b65fb825c015607573d36879e38",
+      "subject": "Add Vegas 1:1 Ring 1 sector 01 cells from OSM and city footprints",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "3/21 POIs/landmarks have nearby placed content; missing 18",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s03-f0d1",
+      "sha": "75c8a5a862bd5226d3a198631d764a9298a1d218",
+      "subject": "Add Vegas 1:1 Ring 1 sector 03 north cells with OSM street dressing",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "3/21 POIs/landmarks have nearby placed content; missing 18",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s05-5375",
+      "sha": "2e499a7effc220303cd1395986356a7bd4ecd33c",
+      "subject": "Allow other Ring 1 sector cells after merging main",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s06-1bcc",
+      "sha": "0259e84bf4714716c02b628d2733146369d36aad",
+      "subject": "Merge origin/main after Ring 1 sectors 04 and 07 landed Co-authored-by: PapaSwole <PapaSwole@users.noreply.github.com>",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s07-f52c",
+      "sha": "71b4929403b9aa9081b92e40df4fa2a2482b2adb",
+      "subject": "Add Vegas 1:1 Ring 1 sector 07 cells from OSM and city footprints",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s08-0bc7",
+      "sha": "9533feaa6f6592d98f8ac4cea771ed58753487df",
+      "subject": "Merge origin/main into Ring 1 sector 08 after sector 09 landed Co-authored-by: PapaSwole <PapaSwole@users.noreply.github.com>",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s09-d736",
+      "sha": "d2c273d5098cbac8b0b151d18089b9d20de0fa12",
+      "subject": "Add Vegas 1:1 Ring 1 sector 09 cells from OSM and city footprints",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-r01-s10-331f",
+      "sha": "b5c3d5fd71fc5db94c0432ea3ed1a4b7710f28bf",
+      "subject": "Add Vegas 1:1 Ring 1 sector 10 cells from OSM and city footprints",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-ring1-sector-02-4341",
+      "sha": "ed2d8fc86ca3e654779d8709c8670f8bdccea381",
+      "subject": "Add Vegas 1:1 Ring 1 sector 02 cells from OSM and city footprints",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 2,
+        "WARN": 10,
+        "FAIL": 3,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "validate_road_buildings.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "4/21 POIs/landmarks have nearby placed content; missing 17",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-ring2-north-strat-7b8f",
+      "sha": "4bbe369f67c0c728c16f10586392008e1ca6d5eb",
+      "subject": "Merge origin/main road-building clearance into Ring 2 seam fill Co-authored-by: PapaSwole <PapaSwole@users.noreply.github.com>",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 3,
+        "WARN": 11,
+        "FAIL": 2,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "validate_overlaps.py is missing",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no businessIndex or stable business ids found yet; rivals/saves need unique ids",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML",
+        "Fabio weathered PBR library is missing",
+        "CC0 pack is missing",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-signature-interiors-1bc2",
+      "sha": "2f8ac9b3c80bf267d2bb7d61aa7852dbccb1637d",
+      "subject": "Add Vegas signature interior kits for casinos, shows, buffets, chapels, and pawn shops",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 1,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "Tools/CityPipeline/vegas/config.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-south-strip",
+      "sha": "d0dfb61eb7c92378504c9d48c0b796dd4d528b7d",
+      "subject": "Add South Strip folder meta.",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 9,
+        "FAIL": 6,
+        "INFO": 5
+      },
+      "georef": {
+        "configPath": "config/cities/vegas.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "road way/1104333931 intersects building way_27858544",
+        "road way/1104333932 intersects building way_27858544",
+        "road way/1104333933 intersects building way_27858544",
+        "road way/1104333934 intersects building way_27858544",
+        "road way/567194726 intersects building way_29709970",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "19/21 POIs/landmarks have nearby placed content; missing 2",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    },
+    {
+      "branch": "origin/cursor/vegas-west",
+      "sha": "658afa8fe663a663ce5cffc7f5fd570cc3baaee4",
+      "subject": "Add Vegas west layout builder, validator, and cell emitter.",
+      "status": "FAIL",
+      "counts": {
+        "PASS": 6,
+        "WARN": 10,
+        "FAIL": 2,
+        "INFO": 6
+      },
+      "georef": {
+        "configPath": "config/cities/vegas.json",
+        "originLat": 36.17005,
+        "originLon": -115.14155,
+        "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+        "usedFallback": false,
+        "regionsPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+        "poiPath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+        "georeferencePath": "origin/cursor/la-city-pipeline:Assets/_Project/City/Data/vegas/vegas_georeference.json"
+      },
+      "failMessages": [
+        "Assets/_Project/City/Data/vegas/west/region.json extends 185837261 m^2 outside V9",
+        "sampled building prefabs have no LODGroup / LOD0-2 / impostor; full-valley up-front load needs them"
+      ],
+      "warnMessages": [
+        "Known Ring 0 pair way_864027291 x ms_ms_023013100.csv_127 remains",
+        "coordinator regions V6 and V9 overlap by 121.8 m^2",
+        "coordinator regions V7 and V8 overlap by 61.2 m^2",
+        "coordinator regions V9 and V10 overlap by 168.0 m^2",
+        "Assets/_Project/City/Data/vegas/west/region.json extends 68911772 m^2 outside the valley bbox",
+        "18/21 POIs/landmarks have nearby placed content; missing 3",
+        "no LAStorefrontInteriorSlot components found; interiors cannot snap yet",
+        "no NavMeshSurface or baked NavMesh assets in sampled Vegas cells; bake is an in-editor step",
+        "120/120 sampled building prefabs are still cube-shell YAML; FacadeMeshBuilder adds recessed windows at runtime",
+        "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+      ]
+    }
+  ]
+}

@@ -484,9 +484,10 @@ def check_door_clear_zones(root: Path) -> dict:
                 "Visual",
                 "ArtSwapPoint",
                 "RegisterPoint",
+                path.stem,
             }:
                 continue
-            if box["name"].startswith("Wall_") or box["name"].startswith("Bld_"):
+            if box["name"].startswith(("Wall_", "Bld_", "LOD", "Impostor")):
                 continue
             # Roof and upper shells sit above the walking clear zone.
             if box["y"] - abs(box["sy"]) * 0.5 > DOOR_H:
@@ -886,6 +887,264 @@ def check_performance(root: Path) -> dict:
         "cityDiskBytes": disk,
         "streamingPresent": streaming,
         "lodMissing": lod_missing,
+    }
+
+
+EXPECTED_CATEGORIES = {
+    "Bank": 0,
+    "SyndicateBackroom": 1,
+    "Nightclub": 2,
+    "Bar": 3,
+    "Restaurant": 4,
+    "Retail": 5,
+    "Office": 6,
+    "Warehouse": 7,
+    "SupplyHub": 8,
+    "Casino": 9,
+    "Showroom": 10,
+    "Buffet": 11,
+    "WeddingChapel": 12,
+    "PawnShop": 13,
+}
+REGISTRY_PATHS = (
+    "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset",
+    "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset",
+)
+KIT_GUID_RE = re.compile(r"guid: ([0-9a-f]{32})")
+ENUM_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+)\s*,?\s*$", re.M)
+
+
+def _registry_guids(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    text = path.read_text(errors="ignore")
+    # First guid is the registry script; remaining guids are kit assets.
+    guids = KIT_GUID_RE.findall(text)
+    return guids[1:] if guids else []
+
+
+def _kit_index(root: Path) -> dict[str, dict]:
+    index = {}
+    interiors = root / "Assets/_Project/Interiors"
+    if not interiors.exists():
+        return index
+    guid_by_asset = {}
+    for meta in interiors.rglob("*.asset.meta"):
+        match = re.search(r"^guid: ([0-9a-f]{32})", meta.read_text(errors="ignore"), re.M)
+        if match:
+            guid_by_asset[match.group(1)] = Path(str(meta)[:-5])
+    for guid, asset in guid_by_asset.items():
+        if not asset.exists():
+            continue
+        text = asset.read_text(errors="ignore")
+        if "variantId:" not in text and "category:" not in text:
+            continue
+        cat = re.search(r"^\s*category:\s*(-?\d+)", text, re.M)
+        variant = re.search(r"^\s*variantId:\s*(.*)$", text, re.M)
+        size = re.search(r"^\s*size:\s*(-?\d+)", text, re.M)
+        name = re.search(r"^\s*m_Name:\s*(.*)$", text, re.M)
+        index[guid] = {
+            "path": str(asset.relative_to(root)),
+            "name": (name.group(1).strip() if name else asset.stem),
+            "category": int(cat.group(1)) if cat else None,
+            "size": int(size.group(1)) if size else None,
+            "variantId": variant.group(1).strip() if variant else "",
+        }
+    return index
+
+
+def check_interior_registries(root: Path) -> dict:
+    findings = []
+    enum_path = root / "Assets/_Project/Interiors/LA/Core/LAInteriorCategory.cs"
+    enum_map = {}
+    if not enum_path.exists():
+        findings.append(finding("FAIL", "registry", "LAInteriorCategory.cs is missing"))
+    else:
+        for name, value in ENUM_RE.findall(enum_path.read_text(errors="ignore")):
+            enum_map[name] = int(value)
+        missing = [name for name in EXPECTED_CATEGORIES if name not in enum_map]
+        extra = [name for name in enum_map if name not in EXPECTED_CATEGORIES]
+        drifted = [
+            f"{name}={enum_map[name]} expected {EXPECTED_CATEGORIES[name]}"
+            for name in EXPECTED_CATEGORIES
+            if name in enum_map and enum_map[name] != EXPECTED_CATEGORIES[name]
+        ]
+        values = list(enum_map.values())
+        dup_values = sorted({v for v in values if values.count(v) > 1})
+        if missing or drifted or dup_values:
+            findings.append(
+                finding(
+                    "FAIL",
+                    "registry",
+                    "LAInteriorCategory enum conflicts with the shared 0-13 contract",
+                    missing=missing,
+                    drifted=drifted,
+                    duplicateValues=dup_values,
+                )
+            )
+        else:
+            findings.append(finding("PASS", "registry", "LAInteriorCategory keeps stable values 0-13"))
+        if extra:
+            findings.append(finding("WARN", "registry", f"extra interior categories: {extra}"))
+
+    registries = []
+    for rel in REGISTRY_PATHS:
+        path = root / rel
+        guids = _registry_guids(path)
+        registries.append((rel, guids, path.exists()))
+        if not path.exists():
+            findings.append(finding("FAIL", "registry", f"missing {rel}"))
+
+    if all(exists for _, _, exists in registries):
+        a = registries[0][1]
+        b = registries[1][1]
+        if a != b:
+            only_a = [g for g in a if g not in b]
+            only_b = [g for g in b if g not in a]
+            findings.append(
+                finding(
+                    "FAIL",
+                    "registry",
+                    "Core and Resources LAInteriorRegistry copies disagree",
+                    onlyCore=only_a[:12],
+                    onlyResources=only_b[:12],
+                    coreCount=len(a),
+                    resourcesCount=len(b),
+                )
+            )
+        else:
+            findings.append(finding("PASS", "registry", f"both registry copies list the same {len(a)} kits"))
+
+        dup = sorted({g for g in a if a.count(g) > 1})
+        if dup:
+            findings.append(finding("FAIL", "registry", f"{len(dup)} kit GUIDs are registered more than once", sample=dup[:12]))
+
+        kits = _kit_index(root)
+        missing_kits = [g for g in a if g not in kits]
+        if missing_kits:
+            findings.append(
+                finding("FAIL", "registry", f"{len(missing_kits)} registered kit GUIDs do not resolve", sample=missing_kits[:12])
+            )
+        unregistered = [info["path"] for guid, info in kits.items() if guid not in a]
+        if unregistered:
+            findings.append(
+                finding(
+                    "FAIL",
+                    "registry",
+                    f"{len(unregistered)} interior kit assets are not in the shared registry",
+                    sample=unregistered[:12],
+                )
+            )
+        bad_cat = []
+        variant_keys = defaultdict(list)
+        for guid in a:
+            info = kits.get(guid)
+            if not info:
+                continue
+            cat = info.get("category")
+            if cat is None or cat not in EXPECTED_CATEGORIES.values():
+                bad_cat.append(info["path"])
+            variant_keys[(cat, info.get("size"), info.get("variantId"))].append(info["name"])
+        if bad_cat:
+            findings.append(finding("FAIL", "registry", f"{len(bad_cat)} kits use a category outside the enum", sample=bad_cat[:12]))
+        collisions = {k: v for k, v in variant_keys.items() if k[1] and len(v) > 1}
+        if collisions:
+            findings.append(
+                finding(
+                    "WARN",
+                    "registry",
+                    f"{len(collisions)} category+size+variantId keys are shared by more than one kit",
+                    sample=[
+                        {"category": k[0], "size": k[1], "variantId": k[2], "kits": v}
+                        for k, v in list(collisions.items())[:8]
+                    ],
+                )
+            )
+        covered = sorted({kits[g]["category"] for g in a if g in kits and kits[g]["category"] is not None})
+        missing_cats = [name for name, value in EXPECTED_CATEGORIES.items() if value not in covered]
+        if missing_cats:
+            findings.append(finding("WARN", "registry", f"registry has no kits for: {missing_cats}"))
+        else:
+            findings.append(finding("PASS", "registry", "every shared interior category has at least one registered kit"))
+
+    return {
+        "name": "registry",
+        "findings": findings,
+        "enum": enum_map,
+        "registryCounts": {rel: len(guids) for rel, guids, _ in registries},
+    }
+
+
+def check_buildings_audit(root: Path) -> dict:
+    findings = []
+    script_candidates = [
+        root / "tools/validate_buildings.py",
+        Path(__file__).resolve().parents[6] / "tools/validate_buildings.py",
+    ]
+    script = next((p for p in script_candidates if p.exists()), None)
+    if script is None:
+        findings.append(finding("WARN", "buildings", "tools/validate_buildings.py (#92) is not available"))
+        return {"name": "buildings", "findings": findings}
+
+    proc = subprocess.run(
+        [sys.executable, str(script), "--repo", str(root), "--no-write"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+    )
+    text = (proc.stdout or "") + (proc.stderr or "")
+    dup_names = 0
+    orphans = 0
+    broken = 0
+    dup_guids = 0
+    m = re.search(r"(\d+) prefab filenames exist in more than one folder", text)
+    if m:
+        dup_names = int(m.group(1))
+    m = re.search(r"(\d+) building prefabs/kits have no GUID or path references", text)
+    if m:
+        orphans = int(m.group(1))
+    if "No broken project GUID references" in text:
+        broken = 0
+    else:
+        m = re.search(r"(\d+) broken", text)
+        broken = int(m.group(1)) if m else (1 if "broken" in text.lower() and proc.returncode else 0)
+    if "No duplicate .meta GUIDs" in text:
+        dup_guids = 0
+    else:
+        m = re.search(r"(\d+) duplicate", text)
+        dup_guids = int(m.group(1)) if m else 0
+
+    if proc.returncode not in (0, 1) and "Gabagool building audit" not in text:
+        findings.append(finding("FAIL", "buildings", "validate_buildings.py failed to run", report=text[-1500:]))
+    if broken or dup_guids or proc.returncode == 1:
+        findings.append(
+            finding(
+                "FAIL",
+                "buildings",
+                f"#92 audit hard failure: broken GUID refs {broken}, duplicate GUIDs {dup_guids}",
+                report=text[-1500:],
+            )
+        )
+    else:
+        findings.append(finding("PASS", "buildings", "no broken project GUIDs or duplicate .meta GUIDs"))
+    if dup_names:
+        findings.append(finding("WARN", "buildings", f"{dup_names} duplicate prefab filename groups"))
+    if orphans:
+        findings.append(finding("WARN", "buildings", f"{orphans} building prefabs/kits have no GUID or path users"))
+    if "two LAInteriorRegistry.asset copies currently match" in text:
+        findings.append(finding("PASS", "buildings", "building audit agrees the two interior registries match"))
+    elif "LAInteriorRegistry" in text:
+        findings.append(finding("WARN", "buildings", "building audit reported a registry mismatch"))
+
+    return {
+        "name": "buildings",
+        "findings": findings,
+        "duplicatePrefabNames": dup_names,
+        "orphans": orphans,
+        "brokenGuids": broken,
+        "duplicateGuids": dup_guids,
+        "exitCode": proc.returncode,
+        "raw": text,
     }
 
 

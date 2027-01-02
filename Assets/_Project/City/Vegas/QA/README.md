@@ -33,6 +33,8 @@ Editor: **Tools > Gabagool > Vegas QA > Validate Current Checkout**.
 - NavMesh readiness heuristics
 - Quality bar: PBR maps, cube-shell vs facade depth, LOD0-2
 - Performance heuristics: tris, draw calls, disk, streaming vs up-front load
+- Shared `LAInteriorRegistry` copies and `LAInteriorCategory` values 0-13
+- Fabio `tools/validate_buildings.py` (#92): duplicate prefab names, orphans, broken GUIDs
 
 Georeference is read from `config/cities/vegas.json` or `Tools/CityPipeline/city/vegas.json` when those files exist. If they are missing, the validator can read them from `origin/cursor/la-city-pipeline`. The Strip point `36.1147, -115.1728` is the last-resort fallback.
 

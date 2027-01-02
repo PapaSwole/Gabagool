@@ -26,7 +26,7 @@ BUSINESS_KEYS = (
 )
 
 ID_RE = re.compile(
-    r"(?:businessIndex|businessId|stableId|slotId|BusinessId)\s*[:=]\s*\"?([A-Za-z0-9_.:-]+)\"?"
+    r"(?:businessIndex|businessId|stableId|slotId|BusinessId)\s*[:=]\s*\"([A-Za-z0-9_.:-]+)\""
 )
 SLOT_GUID = "032cbc88d48f3b644762706ee6f93fc4"
 
@@ -70,18 +70,21 @@ def collect_layout_entities(root: Path) -> dict:
         if not isinstance(payload, dict):
             continue
         files.append(str(path.relative_to(root)))
-        for b in payload.get("buildings") or []:
+        building_rows = payload.get("buildings") if isinstance(payload.get("buildings"), list) else []
+        road_rows = payload.get("roads") if isinstance(payload.get("roads"), list) else []
+        sidewalk_rows = payload.get("sidewalks") if isinstance(payload.get("sidewalks"), list) else []
+        for b in building_rows:
             if isinstance(b, dict):
                 rec = dict(b)
                 rec["_file"] = str(path.relative_to(root))
                 buildings.append(rec)
                 businesses.extend(extract_business_ids(b, str(path.relative_to(root))))
-        for r in payload.get("roads") or []:
+        for r in road_rows:
             if isinstance(r, dict):
                 rec = dict(r)
                 rec["_file"] = str(path.relative_to(root))
                 roads.append(rec)
-        for s in payload.get("sidewalks") or []:
+        for s in sidewalk_rows:
             if isinstance(s, dict):
                 sidewalks.append(s)
         businesses.extend(extract_business_ids(payload, str(path.relative_to(root))))
@@ -131,7 +134,12 @@ def scan_text_ids(root: Path, folders: list[Path]) -> list[dict]:
                 for match in re.finditer(r"businessIndex:\s*(-?\d+)", text):
                     found.append({"businessIndex": int(match.group(1)), "source": rel})
             for match in ID_RE.finditer(text):
-                found.append({"id": match.group(1), "source": rel})
+                value = match.group(1).strip().strip('"')
+                if not value or value.endswith(":") or "." in value and value.split(".", 1)[0] in {"rec", "shop", "business", "b"}:
+                    continue
+                if value in {"businessId", "slotId", "stableId", "businessIndex"}:
+                    continue
+                found.append({"id": value, "source": rel})
             if SLOT_GUID in text or "LAStorefrontInteriorSlot" in text:
                 found.append({"interiorSlot": True, "source": rel})
     return found

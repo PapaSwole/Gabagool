@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T04:05:24.522681+00:00",
+  "generatedAt": "2027-01-02T04:31:07.110695+00:00",
   "root": "/agent/repos/Gabagool",
   "georef": {
     "configPath": "Tools/CityPipeline/vegas/config.json",
@@ -14,8 +14,8 @@
   "summary": {
     "status": "FAIL",
     "counts": {
-      "PASS": 6,
-      "WARN": 9,
+      "PASS": 9,
+      "WARN": 14,
       "FAIL": 2,
       "INFO": 6
     }
@@ -77,7 +77,9 @@
           "message": "coordinator regions V9 and V10 overlap by 168.0 m^2"
         }
       ],
-      "helperClaims": []
+      "helperClaims": [
+        "Assets/_Project/City/Data/vegas/signage/inputs/vegas.json"
+      ]
     },
     {
       "name": "poi",
@@ -107,7 +109,7 @@
         {
           "severity": "PASS",
           "check": "doors",
-          "message": "5124 doorways keep a 1.5 m x 2.4 m clear zone"
+          "message": "5130 doorways keep a 1.5 m x 2.4 m clear zone"
         },
         {
           "severity": "WARN",
@@ -115,7 +117,7 @@
           "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
         }
       ],
-      "enterable": 5124,
+      "enterable": 5130,
       "blocked": 0,
       "slots": 0
     },
@@ -123,13 +125,13 @@
       "name": "business",
       "findings": [
         {
-          "severity": "PASS",
+          "severity": "WARN",
           "check": "business",
-          "message": "14 unique stable business ids"
+          "message": "no businessIndex or stable business ids found yet; rivals/saves need unique ids"
         }
       ],
       "indexCount": 0,
-      "stableCount": 14,
+      "stableCount": 0,
       "duplicates": 0
     },
     {
@@ -148,7 +150,7 @@
         {
           "severity": "INFO",
           "check": "navmesh",
-          "message": "colliders in sample: box 12079, mesh 0"
+          "message": "colliders in sample: box 12077, mesh 0"
         }
       ],
       "cells": 2044,
@@ -204,12 +206,12 @@
         {
           "severity": "INFO",
           "check": "perf",
-          "message": "cells 2044, prefabs 5788, sampled renderers 7195, unique materials in sample 8, city disk 1437.7 MiB"
+          "message": "cells 2044, prefabs 5814, sampled renderers 7180, unique materials in sample 10, city disk 1450.5 MiB"
         },
         {
           "severity": "INFO",
           "check": "perf",
-          "message": "sample cube meshes 7186 (~86232 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+          "message": "sample cube meshes 7170 (~86040 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
         },
         {
           "severity": "WARN",
@@ -218,14 +220,171 @@
         }
       ],
       "cells": 2044,
-      "prefabs": 5788,
-      "sampledRenderers": 7195,
-      "uniqueMaterialsSample": 8,
-      "estimatedSampleTris": 86232,
-      "estimatedDrawCalls": 128682,
-      "cityDiskBytes": 1507516882,
+      "prefabs": 5814,
+      "sampledRenderers": 7180,
+      "uniqueMaterialsSample": 10,
+      "estimatedSampleTris": 86040,
+      "estimatedDrawCalls": 128414,
+      "cityDiskBytes": 1520955172,
       "streamingPresent": true,
       "lodMissing": true
+    },
+    {
+      "name": "registry",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "registry",
+          "message": "LAInteriorCategory keeps stable values 0-13"
+        },
+        {
+          "severity": "PASS",
+          "check": "registry",
+          "message": "both registry copies list the same 99 kits"
+        },
+        {
+          "severity": "WARN",
+          "check": "registry",
+          "message": "8 category+size+variantId keys are shared by more than one kit",
+          "sample": [
+            {
+              "category": 4,
+              "size": 1,
+              "variantId": "A",
+              "kits": [
+                "LA_Restaurant_Diner_M_A",
+                "LA_Restaurant_Steakhouse_M_A",
+                "LA_Restaurant_TacoBurger_M_A"
+              ]
+            },
+            {
+              "category": 4,
+              "size": 1,
+              "variantId": "B",
+              "kits": [
+                "LA_Restaurant_Diner_M_B",
+                "LA_Restaurant_Steakhouse_M_B",
+                "LA_Restaurant_TacoBurger_M_B"
+              ]
+            },
+            {
+              "category": 4,
+              "size": 2,
+              "variantId": "A",
+              "kits": [
+                "LA_Restaurant_Diner_L_A",
+                "LA_Restaurant_Steakhouse_L_A",
+                "LA_Restaurant_TacoBurger_L_A"
+              ]
+            },
+            {
+              "category": 4,
+              "size": 2,
+              "variantId": "B",
+              "kits": [
+                "LA_Restaurant_Diner_L_B",
+                "LA_Restaurant_Steakhouse_L_B",
+                "LA_Restaurant_TacoBurger_L_B"
+              ]
+            },
+            {
+              "category": 5,
+              "size": 1,
+              "variantId": "A",
+              "kits": [
+                "LA_Retail_Souvenir_M_A",
+                "LA_Retail_Convenience_M_A",
+                "LA_Retail_Boutique_M_A"
+              ]
+            },
+            {
+              "category": 5,
+              "size": 1,
+              "variantId": "B",
+              "kits": [
+                "LA_Retail_Souvenir_M_B",
+                "LA_Retail_Convenience_M_B",
+                "LA_Retail_Boutique_M_B"
+              ]
+            },
+            {
+              "category": 5,
+              "size": 2,
+              "variantId": "A",
+              "kits": [
+                "LA_Retail_Souvenir_L_A",
+                "LA_Retail_Convenience_L_A",
+                "LA_Retail_Boutique_L_A"
+              ]
+            },
+            {
+              "category": 5,
+              "size": 2,
+              "variantId": "B",
+              "kits": [
+                "LA_Retail_Souvenir_L_B",
+                "LA_Retail_Convenience_L_B",
+                "LA_Retail_Boutique_L_B"
+              ]
+            }
+          ]
+        },
+        {
+          "severity": "WARN",
+          "check": "registry",
+          "message": "registry has no kits for: ['Office', 'Warehouse', 'SupplyHub']"
+        }
+      ],
+      "enum": {
+        "Bank": 0,
+        "SyndicateBackroom": 1,
+        "Nightclub": 2,
+        "Bar": 3,
+        "Restaurant": 4,
+        "Retail": 5,
+        "Office": 6,
+        "Warehouse": 7,
+        "SupplyHub": 8,
+        "Casino": 9,
+        "Showroom": 10,
+        "Buffet": 11,
+        "WeddingChapel": 12,
+        "PawnShop": 13
+      },
+      "registryCounts": {
+        "Assets/_Project/Interiors/LA/Core/LAInteriorRegistry.asset": 99,
+        "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset": 99
+      }
+    },
+    {
+      "name": "buildings",
+      "findings": [
+        {
+          "severity": "PASS",
+          "check": "buildings",
+          "message": "no broken project GUIDs or duplicate .meta GUIDs"
+        },
+        {
+          "severity": "WARN",
+          "check": "buildings",
+          "message": "1296 duplicate prefab filename groups"
+        },
+        {
+          "severity": "WARN",
+          "check": "buildings",
+          "message": "2359 building prefabs/kits have no GUID or path users"
+        },
+        {
+          "severity": "PASS",
+          "check": "buildings",
+          "message": "building audit agrees the two interior registries match"
+        }
+      ],
+      "duplicatePrefabNames": 1296,
+      "orphans": 2359,
+      "brokenGuids": 0,
+      "duplicateGuids": 0,
+      "exitCode": 0
     }
   ],
   "findings": [
@@ -283,7 +442,7 @@
     {
       "severity": "PASS",
       "check": "doors",
-      "message": "5124 doorways keep a 1.5 m x 2.4 m clear zone"
+      "message": "5130 doorways keep a 1.5 m x 2.4 m clear zone"
     },
     {
       "severity": "WARN",
@@ -291,9 +450,9 @@
       "message": "no LAStorefrontInteriorSlot components found; interiors cannot snap yet"
     },
     {
-      "severity": "PASS",
+      "severity": "WARN",
       "check": "business",
-      "message": "14 unique stable business ids"
+      "message": "no businessIndex or stable business ids found yet; rivals/saves need unique ids"
     },
     {
       "severity": "PASS",
@@ -308,7 +467,7 @@
     {
       "severity": "INFO",
       "check": "navmesh",
-      "message": "colliders in sample: box 12079, mesh 0"
+      "message": "colliders in sample: box 12077, mesh 0"
     },
     {
       "severity": "WARN",
@@ -346,17 +505,139 @@
     {
       "severity": "INFO",
       "check": "perf",
-      "message": "cells 2044, prefabs 5788, sampled renderers 7195, unique materials in sample 8, city disk 1437.7 MiB"
+      "message": "cells 2044, prefabs 5814, sampled renderers 7180, unique materials in sample 10, city disk 1450.5 MiB"
     },
     {
       "severity": "INFO",
       "check": "perf",
-      "message": "sample cube meshes 7186 (~86232 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
+      "message": "sample cube meshes 7170 (~86040 tris at 12 tris/cube); runtime facades add recessed window tris on top of this shell"
     },
     {
       "severity": "WARN",
       "check": "perf",
       "message": "CityCellStreamer still ships; swarm budget wants the full valley loaded up front"
+    },
+    {
+      "severity": "PASS",
+      "check": "registry",
+      "message": "LAInteriorCategory keeps stable values 0-13"
+    },
+    {
+      "severity": "PASS",
+      "check": "registry",
+      "message": "both registry copies list the same 99 kits"
+    },
+    {
+      "severity": "WARN",
+      "check": "registry",
+      "message": "8 category+size+variantId keys are shared by more than one kit",
+      "sample": [
+        {
+          "category": 4,
+          "size": 1,
+          "variantId": "A",
+          "kits": [
+            "LA_Restaurant_Diner_M_A",
+            "LA_Restaurant_Steakhouse_M_A",
+            "LA_Restaurant_TacoBurger_M_A"
+          ]
+        },
+        {
+          "category": 4,
+          "size": 1,
+          "variantId": "B",
+          "kits": [
+            "LA_Restaurant_Diner_M_B",
+            "LA_Restaurant_Steakhouse_M_B",
+            "LA_Restaurant_TacoBurger_M_B"
+          ]
+        },
+        {
+          "category": 4,
+          "size": 2,
+          "variantId": "A",
+          "kits": [
+            "LA_Restaurant_Diner_L_A",
+            "LA_Restaurant_Steakhouse_L_A",
+            "LA_Restaurant_TacoBurger_L_A"
+          ]
+        },
+        {
+          "category": 4,
+          "size": 2,
+          "variantId": "B",
+          "kits": [
+            "LA_Restaurant_Diner_L_B",
+            "LA_Restaurant_Steakhouse_L_B",
+            "LA_Restaurant_TacoBurger_L_B"
+          ]
+        },
+        {
+          "category": 5,
+          "size": 1,
+          "variantId": "A",
+          "kits": [
+            "LA_Retail_Souvenir_M_A",
+            "LA_Retail_Convenience_M_A",
+            "LA_Retail_Boutique_M_A"
+          ]
+        },
+        {
+          "category": 5,
+          "size": 1,
+          "variantId": "B",
+          "kits": [
+            "LA_Retail_Souvenir_M_B",
+            "LA_Retail_Convenience_M_B",
+            "LA_Retail_Boutique_M_B"
+          ]
+        },
+        {
+          "category": 5,
+          "size": 2,
+          "variantId": "A",
+          "kits": [
+            "LA_Retail_Souvenir_L_A",
+            "LA_Retail_Convenience_L_A",
+            "LA_Retail_Boutique_L_A"
+          ]
+        },
+        {
+          "category": 5,
+          "size": 2,
+          "variantId": "B",
+          "kits": [
+            "LA_Retail_Souvenir_L_B",
+            "LA_Retail_Convenience_L_B",
+            "LA_Retail_Boutique_L_B"
+          ]
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "check": "registry",
+      "message": "registry has no kits for: ['Office', 'Warehouse', 'SupplyHub']"
+    },
+    {
+      "severity": "PASS",
+      "check": "buildings",
+      "message": "no broken project GUIDs or duplicate .meta GUIDs"
+    },
+    {
+      "severity": "WARN",
+      "check": "buildings",
+      "message": "1296 duplicate prefab filename groups"
+    },
+    {
+      "severity": "WARN",
+      "check": "buildings",
+      "message": "2359 building prefabs/kits have no GUID or path users"
+    },
+    {
+      "severity": "PASS",
+      "check": "buildings",
+      "message": "building audit agrees the two interior registries match"
     }
   ]
 }

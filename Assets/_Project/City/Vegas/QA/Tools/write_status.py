@@ -90,8 +90,8 @@ def main() -> int:
     lines += [
         "## Branch sweep",
         "",
-        "| Branch | SHA | Status | Fail | Warn | Pass | Notes |",
-        "| --- | --- | --- | ---: | ---: | ---: | --- |",
+        "| Branch | SHA | Status | Fail | Warn | Pass | Dup prefab names | Orphans | Broken GUIDs | Registry | Notes |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for rec in sweep.get("results") or []:
         counts = rec.get("counts") or {}
@@ -99,9 +99,16 @@ def main() -> int:
         if rec.get("error"):
             notes = rec["error"]
         sha = (rec.get("sha") or "")[:10]
+        buildings = rec.get("buildings") or {}
+        registry = rec.get("registry") or {}
+        registry_status = "n/a"
+        if registry.get("findings"):
+            registry_status = "FAIL" if any(f.get("severity") == "FAIL" for f in registry["findings"]) else "PASS"
         lines.append(
             f"| `{rec.get('branch')}` | `{sha}` | {rec.get('status')} | "
-            f"{counts.get('FAIL', 0)} | {counts.get('WARN', 0)} | {counts.get('PASS', 0)} | {md_escape(notes)} |"
+            f"{counts.get('FAIL', 0)} | {counts.get('WARN', 0)} | {counts.get('PASS', 0)} | "
+            f"{buildings.get('duplicatePrefabNames', '')} | {buildings.get('orphans', '')} | "
+            f"{buildings.get('brokenGuids', '')} | {registry_status} | {md_escape(notes)} |"
         )
     if not sweep.get("results"):
         lines.append("| _(sweep not run yet)_ |  |  |  |  |  |  |")

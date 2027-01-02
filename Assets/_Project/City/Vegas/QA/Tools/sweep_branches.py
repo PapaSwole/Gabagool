@@ -24,7 +24,9 @@ SPARSE = [
     "Assets/_Project/Landmarks",
     "Assets/_Project/Homes",
     "Assets/_Project/Art",
+    "Assets/_Project/Docs",
     "Tools/CityPipeline",
+    "tools",
     "config",
     "Docs",
 ]
@@ -40,7 +42,11 @@ def list_branches(root: Path) -> list[str]:
     names = []
     for line in out:
         name = line.strip()
-        if name.startswith("origin/cursor/vegas-") or name == "origin/cursor/la-city-pipeline":
+        if (
+            name.startswith("origin/cursor/vegas-")
+            or name == "origin/cursor/la-city-pipeline"
+            or name == "origin/cursor/fabio-la-int-8-lighting-qa-1414"
+        ):
             names.append(name)
     return sorted(set(names))
 
@@ -127,6 +133,16 @@ def main() -> int:
                     "georef": report["georef"],
                     "failMessages": [f["message"] for f in report["findings"] if f["severity"] == "FAIL"][:12],
                     "warnMessages": [f["message"] for f in report["findings"] if f["severity"] == "WARN"][:12],
+                    "buildings": {
+                        k: v
+                        for k, v in next((c for c in report["checks"] if c.get("name") == "buildings"), {}).items()
+                        if k != "raw"
+                    },
+                    "registry": {
+                        k: v
+                        for k, v in next((c for c in report["checks"] if c.get("name") == "registry"), {}).items()
+                        if k != "findings"
+                    },
                 }
             )
             print(f"{report['summary']['status']}: {ref} {sha[:10]} {subject}")
