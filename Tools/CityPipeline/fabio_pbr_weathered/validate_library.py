@@ -100,8 +100,11 @@ def main() -> int:
             check(f"guid: {guid}" in meta.read_text(), f"{name} GUID unchanged")
         if mat.exists():
             text = mat.read_text()
-            check(shader_guid in text, f"{name} retargeted to weathered shader")
-            check("_MaskMap:" in text, f"{name} has metal/roughness mask")
+            if name == "M_City_Asphalt":
+                check(shader_guid in text, f"{name} retargeted to weathered shader")
+                check("_MaskMap:" in text, f"{name} has metal/roughness mask")
+            else:
+                check("933532a4fcc9baf4fa0491de14d08ed7" in text, f"{name} keeps the pre-PBR city wall/facade look")
         check(guids.get(name) == guid, f"material_guids.json keeps {name}")
 
     lib = SLICE / "Resources/FabioPbrWeatheredLibrary.asset"

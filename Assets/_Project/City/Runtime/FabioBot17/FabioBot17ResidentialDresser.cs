@@ -89,6 +89,8 @@ namespace Gabagool.City.FabioBot17
             if (!EnsureMaterials())
                 return;
 
+            Gabagool.Art.RealisticFacadeApplier.ApplyToScene(scene);
+
             GameObject[] roots = scene.GetRootGameObjects();
             for (int r = 0; r < roots.Length; r++)
             {
@@ -138,6 +140,7 @@ namespace Gabagool.City.FabioBot17
             if (style == FabioBot17ResidentialSelect.Style.Skip)
                 return;
 
+            Material realisticWall = Gabagool.Art.RealisticFacadeApplier.CaptureWallMaterial(building);
             HideOriginalVisuals(building);
             HideFacadeGeometry(buildingsRoot, building);
             HideRooftopHolder(buildingsRoot, building.name);
@@ -165,7 +168,7 @@ namespace Gabagool.City.FabioBot17
             root.transform.SetPositionAndRotation(new Vector3(center.x, groundY, center.z), rot);
             root.transform.SetParent(building, true);
 
-            Material[] mats = MaterialsFor(style, seed);
+            Material[] mats = MaterialsFor(style, seed, realisticWall);
             var renderers = new Renderer[3];
             float[] cuts = { 0.20f, 0.08f, 0.018f };
             for (int lod = 0; lod < 3; lod++)
@@ -315,7 +318,7 @@ namespace Gabagool.City.FabioBot17
             return Resources.Load<Material>("FabioBot17Residential/" + name);
         }
 
-        Material[] MaterialsFor(FabioBot17ResidentialSelect.Style style, int seed)
+        Material[] MaterialsFor(FabioBot17ResidentialSelect.Style style, int seed, Material realisticWall)
         {
             var mats = new Material[FabioBot17MeshBuild.SlotCount];
             if (style == FabioBot17ResidentialSelect.Style.Midcentury)
@@ -341,6 +344,8 @@ namespace Gabagool.City.FabioBot17
                 mats[FabioBot17MeshBuild.SlotCourt] = _court;
                 mats[FabioBot17MeshBuild.SlotGrime] = _grime;
             }
+            if (realisticWall != null)
+                mats[FabioBot17MeshBuild.SlotWall] = realisticWall;
             return mats;
         }
 

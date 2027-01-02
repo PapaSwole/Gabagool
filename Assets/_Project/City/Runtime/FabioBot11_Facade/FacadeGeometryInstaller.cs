@@ -80,6 +80,8 @@ namespace Gabagool.City
             if (!Enabled || !scene.isLoaded || !IsVegasScene(scene))
                 return;
 
+            Gabagool.Art.RealisticFacadeApplier.ApplyToScene(scene);
+
             GameObject[] roots = scene.GetRootGameObjects();
             for (int r = 0; r < roots.Length; r++)
             {

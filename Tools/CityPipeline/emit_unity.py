@@ -539,7 +539,7 @@ def attach_lods(pb: PrefabBuilder, visual, building: dict, meshes: dict):
     pb.add_lod_group(visual, renderers, size)
 
 
-def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, door_h):
+def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, door_h, wall_mat="concrete", baked_facade=False):
     half_w, half_d = width * 0.5, depth * 0.5
     wall_h = GROUND_FLOOR_H if archetype in ("tower", "resort") else max(GROUND_FLOOR_H, min(height, 8.0))
     if archetype == "commercial":
@@ -547,18 +547,19 @@ def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, 
     interior_h = wall_h - ROOF_T
     pb.box("Floor", visual, (0, -FLOOR_T * 0.5, 0), (width, FLOOR_T, depth), "interior", WALKABLE)
     pb.box("Roof", visual, (0, interior_h + ROOF_T * 0.5, 0), (width, ROOF_T, depth), "roof", OBSTACLE)
-    pb.box("Wall_Back", visual, (0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL), "interior", OBSTACLE)
-    pb.box("Wall_Left", visual, (-half_w + WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "interior", OBSTACLE)
-    pb.box("Wall_Right", visual, (half_w - WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "interior", OBSTACLE)
+    pb.box("Wall_Back", visual, (0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL), wall_mat, OBSTACLE)
+    pb.box("Wall_Left", visual, (-half_w + WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), wall_mat, OBSTACLE)
+    pb.box("Wall_Right", visual, (half_w - WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), wall_mat, OBSTACLE)
     side = max(0.2, half_w - door_w * 0.5)
     front_z = -half_d + WALL * 0.5
-    pb.box("Wall_Front_Left", visual, (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "interior", OBSTACLE)
-    pb.box("Wall_Front_Right", visual, (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "interior", OBSTACLE)
+    pb.box("Wall_Front_Left", visual, (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), wall_mat, OBSTACLE)
+    pb.box("Wall_Front_Right", visual, (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), wall_mat, OBSTACLE)
     header_h = max(0.2, interior_h - door_h)
-    pb.box("Wall_Front_Header", visual, (0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL), "interior", OBSTACLE)
+    pb.box("Wall_Front_Header", visual, (0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL), wall_mat, OBSTACLE)
     if archetype in ("tower", "resort") and height > wall_h + 0.5:
         upper_h = height - wall_h
-        pb.box("UpperFacade", visual, (0, wall_h + upper_h * 0.5, 0), (width, upper_h, depth), "building", OBSTACLE, render=False)
+        # Keep the upper mass visible unless a baked facade mesh already covers it.
+        pb.box("UpperFacade", visual, (0, wall_h + upper_h * 0.5, 0), (width, upper_h, depth), wall_mat, OBSTACLE, render=not baked_facade)
     return interior_h
 
 
@@ -577,7 +578,8 @@ def build_building_prefab(building: dict, door_w: float, door_h: float, meshes: 
     arch = building["archetype"]
     half_d = d * 0.5
     if building["enterable"]:
-        build_enterable_visual(pb, visual, w, d, h, arch, door_w, door_h)
+        wall_mat = WALL_MAT.get(wall_material_key(building), "stucco")
+        build_enterable_visual(pb, visual, w, d, h, arch, door_w, door_h, wall_mat=wall_mat, baked_facade=bool(meshes))
         pb.empty("Doorway", root, (0, door_h * 0.5, -half_d))
         if arch == "resort":
             slots = [

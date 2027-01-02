@@ -94,6 +94,7 @@ namespace Gabagool.City.FabioBot16
                 return;
 
             CommercialStripMaterials.Ensure();
+            Gabagool.Art.RealisticFacadeApplier.ApplyToScene(scene);
             Transform buildings = FindBuildings(scene);
             if (buildings == null)
                 return;
@@ -116,8 +117,9 @@ namespace Gabagool.City.FabioBot16
             if (!CommercialStripSelector.ShouldDress(building, local, out CommercialStripCatalog.Entry entry))
                 return;
 
+            Material realisticWall = Gabagool.Art.RealisticFacadeApplier.CaptureWallMaterial(building);
             HideFrontWallRenderers(building);
-            ApplyStripMaterials(building);
+            ApplyStripMaterials(building, realisticWall);
 
             CommercialStripMeshes.LodMeshes lods = CommercialStripMeshes.Build(entry);
             var dress = new GameObject(RootName);
@@ -126,9 +128,9 @@ namespace Gabagool.City.FabioBot16
             dress.transform.localRotation = Quaternion.identity;
             dress.layer = building.gameObject.layer;
 
-            var lod0 = CreateLodChild(dress.transform, "LOD0", lods.Lod0, entry.seed);
-            var lod1 = CreateLodChild(dress.transform, "LOD1", lods.Lod1, entry.seed);
-            var lod2 = CreateLodChild(dress.transform, "LOD2", lods.Lod2, entry.seed);
+            var lod0 = CreateLodChild(dress.transform, "LOD0", lods.Lod0, entry.seed, realisticWall);
+            var lod1 = CreateLodChild(dress.transform, "LOD1", lods.Lod1, entry.seed, realisticWall);
+            var lod2 = CreateLodChild(dress.transform, "LOD2", lods.Lod2, entry.seed, realisticWall);
 
             var group = dress.AddComponent<LODGroup>();
             float size = Mathf.Max(entry.w, entry.d, entry.h);
@@ -142,7 +144,7 @@ namespace Gabagool.City.FabioBot16
             group.size = size;
         }
 
-        static MeshRenderer CreateLodChild(Transform parent, string name, Mesh mesh, int seed)
+        static MeshRenderer CreateLodChild(Transform parent, string name, Mesh mesh, int seed, Material realisticWall)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -154,6 +156,9 @@ namespace Gabagool.City.FabioBot16
             for (int i = 0; i < shared.Length; i++)
                 mats[i] = shared[i];
             mats[CommercialStripMaterials.Neon] = CommercialStripMaterials.NeonFor(seed);
+            // Stucco slot is the wall shell. Keep awnings, glass, neon, and signs.
+            if (realisticWall != null)
+                mats[CommercialStripMaterials.Stucco] = realisticWall;
             renderer.sharedMaterials = mats;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             renderer.receiveShadows = true;
@@ -173,10 +178,11 @@ namespace Gabagool.City.FabioBot16
             }
         }
 
-        static void ApplyStripMaterials(Transform building)
+        static void ApplyStripMaterials(Transform building, Material realisticWall)
         {
-            Material stucco = CommercialStripMaterials.Shared[CommercialStripMaterials.Stucco];
             Material roof = CommercialStripMaterials.Shared[CommercialStripMaterials.Roof];
+            if (realisticWall == null)
+                realisticWall = Gabagool.Art.RealisticFacadeApplier.CaptureWallMaterial(building);
             var renderers = building.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < renderers.Length; i++)
             {
@@ -184,9 +190,14 @@ namespace Gabagool.City.FabioBot16
                 if (r == null) continue;
                 string n = r.name;
                 if (n.StartsWith("Wall_") || n == "UpperFacade")
-                    r.sharedMaterial = stucco;
+                {
+                    if (realisticWall != null)
+                        r.sharedMaterial = realisticWall;
+                }
                 else if (n == "Roof")
                     r.sharedMaterial = roof;
+                else if (n.StartsWith("LOD") && realisticWall != null)
+                    Gabagool.Art.RealisticFacadeApplier.AssignWallSlot(r, realisticWall, CommercialStripMaterials.Stucco);
             }
         }
 
@@ -253,8 +264,9 @@ namespace Gabagool.City.FabioBot16
                     Transform building = buildings.GetChild(b);
                     if (building.Find(RootName) == null)
                         continue;
+                    Material realisticWall = Gabagool.Art.RealisticFacadeApplier.CaptureWallMaterial(building);
                     HideFrontWallRenderers(building);
-                    ApplyStripMaterials(building);
+                    ApplyStripMaterials(building, realisticWall);
                 }
             }
         }
