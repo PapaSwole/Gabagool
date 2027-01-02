@@ -47,3 +47,17 @@ Vegas kits reuse existing project art:
 - Fremont Street Experience canopy language is echoed with emissive neon vault strips; the city canopy mesh itself stays on the Fremont street runtime
 
 No new third-party packs were downloaded.
+
+## Fabio-LA-int-2 — Vegas nightlife
+
+Reused in-repo art (no new third-party downloads):
+
+- Casino neon and lounge kit: `Interiors/Materials/M_Neon_*`, `M_Casino_Gold`, `M_Casino_Carpet`, `M_Casino_Wood`, `M_Casino_BarTop`, `M_Casino_Wall`, `M_Lounge_*`
+- City neon / metal: `City/Materials/M_City_Neon`, `M_City_Metal` (same emissive language as Strip and Fremont night dressing)
+- Fremont canopy look: interior LED vaults use `M_City_Neon` plus casino cyan/gold, matching the runtime Fremont Street Experience canopy (`City/Runtime/FremontStreetCanopy.cs`) without editing City scripts
+- Quaternius Ultimate House Interior (CC0): stools, chairs, shelves, ceiling lights, doors
+- Fabio PBR: curtain glass, concrete, stucco
+
+New nightlife materials under `Interiors/LA/Nightlife/Materials` are original URP Lit colors (dance floor, dayclub pool water, velvet rope, sports-bar felt). No new CC0 downloads.
+
+Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-repo CC0 maps (Poly Haven painted plaster, clay plaster, brick, terracotta tile, brushed concrete; ambientCG Metal009 and Plaster007). Those packed maps are 1K in this repository. No new downloads.
