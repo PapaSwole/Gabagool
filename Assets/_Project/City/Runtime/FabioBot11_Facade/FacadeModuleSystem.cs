@@ -158,7 +158,7 @@ namespace Gabagool.City
 
         static Renderer CreateLodNode(Transform holder, Mesh mesh, Material[] mats, int lod)
         {
-            var go = new GameObject("LOD" + lod);
+            var go = new GameObject("FacadeLOD" + lod);
             go.transform.SetParent(holder, false);
             go.isStatic = true;
             var filter = go.AddComponent<MeshFilter>();
@@ -293,14 +293,36 @@ namespace Gabagool.City
             if (_sharedMats != null)
                 return;
             _sharedMats = new Material[FacadeMeshBuilder.SlotCount];
-            _sharedMats[FacadeMeshBuilder.SlotWall] = MakeLit("M_Facade_Wall", new Color(0.72f, 0.68f, 0.6f), 0.04f, 0.28f);
-            _sharedMats[FacadeMeshBuilder.SlotTrim] = MakeLit("M_Facade_Trim", new Color(0.62f, 0.6f, 0.56f), 0.02f, 0.22f);
-            _sharedMats[FacadeMeshBuilder.SlotGlass] = MakeLit("M_Facade_Glass", new Color(0.18f, 0.28f, 0.34f, 1f), 0.05f, 0.82f);
-            _sharedMats[FacadeMeshBuilder.SlotMetal] = MakeLit("M_Facade_Metal", new Color(0.45f, 0.47f, 0.48f), 0.7f, 0.55f);
-            _sharedMats[FacadeMeshBuilder.SlotRoof] = MakeLit("M_Facade_Roof", new Color(0.22f, 0.21f, 0.2f), 0.02f, 0.18f);
-            _sharedMats[FacadeMeshBuilder.SlotInterior] = MakeLit("M_Facade_Interior", new Color(0.55f, 0.52f, 0.48f), 0.0f, 0.2f);
+            var lib = Resources.Load<Gabagool.Art.FabioPbrWeathered.FabioPbrWeatheredLibrary>("FabioPbrWeatheredLibrary");
+            _sharedMats[FacadeMeshBuilder.SlotWall] = FirstMaterial(lib != null ? lib.stuccoTints : null, lib != null ? lib.boardConcrete : null)
+                ?? MakeLit("M_City_Stucco", new Color(0.72f, 0.68f, 0.6f), 0.04f, 0.28f);
+            _sharedMats[FacadeMeshBuilder.SlotTrim] = (lib != null ? lib.terracotta : null)
+                ?? MakeLit("M_City_Trim", new Color(0.62f, 0.6f, 0.56f), 0.02f, 0.22f);
+            _sharedMats[FacadeMeshBuilder.SlotGlass] = (lib != null ? lib.curtainGlass : null)
+                ?? MakeLit("M_City_Glass", new Color(0.18f, 0.28f, 0.34f, 1f), 0.05f, 0.82f);
+            _sharedMats[FacadeMeshBuilder.SlotMetal] = (lib != null ? lib.brushedAluminum : null)
+                ?? MakeLit("M_City_Metal", new Color(0.45f, 0.47f, 0.48f), 0.7f, 0.55f);
+            _sharedMats[FacadeMeshBuilder.SlotRoof] = (lib != null ? lib.weatheredRoof : null)
+                ?? MakeLit("M_City_Roof", new Color(0.22f, 0.21f, 0.2f), 0.02f, 0.18f);
+            _sharedMats[FacadeMeshBuilder.SlotInterior] = MakeLit("M_City_Interior", new Color(0.55f, 0.52f, 0.48f), 0.0f, 0.2f);
             for (int i = 0; i < _sharedMats.Length; i++)
-                _sharedMats[i].enableInstancing = true;
+            {
+                if (_sharedMats[i] != null)
+                    _sharedMats[i].enableInstancing = true;
+            }
+        }
+
+        static Material FirstMaterial(Material[] set, Material fallback)
+        {
+            if (set != null)
+            {
+                for (int i = 0; i < set.Length; i++)
+                {
+                    if (set[i] != null)
+                        return set[i];
+                }
+            }
+            return fallback;
         }
 
         static Material MakeLit(string name, Color color, float metallic, float smoothness)

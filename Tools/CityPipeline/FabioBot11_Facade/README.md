@@ -9,7 +9,7 @@ Reusable multi-layer facade modules for the 1:1 Vegas buildings. This replaces t
 - LOD0 / LOD1 / LOD2 meshes
 - a `RoofAnchor` that calls `RooftopPropPlacer.PlaceOnRoof` from PR #49 when rooftop props are not already present
 
-Downtown Art Deco / glass towers from Fabio-bot-15 stay in charge of those Ring 0 buildings. Commercial strip malls from Fabio-bot-16 stay in charge of tagged arterial buildings. Parapets, HVAC, vents, and water towers stay with `fabio_bot_12`.
+Downtown Art Deco / glass towers from Fabio-bot-15 stay in charge of those Ring 0 buildings. Commercial strip malls from Fabio-bot-16 stay in charge of tagged arterial buildings. Parapets, HVAC, vents, and water towers stay with `fabio_bot_12`. Facade meshes reuse the weathered PBR library from Fabio-bot-13 when that resource is present.
 
 ## Call from an archetype bot
 

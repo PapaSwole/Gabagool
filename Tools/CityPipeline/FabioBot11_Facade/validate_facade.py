@@ -129,6 +129,8 @@ def main() -> int:
     check("PlaceOnRoof" in system, "roof anchor hooks RooftopPropPlacer.PlaceOnRoof")
     check("FabioBot15Downtown" in system, "downtown Art Deco / glass towers stay with Fabio-bot-15")
     check("FabioBot16_CommercialStrip" in system, "commercial strip malls stay with Fabio-bot-16")
+    check("FabioPbrWeatheredLibrary" in system, "facade materials reuse the merged weathered PBR library")
+    check("FacadeLOD" in system, "LOD nodes stay off the PBR wall-renderer name path")
     check("LODGroup" in system, "runtime builds LODGroups")
     check("DoorWidth = 2.4f" in builder and "DoorHeight = 2.8f" in builder, "runtime keeps the 2.4 x 2.8 m doorway")
     check("HVAC" not in installer and "water tower" not in installer.lower(), "runtime leaves rooftop props to the other bot")
