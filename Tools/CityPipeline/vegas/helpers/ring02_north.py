@@ -337,8 +337,9 @@ def in_north_aabb(x: float, z: float, pad: float = 80.0) -> bool:
     return min_x <= x <= max_x and min_z <= z <= max_z
 
 
-def clean_layout(layout: dict) -> dict:
-    allowed = set(north_cells())
+def clean_layout(layout: dict, allowed: set[tuple[int, int]] | None = None, aabb_fn=None, half: str = "north", boundary: dict | None = None) -> dict:
+    allowed = set(allowed) if allowed is not None else set(north_cells())
+    in_aabb = aabb_fn or in_north_aabb
     buildings = []
     for b in layout.get("buildings") or []:
         if (int(b["cellX"]), int(b["cellZ"])) not in allowed:
@@ -399,11 +400,11 @@ def clean_layout(layout: dict) -> dict:
 
     roads = []
     for road in layout.get("roads") or []:
-        if any(in_north_aabb(p["x"], p["z"]) for p in road.get("points") or []):
+        if any(in_aabb(p["x"], p["z"]) for p in road.get("points") or []):
             roads.append(road)
     sidewalks = []
     for walk in layout.get("sidewalks") or []:
-        if any(in_north_aabb(p["x"], p["z"]) for p in walk.get("points") or []):
+        if any(in_aabb(p["x"], p["z"]) for p in walk.get("points") or []):
             sidewalks.append(walk)
     dressing = [d for d in layout.get("dressing") or [] if (int(d["cellX"]), int(d["cellZ"])) in allowed]
 
@@ -424,8 +425,8 @@ def clean_layout(layout: dict) -> dict:
     cleaned = dict(layout)
     cleaned.update({
         "ringId": "ring02",
-        "half": "north",
-        "boundary": {
+        "half": half,
+        "boundary": boundary or {
             "owns": "Ring 2 north half, Downtown/Ring 1 connection through the Strat",
             "cellX": [RING2_X_MIN, RING2_X_MAX],
             "cellZ": [NORTH_Z_MIN, NORTH_Z_MAX],
