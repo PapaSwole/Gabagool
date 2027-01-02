@@ -145,6 +145,8 @@ namespace Gabagool.Audio
             {
                 CharacterAppearance look = host.Appearance;
                 hint = FirstNonEmpty(look.FeetSourceId, look.CompleteSourceId, look.LegsSourceId, look.ArchetypeId);
+                if (look.PlayerDetailed || look.ShoesIndex > 0)
+                    hint = PlayerLookCatalog.NameOf(PlayerLookCatalog.Shoes, look.ShoesIndex);
                 if (!string.IsNullOrEmpty(look.ArchetypeId) && NpcRoster.TryGet(look.ArchetypeId, out NpcArchetype archetype) &&
                     archetype != null && archetype.appearance != null && archetype.appearance.shoes != null &&
                     archetype.appearance.shoes.Length > 0)
@@ -174,7 +176,7 @@ namespace Gabagool.Audio
                 return ShoeType.Boot;
             if (ContainsAny(blob, "sandal", "flip", "slide", "barefoot"))
                 return ShoeType.Sandal;
-            if (ContainsAny(blob, "oxford", "dress shoe", "brogue"))
+            if (ContainsAny(blob, "oxford", "dress shoe", "brogue", "dress"))
                 return ShoeType.Oxford;
             if (ContainsAny(blob, "loafer", "slip-on", "slip on", "mule"))
                 return ShoeType.Loafer;
