@@ -74,6 +74,8 @@ The mid-Strip gap between Flamingo Road and that north half is `x` in `[-30, -10
 
 The south Strip half is generated south of Flamingo Road: cells `x` in `[-30, -16]`, `z` in `[-74, -49]`, through Russell Road / Mandala Bay. It meets the mid-Strip gap at `z = -48`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_south.py --skip-fetch`.
 
+Two seam holes remained after those Strip sections landed. The west hole is `x` in `[-30, -25]`, `z` in `[-26, -15]`: the gap widened to `x = -30` while the north half stayed at `x >= -24`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_west.py`. The south-east hole is `x` in `[-15, -10]`, `z` in `[-74, -49]`: the south half stopped at `x = -16` while the gap continued to `x = -10`. Rebuild with `python3 Tools/CityPipeline/vegas/helpers/ring02_southeast.py`.
+
 Because this ring sits south of downtown, helpers split by south-to-north cell bands instead of origin angle:
 
 | Sector | Cells | Cell bounds |
