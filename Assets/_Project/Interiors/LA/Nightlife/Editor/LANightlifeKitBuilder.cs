@@ -34,18 +34,17 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
         {
             EnsureFolders();
             string[] sizes = { "S", "M", "L" };
-            string[] variants = { "Sunset", "Hollywood" };
             foreach (string size in sizes)
             {
-                foreach (string variant in variants)
-                {
-                    BuildOne(LAInteriorCategory.Nightclub, size, variant);
-                    BuildOne(LAInteriorCategory.Bar, size, variant);
-                }
+                BuildOne(LAInteriorCategory.Nightclub, size, "Strip");
+                BuildOne(LAInteriorCategory.Nightclub, size, "Mega");
+                BuildOne(LAInteriorCategory.Bar, size, "Fremont");
+                BuildOne(LAInteriorCategory.Bar, size, "Lounge");
+                BuildOne(LAInteriorCategory.Bar, size, "Sports");
             }
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[LA Nightlife] Built 12 nightclub/bar kits.");
+            Debug.Log("[LA Nightlife] Built 15 Vegas nightclub/bar kits.");
         }
 
         private static void BuildOne(LAInteriorCategory category, string size, string variant)
@@ -58,7 +57,7 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
                 float w, d, h;
                 Footprint(size, out w, out d, out h);
                 Palette pal = MakePalette(club, variant);
-                float backX = w * 0.5f - 1.35f;
+                float backX = 0f;
                 BuildShell(root.transform, w, d, h, pal, backX);
                 if (club)
                     DressNightclub(root.transform, size, variant, w, d, h, pal);
@@ -69,7 +68,7 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
                 AddSocket(root.transform, "DoorSocket_Back", new Vector3(backX, 0f, d), 180f, false);
 
                 var hook = root.AddComponent<LAInteriorOwnershipHook>();
-                hook.businessId = "la." + (club ? "nightclub" : "bar") + "." + size.ToLowerInvariant() + "." + variant.ToLowerInvariant();
+                hook.businessId = name;
                 hook.category = category;
                 hook.leasePerDay = Lease(club, size);
                 hook.purchasePrice = Price(club, size);
@@ -96,14 +95,14 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
 
         private static int Lease(bool club, string size)
         {
-            if (club) return size == "S" ? 180 : size == "M" ? 340 : 680;
-            return size == "S" ? 120 : size == "M" ? 230 : 440;
+            if (club) return size == "S" ? 220 : size == "M" ? 410 : 860;
+            return size == "S" ? 140 : size == "M" ? 260 : 490;
         }
 
         private static int Price(bool club, string size)
         {
-            if (club) return size == "S" ? 28000 : size == "M" ? 56000 : 120000;
-            return size == "S" ? 18000 : size == "M" ? 38000 : 82000;
+            if (club) return size == "S" ? 32000 : size == "M" ? 68000 : 145000;
+            return size == "S" ? 20000 : size == "M" ? 42000 : 90000;
         }
 
         private struct Palette
@@ -114,33 +113,61 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
 
         private static Palette MakePalette(bool club, string variant)
         {
-            bool sunset = variant == "Sunset";
+            bool mega = variant == "Mega";
+            bool fremont = variant == "Fremont";
+            bool sports = variant == "Sports";
             var p = new Palette();
             if (club)
             {
-                p.floor = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_Floor.mat" : "Assets/_Project/Interiors/Materials/M_Casino_Carpet.mat");
-                p.wall = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_Wall.mat" : "Assets/_Project/Interiors/Materials/M_Casino_Wall.mat");
-                p.trim = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat" : "Assets/_Project/Interiors/Materials/M_Neon_Gold.mat");
-                p.neonA = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat" : "Assets/_Project/Interiors/Materials/M_Neon_Red.mat");
-                p.neonB = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Neon_Cyan.mat" : "Assets/_Project/Interiors/Materials/M_Neon_Blue.mat");
-                p.barBody = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_BarBody.mat" : "Assets/_Project/Interiors/Materials/M_Casino_Wood.mat");
-                p.barTop = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_BarTop.mat" : "Assets/_Project/Interiors/Materials/M_Casino_BarTop.mat");
-                p.velvet = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Lounge_Velvet.mat" : "Assets/_Project/Interiors/Materials/M_Diner_Booth.mat");
-                p.dance = LoadMat(MatFolder + (sunset ? "/M_Nightlife_Dance_Sunset.mat" : "/M_Nightlife_Dance_Hollywood.mat"));
-                p.light = sunset ? new Color(1f, 0.35f, 0.85f) : new Color(1f, 0.55f, 0.25f);
+                p.floor = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Casino_Carpet.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Floor.mat");
+                p.wall = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Casino_Wall.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Wall.mat");
+                p.trim = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Casino_Gold.mat" : "Assets/_Project/City/Materials/M_City_Neon.mat");
+                p.neonA = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Neon_Gold.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat");
+                p.neonB = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Neon_Red.mat" : "Assets/_Project/Interiors/Materials/M_Neon_Cyan.mat");
+                p.barBody = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Casino_Wood.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_BarBody.mat");
+                p.barTop = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Casino_BarTop.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_BarTop.mat");
+                p.velvet = LoadMat(mega ? "Assets/_Project/Interiors/Materials/M_Diner_Booth.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Velvet.mat");
+                p.dance = LoadMat(MatFolder + (mega ? "/M_Nightlife_Dance_Hollywood.mat" : "/M_Nightlife_Dance_Sunset.mat"));
+                p.light = mega ? new Color(1f, 0.55f, 0.25f) : new Color(1f, 0.28f, 0.72f);
+            }
+            else if (fremont)
+            {
+                p.floor = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_Wood.mat");
+                p.wall = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_Wall.mat");
+                p.trim = LoadMat("Assets/_Project/City/Materials/M_City_Neon.mat");
+                p.neonA = LoadMat("Assets/_Project/Interiors/Materials/M_Neon_Red.mat");
+                p.neonB = LoadMat("Assets/_Project/Interiors/Materials/M_Neon_Cyan.mat");
+                p.barBody = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_Wood.mat");
+                p.barTop = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_BarTop.mat");
+                p.velvet = LoadMat("Assets/_Project/Interiors/Materials/M_Diner_Booth.mat");
+                p.dance = LoadMat(MatFolder + "/M_Nightlife_PoolFelt.mat");
+                p.light = new Color(1f, 0.35f, 0.45f);
+            }
+            else if (sports)
+            {
+                p.floor = LoadMat("Assets/_Project/City/Materials/M_City_Interior.mat");
+                p.wall = LoadMat("Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Stucco_White.mat");
+                p.trim = LoadMat("Assets/_Project/Interiors/Materials/M_Neon_Gold.mat");
+                p.neonA = p.trim;
+                p.neonB = LoadMat("Assets/_Project/Interiors/Materials/M_Neon_Green.mat");
+                p.barBody = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_Wood.mat");
+                p.barTop = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_BarTop.mat");
+                p.velvet = LoadMat("Assets/_Project/Interiors/Materials/M_Diner_Booth.mat");
+                p.dance = LoadMat(MatFolder + "/M_Nightlife_PoolFelt.mat");
+                p.light = new Color(1f, 0.88f, 0.62f);
             }
             else
             {
-                p.floor = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Casino_Wood.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Floor.mat");
-                p.wall = LoadMat(sunset ? "Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Stucco_White.mat" : "Assets/_Project/Interiors/Materials/M_Casino_Wall.mat");
-                p.trim = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Neon_Gold.mat" : "Assets/_Project/Interiors/Materials/M_Neon_Red.mat");
-                p.neonA = p.trim;
-                p.neonB = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Neon_Cyan.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat");
-                p.barBody = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Casino_Wood.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_BarBody.mat");
-                p.barTop = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Casino_BarTop.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_BarTop.mat");
-                p.velvet = LoadMat(sunset ? "Assets/_Project/Interiors/Materials/M_Diner_Booth.mat" : "Assets/_Project/Interiors/Materials/M_Lounge_Velvet.mat");
+                p.floor = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_Floor.mat");
+                p.wall = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_Wall.mat");
+                p.trim = LoadMat("Assets/_Project/Interiors/Materials/M_Casino_Gold.mat");
+                p.neonA = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_Neon.mat");
+                p.neonB = LoadMat("Assets/_Project/Interiors/Materials/M_Neon_Gold.mat");
+                p.barBody = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_BarBody.mat");
+                p.barTop = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_BarTop.mat");
+                p.velvet = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_Velvet.mat");
                 p.dance = LoadMat(MatFolder + "/M_Nightlife_PoolFelt.mat");
-                p.light = sunset ? new Color(1f, 0.82f, 0.55f) : new Color(0.95f, 0.4f, 0.55f);
+                p.light = new Color(0.95f, 0.45f, 0.7f);
             }
             p.stage = LoadMat("Assets/_Project/Interiors/Materials/M_Lounge_Stage.mat");
             p.glass = LoadMat("Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Glass_Curtain.mat");
@@ -180,6 +207,9 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
             Cyl(r, "Stanchion_B", new Vector3(-1.7f, 0.5f, -1.45f), new Vector3(0.08f, 0.5f, 0.08f), pal.gold, true);
             Box(r, "VelvetRope", new Vector3(-1.7f, 0.85f, -1.0f), new Vector3(0.06f, 0.06f, 0.9f), LoadMat(MatFolder + "/M_Nightlife_Rope.mat"), false);
             Box(r, "BouncerPodium", new Vector3(-2.15f, 0.55f, -0.7f), new Vector3(0.45f, 1.1f, 0.4f), pal.barBody, true);
+            var counter = new GameObject("CounterAnchor");
+            counter.transform.SetParent(r, false);
+            counter.transform.localPosition = new Vector3(1.15f, 0f, 3.4f);
 
             float coatZ = 2.35f;
             LodBox(r, "CoatCheck_Counter", new Vector3(-w * 0.5f + 0.7f, 0.55f, coatZ), new Vector3(1.0f, 1.1f, 1.3f), pal.barBody, true);
@@ -200,22 +230,22 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
 
             float danceW = size == "S" ? 2.2f : size == "M" ? 4.2f : 7.0f;
             float danceD = size == "S" ? 2.0f : size == "M" ? 4.0f : 7.5f;
-            float danceZ = size == "S" ? 4.85f : size == "M" ? 8.0f : 13.2f;
+            float danceZ = size == "S" ? 4.55f : size == "M" ? 7.6f : 12.4f;
             Box(r, "DanceFloor", new Vector3(0f, 0.02f, danceZ), new Vector3(danceW, 0.04f, danceD), pal.dance, false);
             Box(r, "DanceNeon", new Vector3(0f, 0.05f, danceZ), new Vector3(danceW + 0.12f, 0.02f, danceD + 0.12f), pal.neonA, false);
-            float djZ = size == "S" ? 6.15f : size == "M" ? 11.55f : 20.4f;
-            float djX = size == "S" ? -0.85f : size == "M" ? -0.6f : 0f;
-            LodBox(r, "DJ_Booth", new Vector3(djX, 0.55f, djZ), new Vector3(size == "S" ? 1.8f : 2.4f, 1.1f, 0.7f), pal.stage, true);
-            Box(r, "DJ_Deck", new Vector3(djX, 1.14f, djZ), new Vector3(size == "S" ? 1.5f : 2.0f, 0.08f, 0.5f), pal.chrome, false);
-            Box(r, "DJ_Neon", new Vector3(djX, 2.4f, d - 0.2f), new Vector3(size == "S" ? 2.0f : 3.2f, 0.12f, 0.04f), pal.neonB, false);
-            Box(r, "Speaker_L", new Vector3(djX - (size == "S" ? 1.15f : 1.7f), 0.7f, djZ), new Vector3(0.4f, 1.4f, 0.4f), pal.stage, true);
-            Box(r, "Speaker_R", new Vector3(djX + (size == "S" ? 0.85f : 1.55f), 0.7f, djZ), new Vector3(0.4f, 1.4f, 0.4f), pal.stage, true);
+            float djZ = size == "S" ? 5.85f : size == "M" ? 11.15f : 19.6f;
+            float djX = -w * 0.5f + (size == "S" ? 1.35f : 2.1f);
+            LodBox(r, "DJ_Booth", new Vector3(djX, 0.55f, djZ), new Vector3(size == "S" ? 1.6f : 2.2f, 1.1f, 0.7f), pal.stage, true);
+            Box(r, "DJ_Deck", new Vector3(djX, 1.14f, djZ), new Vector3(size == "S" ? 1.3f : 1.8f, 0.08f, 0.5f), pal.chrome, false);
+            Box(r, "DJ_Neon", new Vector3(djX, 2.4f, d - 0.2f), new Vector3(size == "S" ? 1.8f : 2.8f, 0.12f, 0.04f), pal.neonB, false);
+            Box(r, "Speaker_L", new Vector3(djX - 0.85f, 0.7f, djZ), new Vector3(0.32f, 1.4f, 0.32f), pal.stage, true);
+            Box(r, "Speaker_R", new Vector3(djX + 0.7f, 0.7f, djZ), new Vector3(0.32f, 1.4f, 0.32f), pal.stage, true);
 
-            float rrW = size == "S" ? 1.45f : 2.4f;
-            Box(r, "Restroom_Wall", new Vector3(-w * 0.5f + rrW, 1.5f, d - 1.15f), new Vector3(0.1f, 3.0f, 2.1f), pal.wall, true);
-            Box(r, "Restroom_Front", new Vector3(-w * 0.5f + rrW * 0.28f, 1.5f, d - 2.2f), new Vector3(rrW * 0.48f, 3.0f, 0.1f), pal.wall, true);
-            Box(r, "Restroom_Sign", new Vector3(-w * 0.5f + 0.85f, 2.4f, d - 2.12f), new Vector3(0.7f, 0.18f, 0.04f), pal.neonB, false);
-            Model(r, "RestroomTrash", Quat + "Trashcan_Small1.fbx", new Vector3(-w * 0.5f + 0.4f, 0f, d - 0.55f), 0f);
+            float rrW = size == "S" ? 1.35f : 2.2f;
+            Box(r, "Restroom_Wall", new Vector3(-w * 0.5f + rrW, 1.5f, d - 2.55f), new Vector3(0.1f, 3.0f, 1.8f), pal.wall, true);
+            Box(r, "Restroom_Front", new Vector3(-w * 0.5f + rrW * 0.28f, 1.5f, d - 3.45f), new Vector3(rrW * 0.42f, 3.0f, 0.1f), pal.wall, true);
+            Box(r, "Restroom_Sign", new Vector3(-w * 0.5f + 0.8f, 2.4f, d - 3.37f), new Vector3(0.7f, 0.18f, 0.04f), pal.neonB, false);
+            Model(r, "RestroomTrash", Quat + "Trashcan_Small1.fbx", new Vector3(-w * 0.5f + 0.4f, 0f, d - 2.7f), 0f);
 
             int vip = size == "S" ? 1 : size == "M" ? 2 : 3;
             for (int i = 0; i < vip; i++)
@@ -223,16 +253,19 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
 
             if (size == "L")
             {
-                Box(r, "Mezzanine_L", new Vector3(-5.4f, 3.55f, d * 0.5f), new Vector3(4.8f, 0.18f, d - 1.2f), pal.floor, true);
-                Box(r, "Mezzanine_R", new Vector3(5.4f, 3.55f, d * 0.5f), new Vector3(4.8f, 0.18f, d - 1.2f), pal.floor, true);
-                Box(r, "Mezzanine_Back", new Vector3(0f, 3.55f, d - 2.2f), new Vector3(6.4f, 0.18f, 3.2f), pal.floor, true);
+                Box(r, "Mezzanine_Floor_L", new Vector3(-5.4f, 3.55f, d * 0.5f), new Vector3(4.8f, 0.18f, d - 1.2f), pal.floor, true);
+                Box(r, "Mezzanine_Floor_R", new Vector3(5.4f, 3.55f, d * 0.5f), new Vector3(4.8f, 0.18f, d - 1.2f), pal.floor, true);
+                Box(r, "Mezzanine_Floor_Back", new Vector3(0f, 3.55f, d - 2.2f), new Vector3(6.4f, 0.18f, 3.2f), pal.floor, true);
                 Box(r, "Rail_L", new Vector3(-3.05f, 4.15f, d * 0.5f), new Vector3(0.08f, 1.0f, d - 1.4f), pal.glass, false);
                 Box(r, "Rail_R", new Vector3(3.05f, 4.15f, d * 0.5f), new Vector3(0.08f, 1.0f, d - 1.4f), pal.glass, false);
                 Box(r, "Stair", new Vector3(-6.6f, 1.7f, 3.2f), new Vector3(1.4f, 3.4f, 2.4f), pal.stage, true);
                 for (int i = 0; i < 3; i++)
                     VipBooth(r, "MezzVIP_" + i, new Vector3(-5.6f, 3.64f, 8.0f + i * 3.2f), 90f, pal);
-                Box(r, "RooftopPlanter_L", new Vector3(-6.8f, 3.9f, 6.0f), new Vector3(0.6f, 0.5f, 1.4f), LoadMat("Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Concrete_Board.mat"), true);
-                Box(r, "RooftopPlanter_R", new Vector3(6.8f, 3.9f, 6.0f), new Vector3(0.6f, 0.5f, 1.4f), LoadMat("Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Concrete_Board.mat"), true);
+                Box(r, "DayclubPool", new Vector3(5.5f, 3.72f, 10.5f), new Vector3(3.4f, 0.16f, 5.2f), LoadMat(MatFolder + "/M_Nightlife_PoolWater.mat"), false);
+                Box(r, "DayclubDeck", new Vector3(5.5f, 3.64f, 10.5f), new Vector3(4.2f, 0.06f, 6.0f), pal.floor, false);
+                Box(r, "Cabana_A", new Vector3(6.6f, 4.15f, 7.4f), new Vector3(1.4f, 0.9f, 1.4f), pal.velvet, true);
+                Box(r, "Cabana_B", new Vector3(6.6f, 4.15f, 13.6f), new Vector3(1.4f, 0.9f, 1.4f), pal.velvet, true);
+                Box(r, "TerraceRail", new Vector3(7.7f, 4.2f, 10.5f), new Vector3(0.08f, 1.0f, 6.2f), pal.glass, false);
                 Box(r, "SkyNeon", new Vector3(0f, 6.6f, d * 0.5f), new Vector3(8.0f, 0.08f, 0.08f), pal.neonA, false);
             }
 
@@ -242,6 +275,9 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
 
         private static void DressBar(Transform r, string size, string variant, float w, float d, float h, Palette pal)
         {
+            var counter = new GameObject("CounterAnchor");
+            counter.transform.SetParent(r, false);
+            counter.transform.localPosition = new Vector3(-1.15f, 0f, 3.4f);
             float barLen = size == "S" ? 2.7f : size == "M" ? 7.4f : 12.0f;
             float barZ = 2.0f + barLen * 0.5f;
             LodBox(r, "LongBar_Body", new Vector3(-w * 0.5f + 0.7f, 0.55f, barZ), new Vector3(0.9f, 1.1f, barLen), pal.barBody, true);
@@ -261,13 +297,13 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
                 BarBooth(r, "Booth_" + i, new Vector3(w * 0.5f - 1.25f, 0f, z), pal);
             }
 
-            float poolZ = size == "S" ? 6.06f : size == "M" ? 9.6f : 15.6f;
-            float poolX = size == "S" ? -1.20f : -0.15f;
+            float poolZ = size == "S" ? 5.55f : size == "M" ? 9.2f : 15.2f;
+            float poolX = size == "S" ? -1.35f : -0.4f;
             float poolSX = size == "S" ? 1.28f : size == "M" ? 2.3f : 2.6f;
             float poolSZ = size == "S" ? 0.84f : size == "M" ? 1.25f : 1.4f;
             PoolTable(r, "PoolTable", new Vector3(poolX, 0f, poolZ), poolSX, poolSZ, pal);
             if (size == "L")
-                PoolTable(r, "PoolTable_B", new Vector3(3.6f, 0f, poolZ), poolSX, poolSZ, pal);
+                PoolTable(r, "PoolTable_B", new Vector3(3.8f, 0f, poolZ), poolSX, poolSZ, pal);
 
             var juke = new GameObject("Jukebox");
             juke.transform.SetParent(r, false);
@@ -277,18 +313,36 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
             Box(juke.transform, "Neon", new Vector3(0f, 1.45f, 0.24f), new Vector3(0.55f, 0.12f, 0.04f), pal.neonA, false);
             Box(juke.transform, "Screen", new Vector3(0f, 1.05f, 0.24f), new Vector3(0.4f, 0.35f, 0.03f), pal.neonB, false);
 
-            float officeW = size == "S" ? 1.10f : 2.8f;
-            Box(r, "Office_Wall", new Vector3(-w * 0.5f + officeW, 1.5f, d - 1.2f), new Vector3(0.1f, 3.0f, 2.2f), pal.wall, true);
-            Box(r, "Office_Front", new Vector3(-w * 0.5f + officeW * 0.30f, 1.5f, d - 2.3f), new Vector3(officeW * 0.52f, 3.0f, 0.1f), pal.wall, true);
-            LodBox(r, "Office_Desk", new Vector3(-w * 0.5f + 0.85f, 0.4f, d - 0.75f), new Vector3(1.1f, 0.8f, 0.55f), pal.barBody, true);
-            Model(r, "OfficeChair", Quat + "Chair_1.fbx", new Vector3(-w * 0.5f + 0.85f, 0f, d - 1.45f), 0f);
-            Model(r, "OfficeShelf", Quat + "Shelf_1.fbx", new Vector3(-w * 0.5f + 0.35f, 0f, d - 0.55f), 90f);
+            if (variant == "Fremont")
+            {
+                Box(r, "CanopyVault", new Vector3(0f, 3.35f, d * 0.5f), new Vector3(w - 0.6f, 0.08f, d - 0.8f), LoadMat(MatFolder + "/M_Nightlife_CanopyLed.mat"), false);
+                Box(r, "CanopyRib_A", new Vector3(0f, 3.28f, d * 0.35f), new Vector3(w - 0.8f, 0.05f, 0.08f), LoadMat("Assets/_Project/City/Materials/M_City_Metal.mat"), false);
+                Box(r, "CanopyRib_B", new Vector3(0f, 3.28f, d * 0.65f), new Vector3(w - 0.8f, 0.05f, 0.08f), LoadMat("Assets/_Project/City/Materials/M_City_Metal.mat"), false);
+                Box(r, "FremontNeon", new Vector3(0f, 2.55f, d - 0.2f), new Vector3(size == "S" ? 2.0f : 3.2f, 0.22f, 0.05f), LoadMat("Assets/_Project/City/Materials/M_City_Neon.mat"), false);
+            }
+            else if (variant == "Sports")
+            {
+                Box(r, "TV_Wall_A", new Vector3(w * 0.5f - 0.12f, 2.3f, 4.2f), new Vector3(0.06f, 0.9f, 1.5f), pal.neonB, false);
+                Box(r, "TV_Wall_B", new Vector3(w * 0.5f - 0.12f, 2.3f, size != "S" ? 6.2f : 5.4f), new Vector3(0.06f, 0.9f, 1.5f), pal.neonA, false);
+                Box(r, "OddsBoard", new Vector3(0f, 2.6f, d - 0.2f), new Vector3(size == "S" ? 2.2f : 3.4f, 0.7f, 0.05f), pal.stage, false);
+            }
+            else
+            {
+                Box(r, "LoungeNeon", new Vector3(0f, 2.55f, d - 0.2f), new Vector3(size == "S" ? 2.0f : 3.0f, 0.2f, 0.05f), pal.neonA, false);
+            }
+
+            float officeW = size == "S" ? 1.10f : 2.6f;
+            Box(r, "Office_Wall", new Vector3(-w * 0.5f + officeW, 1.5f, d - 2.55f), new Vector3(0.1f, 3.0f, 1.8f), pal.wall, true);
+            Box(r, "Office_Front", new Vector3(-w * 0.5f + officeW * 0.30f, 1.5f, d - 3.45f), new Vector3(officeW * 0.48f, 3.0f, 0.1f), pal.wall, true);
+            LodBox(r, "Office_Desk", new Vector3(-w * 0.5f + 0.7f, 0.4f, d - 2.7f), new Vector3(0.9f, 0.8f, 0.5f), pal.barBody, true);
+            Model(r, "OfficeChair", Quat + "Chair_1.fbx", new Vector3(-w * 0.5f + 0.7f, 0f, d - 3.15f), 0f);
+            Model(r, "OfficeShelf", Quat + "Shelf_1.fbx", new Vector3(-w * 0.5f + 0.32f, 0f, d - 2.55f), 90f);
 
             if (size == "L")
             {
-                Box(r, "Mezzanine", new Vector3(0f, 3.55f, d - 4.0f), new Vector3(w - 1.2f, 0.18f, 6.4f), pal.floor, true);
+                Box(r, "Mezzanine_Floor", new Vector3(0f, 3.55f, d - 4.0f), new Vector3(w - 1.2f, 0.18f, 6.4f), pal.floor, true);
                 Box(r, "MezzRail", new Vector3(0f, 4.15f, d - 7.15f), new Vector3(w - 1.6f, 1.0f, 0.08f), pal.glass, false);
-                Box(r, "RoofBar", new Vector3(0f, 4.2f, d - 3.2f), new Vector3(6.0f, 1.1f, 0.8f), pal.barBody, true);
+                Box(r, "RoofBar", new Vector3(-3.4f, 4.2f, d - 3.2f), new Vector3(4.2f, 1.1f, 0.8f), pal.barBody, true);
                 Box(r, "SkyNeon", new Vector3(0f, 6.6f, d * 0.5f), new Vector3(7.0f, 0.08f, 0.08f), pal.neonB, false);
                 Box(r, "Planter_L", new Vector3(-6.8f, 0.3f, 4.0f), new Vector3(0.7f, 0.6f, 1.6f), LoadMat("Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Concrete_Board.mat"), true);
                 Box(r, "Planter_R", new Vector3(6.8f, 0.3f, 4.0f), new Vector3(0.7f, 0.6f, 1.6f), LoadMat("Assets/_Project/Art/FabioPbrWeathered/Materials/M_Pbr_Concrete_Board.mat"), true);

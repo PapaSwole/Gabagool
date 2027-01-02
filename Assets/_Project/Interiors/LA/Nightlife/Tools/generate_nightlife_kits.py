@@ -54,6 +54,9 @@ MAT = {
     "pbr_glass": "ec177210c13c2a9c10d3d00f6d26b745",
     "pbr_stucco": "4f10be5d4c7899fc012f29c8a5361840",
     "pbr_concrete": "d6aca95499b87df9fc4f09ea1faa517e",
+    "city_neon": "81c6de712852a410f616ccd2f406e2ad",
+    "city_metal": "fd9aa3058116b801e88d5114242b8cf3",
+    "city_interior": "05728632984428c33e69365fdf3b1bea",
 }
 
 FBX = {
@@ -107,6 +110,18 @@ NIGHT_MATS = {
         "color": (0.08, 0.32, 0.16),
         "emit": (0.0, 0.0, 0.0),
         "smooth": 0.22,
+    },
+    "M_Nightlife_PoolWater": {
+        "guid": "a71c0e11b2d34f56a7890abcde100005",
+        "color": (0.08, 0.42, 0.62),
+        "emit": (0.05, 0.35, 0.55),
+        "smooth": 0.92,
+    },
+    "M_Nightlife_CanopyLed": {
+        "guid": "a71c0e11b2d34f56a7890abcde100006",
+        "color": (0.05, 0.06, 0.08),
+        "emit": (0.35, 0.55, 1.4),
+        "smooth": 0.7,
     },
 }
 
@@ -349,6 +364,8 @@ def emit_materials() -> Dict[str, str]:
     MAT["dance_hollywood"] = guids["M_Nightlife_Dance_Hollywood"]
     MAT["rope"] = guids["M_Nightlife_Rope"]
     MAT["pool_felt"] = guids["M_Nightlife_PoolFelt"]
+    MAT["pool_water"] = guids["M_Nightlife_PoolWater"]
+    MAT["canopy_led"] = guids["M_Nightlife_CanopyLed"]
     return guids
 
 
@@ -777,6 +794,7 @@ class Emitter:
         self.hook_guid = hook_guid
         self.chunks: List[str] = []
         self.child_transform: Dict[str, int] = {}
+        self.root_go = 0
 
     def transform_id(self, node: Node) -> int:
         if node.fbx:
@@ -791,6 +809,8 @@ class Emitter:
 
         go = fid(self.kit.name, node.path, "go")
         tr = fid(self.kit.name, node.path, "t")
+        if father == 0:
+            self.root_go = go
         comps = [tr]
         extra = []
         lod0_r = lod1_r = None
@@ -897,18 +917,18 @@ class Emitter:
 # ---------- dressing helpers ----------
 
 def palette(variant: str, category: str) -> dict:
-    sunset = variant == "Sunset"
     if category == "Nightclub":
+        mega = variant == "Mega"
         return {
-            "floor": MAT["lounge_floor"] if sunset else MAT["casino_carpet"],
-            "wall": MAT["lounge_wall"] if sunset else MAT["casino_wall"],
-            "trim": MAT["lounge_neon"] if sunset else MAT["neon_gold"],
-            "neon_a": MAT["lounge_neon"] if sunset else MAT["neon_red"],
-            "neon_b": MAT["neon_cyan"] if sunset else MAT["neon_blue"],
-            "bar_body": MAT["lounge_bar_body"] if sunset else MAT["casino_wood"],
-            "bar_top": MAT["lounge_bar_top"] if sunset else MAT["casino_bartop"],
-            "velvet": MAT["lounge_velvet"] if sunset else MAT["diner_booth"],
-            "dance": MAT["dance_sunset"] if sunset else MAT["dance_hollywood"],
+            "floor": MAT["casino_carpet"] if mega else MAT["lounge_floor"],
+            "wall": MAT["casino_wall"] if mega else MAT["lounge_wall"],
+            "trim": MAT["casino_gold"] if mega else MAT["city_neon"],
+            "neon_a": MAT["neon_gold"] if mega else MAT["lounge_neon"],
+            "neon_b": MAT["neon_red"] if mega else MAT["neon_cyan"],
+            "bar_body": MAT["casino_wood"] if mega else MAT["lounge_bar_body"],
+            "bar_top": MAT["casino_bartop"] if mega else MAT["lounge_bar_top"],
+            "velvet": MAT["diner_booth"] if mega else MAT["lounge_velvet"],
+            "dance": MAT["dance_hollywood"] if mega else MAT["dance_sunset"],
             "stage": MAT["lounge_stage"],
             "curtain": MAT["lounge_curtain"],
             "gold": MAT["casino_gold"],
@@ -916,17 +936,57 @@ def palette(variant: str, category: str) -> dict:
             "chrome": MAT["chrome"],
             "bottle": MAT["bottle"],
             "ceiling": MAT["ceiling"],
-            "light": (1.0, 0.35, 0.85) if sunset else (1.0, 0.55, 0.25),
+            "light": (1.0, 0.55, 0.25) if mega else (1.0, 0.28, 0.72),
+        }
+    if variant == "Fremont":
+        return {
+            "floor": MAT["casino_wood"],
+            "wall": MAT["casino_wall"],
+            "trim": MAT["city_neon"],
+            "neon_a": MAT["neon_red"],
+            "neon_b": MAT["neon_cyan"],
+            "bar_body": MAT["casino_wood"],
+            "bar_top": MAT["casino_bartop"],
+            "velvet": MAT["diner_booth"],
+            "dance": MAT["pool_felt"],
+            "stage": MAT["lounge_stage"],
+            "curtain": MAT["lounge_curtain"],
+            "gold": MAT["casino_gold"],
+            "glass": MAT["lounge_glass"],
+            "chrome": MAT["city_metal"],
+            "bottle": MAT["bottle"],
+            "ceiling": MAT["canopy_led"],
+            "light": (1.0, 0.35, 0.45),
+        }
+    if variant == "Sports":
+        return {
+            "floor": MAT["city_interior"],
+            "wall": MAT["pbr_stucco"],
+            "trim": MAT["neon_gold"],
+            "neon_a": MAT["neon_gold"],
+            "neon_b": MAT["neon_green"],
+            "bar_body": MAT["casino_wood"],
+            "bar_top": MAT["casino_bartop"],
+            "velvet": MAT["diner_booth"],
+            "dance": MAT["pool_felt"],
+            "stage": MAT["lounge_stage"],
+            "curtain": MAT["lounge_curtain"],
+            "gold": MAT["casino_gold"],
+            "glass": MAT["pbr_glass"],
+            "chrome": MAT["chrome"],
+            "bottle": MAT["bottle"],
+            "ceiling": MAT["ceiling"],
+            "light": (1.0, 0.88, 0.62),
         }
     return {
-        "floor": MAT["casino_wood"] if sunset else MAT["lounge_floor"],
-        "wall": MAT["pbr_stucco"] if sunset else MAT["casino_wall"],
-        "trim": MAT["neon_gold"] if sunset else MAT["neon_red"],
-        "neon_a": MAT["neon_gold"] if sunset else MAT["neon_red"],
-        "neon_b": MAT["neon_cyan"] if sunset else MAT["lounge_neon"],
-        "bar_body": MAT["casino_wood"] if sunset else MAT["lounge_bar_body"],
-        "bar_top": MAT["casino_bartop"] if sunset else MAT["lounge_bar_top"],
-        "velvet": MAT["diner_booth"] if sunset else MAT["lounge_velvet"],
+        "floor": MAT["lounge_floor"],
+        "wall": MAT["lounge_wall"],
+        "trim": MAT["casino_gold"],
+        "neon_a": MAT["lounge_neon"],
+        "neon_b": MAT["neon_gold"],
+        "bar_body": MAT["lounge_bar_body"],
+        "bar_top": MAT["lounge_bar_top"],
+        "velvet": MAT["lounge_velvet"],
         "dance": MAT["pool_felt"],
         "stage": MAT["lounge_stage"],
         "curtain": MAT["lounge_curtain"],
@@ -935,7 +995,7 @@ def palette(variant: str, category: str) -> dict:
         "chrome": MAT["chrome"],
         "bottle": MAT["bottle"],
         "ceiling": MAT["ceiling"],
-        "light": (1.0, 0.82, 0.55) if sunset else (0.95, 0.4, 0.55),
+        "light": (0.95, 0.45, 0.7),
     }
 
 
@@ -1043,10 +1103,11 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
     dims = {"S": (6.0, 8.0), "M": (10.0, 14.0), "L": (16.0, 24.0)}[size]
     w, d = dims
     height = 7.2 if size == "L" else CEILING
-    # Keep the 2.4 m back opening and its 1.5 m clear zone off the DJ / pool cluster.
-    back_x = w * 0.5 - 1.35
+    # Center the back door so Core's straight 1.2 m walk path stays on the aisle.
+    back_x = 0.0
     build_shell(kit, w, d, pal, height, back_x)
     bouncer_rope(kit, pal)
+    kit.empty(kit.root, "CounterAnchor", (1.15, 0.0, 3.4))
 
     # Coat check just past the 1.5 m clear zone, left wall.
     coat_z = 2.35
@@ -1070,23 +1131,23 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
     # Dance floor (visual, walkable) and DJ booth at the back-center.
     dance_w = {"S": 2.2, "M": 4.2, "L": 7.0}[size]
     dance_d = {"S": 2.0, "M": 4.0, "L": 7.5}[size]
-    dance_z = {"S": 4.85, "M": 8.0, "L": 13.2}[size]
+    dance_z = {"S": 4.55, "M": 7.6, "L": 12.4}[size]
     kit.box(kit.root, "DanceFloor", (0, 0.02, dance_z), (dance_w, 0.04, dance_d), pal["dance"])
     kit.box(kit.root, "DanceNeon", (0, 0.05, dance_z), (dance_w + 0.12, 0.02, dance_d + 0.12), pal["neon_a"])
-    dj_z = {"S": 6.15, "M": 11.55, "L": 20.4}[size]
-    dj_x = {"S": -0.85, "M": -0.6, "L": 0.0}[size]
-    kit.box(kit.root, "DJ_Booth", (dj_x, 0.55, dj_z), (1.8 if size == "S" else 2.4, 1.1, 0.7), pal["stage"], collider=True, lod=True)
-    kit.box(kit.root, "DJ_Deck", (dj_x, 1.14, dj_z), (1.5 if size == "S" else 2.0, 0.08, 0.5), pal["chrome"])
-    kit.box(kit.root, "DJ_Neon", (dj_x, 2.4, d - 0.2), (2.0 if size == "S" else 3.2, 0.12, 0.04), pal["neon_b"])
-    kit.box(kit.root, "Speaker_L", (dj_x - (1.15 if size == "S" else 1.7), 0.7, dj_z), (0.4, 1.4, 0.4), pal["stage"], collider=True)
-    kit.box(kit.root, "Speaker_R", (dj_x + (0.85 if size == "S" else 1.55), 0.7, dj_z), (0.4, 1.4, 0.4), pal["stage"], collider=True)
+    dj_z = {"S": 5.85, "M": 11.15, "L": 19.6}[size]
+    dj_x = -w * 0.5 + (1.35 if size == "S" else 2.1)
+    kit.box(kit.root, "DJ_Booth", (dj_x, 0.55, dj_z), (1.6 if size == "S" else 2.2, 1.1, 0.7), pal["stage"], collider=True, lod=True)
+    kit.box(kit.root, "DJ_Deck", (dj_x, 1.14, dj_z), (1.3 if size == "S" else 1.8, 0.08, 0.5), pal["chrome"])
+    kit.box(kit.root, "DJ_Neon", (dj_x, 2.4, d - 0.2), (1.8 if size == "S" else 2.8, 0.12, 0.04), pal["neon_b"])
+    kit.box(kit.root, "Speaker_L", (dj_x - 0.85, 0.7, dj_z), (0.32, 1.4, 0.32), pal["stage"], collider=True)
+    kit.box(kit.root, "Speaker_R", (dj_x + 0.7, 0.7, dj_z), (0.32, 1.4, 0.32), pal["stage"], collider=True)
 
-    # Restrooms back-left, with a 1.2 m opening.
-    rr_w = 1.45 if size == "S" else 2.4
-    kit.box(kit.root, "Restroom_Wall", (-w * 0.5 + rr_w, 1.5, d - 1.15), (0.1, 3.0, 2.1), pal["wall"], collider=True)
-    kit.box(kit.root, "Restroom_Front", (-w * 0.5 + rr_w * 0.28, 1.5, d - 2.2), (rr_w * 0.48, 3.0, 0.1), pal["wall"], collider=True)
-    kit.box(kit.root, "Restroom_Sign", (-w * 0.5 + 0.85, 2.4, d - 2.12), (0.7, 0.18, 0.04), pal["neon_b"])
-    kit.model(kit.root, "RestroomTrash", "trash", (-w * 0.5 + 0.4, 0, d - 0.55))
+    # Restrooms back-left, kept out of the centered back-door clear zone.
+    rr_w = 1.35 if size == "S" else 2.2
+    kit.box(kit.root, "Restroom_Wall", (-w * 0.5 + rr_w, 1.5, d - 2.55), (0.1, 3.0, 1.8), pal["wall"], collider=True)
+    kit.box(kit.root, "Restroom_Front", (-w * 0.5 + rr_w * 0.28, 1.5, d - 3.45), (rr_w * 0.42, 3.0, 0.1), pal["wall"], collider=True)
+    kit.box(kit.root, "Restroom_Sign", (-w * 0.5 + 0.8, 2.4, d - 3.37), (0.7, 0.18, 0.04), pal["neon_b"])
+    kit.model(kit.root, "RestroomTrash", "trash", (-w * 0.5 + 0.4, 0, d - 2.7))
 
     # VIP booths
     vip_n = {"S": 1, "M": 2, "L": 3}[size]
@@ -1094,18 +1155,21 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
         vip_booth(kit, pal, f"VIPBooth_{i}", -w * 0.5 + 1.15, 3.7 + i * 2.1, 90.0)
 
     if size == "L":
-        # Double-height mezzanine VIP + rooftop-lounge rail.
-        kit.box(kit.root, "Mezzanine_L", (-5.4, 3.55, d * 0.5), (4.8, 0.18, d - 1.2), pal["floor"], collider=True)
-        kit.box(kit.root, "Mezzanine_R", (5.4, 3.55, d * 0.5), (4.8, 0.18, d - 1.2), pal["floor"], collider=True)
-        kit.box(kit.root, "Mezzanine_Back", (0, 3.55, d - 2.2), (6.4, 0.18, 3.2), pal["floor"], collider=True)
+        # Strip mega-club: mezzanine VIP plus a dayclub pool terrace.
+        kit.box(kit.root, "Mezzanine_Floor_L", (-5.4, 3.55, d * 0.5), (4.8, 0.18, d - 1.2), pal["floor"], collider=True)
+        kit.box(kit.root, "Mezzanine_Floor_R", (5.4, 3.55, d * 0.5), (4.8, 0.18, d - 1.2), pal["floor"], collider=True)
+        kit.box(kit.root, "Mezzanine_Floor_Back", (0, 3.55, d - 2.2), (6.4, 0.18, 3.2), pal["floor"], collider=True)
         kit.box(kit.root, "Rail_L", (-3.05, 4.15, d * 0.5), (0.08, 1.0, d - 1.4), pal["glass"])
         kit.box(kit.root, "Rail_R", (3.05, 4.15, d * 0.5), (0.08, 1.0, d - 1.4), pal["glass"])
         kit.box(kit.root, "Stair", (-6.6, 1.7, 3.2), (1.4, 3.4, 2.4), pal["stage"], collider=True)
         for i in range(3):
             vip_booth(kit, pal, f"MezzVIP_{i}", -5.6, 8.0 + i * 3.2, 90.0)
             kit.root.children[-1].pos = (-5.6, 3.64, 8.0 + i * 3.2)
-        kit.box(kit.root, "RooftopPlanter_L", (-6.8, 3.9, 6.0), (0.6, 0.5, 1.4), MAT["pbr_concrete"], collider=True)
-        kit.box(kit.root, "RooftopPlanter_R", (6.8, 3.9, 6.0), (0.6, 0.5, 1.4), MAT["pbr_concrete"], collider=True)
+        kit.box(kit.root, "DayclubPool", (5.5, 3.72, 10.5), (3.4, 0.16, 5.2), MAT["pool_water"])
+        kit.box(kit.root, "DayclubDeck", (5.5, 3.64, 10.5), (4.2, 0.06, 6.0), pal["floor"])
+        kit.box(kit.root, "Cabana_A", (6.6, 4.15, 7.4), (1.4, 0.9, 1.4), pal["velvet"], collider=True)
+        kit.box(kit.root, "Cabana_B", (6.6, 4.15, 13.6), (1.4, 0.9, 1.4), pal["velvet"], collider=True)
+        kit.box(kit.root, "TerraceRail", (7.7, 4.2, 10.5), (0.08, 1.0, 6.2), pal["glass"])
         kit.box(kit.root, "SkyNeon", (0, 6.6, d * 0.5), (8.0, 0.08, 0.08), pal["neon_a"])
         kit.baked_light(kit.root, "MezzLight", (0, 6.4, d * 0.5), pal["light"], 3.5, 12)
 
@@ -1123,14 +1187,13 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
             kit.baked_light(kit.root, f"ClubLight_{i}", (p[0], p[1], p[2]), pal["light"], 3.5, 8)
     kit.realtime_light(kit.root, "DanceGlow", (0, 2.8, dance_z), pal["light"], 5.0, 7)
 
-    sign = "SUNSET CLUB" if variant == "Sunset" else "HOLLYWOOD NITE"
     kit.box(kit.root, "HeroNeon", (0, 2.7, d - 0.18), (2.4 if size == "S" else 3.6, 0.28, 0.05), pal["neon_a"])
-    kit.empty(kit.root, "HeroSign_" + sign.replace(" ", "_"), (0, 2.7, d - 0.22))
+    kit.box(kit.root, "HeroNeonGold", (0, 2.35, d - 0.18), (1.8 if size == "S" else 2.6, 0.08, 0.04), pal["gold"])
 
-    lease = {"S": 180, "M": 340, "L": 680}[size]
-    price = {"S": 28000, "M": 56000, "L": 120000}[size]
+    lease = {"S": 220, "M": 410, "L": 860}[size]
+    price = {"S": 32000, "M": 68000, "L": 145000}[size]
     hook = {
-        "businessId": f"la.nightclub.{size.lower()}.{variant.lower()}",
+        "businessId": kit.name,
         "category": 2,  # Nightclub
         "lease": lease,
         "price": price,
@@ -1153,8 +1216,9 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
     dims = {"S": (6.0, 8.0), "M": (10.0, 14.0), "L": (16.0, 24.0)}[size]
     w, d = dims
     height = 7.2 if size == "L" else CEILING
-    back_x = w * 0.5 - 1.35
+    back_x = 0.0
     build_shell(kit, w, d, pal, height, back_x)
+    kit.empty(kit.root, "CounterAnchor", (-1.15, 0.0, 3.4))
 
     # Long bar on the left, past the clear zone.
     bar_len = {"S": 2.7, "M": 7.4, "L": 12.0}[size]
@@ -1177,25 +1241,38 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
 
     # Pool table toward the back-center, with walking room around it.
     pt = {"S": (1.28, 0.84), "M": (2.3, 1.25), "L": (2.6, 1.4)}[size]
-    pool_z = {"S": 6.06, "M": 9.6, "L": 15.6}[size]
-    pool_table(kit, pal, "PoolTable", -1.20 if size == "S" else -0.15, pool_z, pt[0], pt[1])
+    pool_z = {"S": 5.55, "M": 9.2, "L": 15.2}[size]
+    pool_table(kit, pal, "PoolTable", -1.35 if size == "S" else -0.4, pool_z, pt[0], pt[1])
     if size == "L":
-        pool_table(kit, pal, "PoolTable_B", 3.6, pool_z, pt[0], pt[1])
+        pool_table(kit, pal, "PoolTable_B", 3.8, pool_z, pt[0], pt[1])
 
     jukebox(kit, pal, w * 0.5 - 0.55, 1.85, -90.0)
 
-    # Back office on the back-left with a 1.2 m door gap.
-    office_w = 1.10 if size == "S" else 2.8
-    kit.box(kit.root, "Office_Wall", (-w * 0.5 + office_w, 1.5, d - 1.2), (0.1, 3.0, 2.2), pal["wall"], collider=True)
-    kit.box(kit.root, "Office_Front", (-w * 0.5 + office_w * 0.30, 1.5, d - 2.3), (office_w * 0.52, 3.0, 0.1), pal["wall"], collider=True)
-    kit.box(kit.root, "Office_Desk", (-w * 0.5 + 0.85, 0.4, d - 0.75), (1.1, 0.8, 0.55), pal["bar_body"], collider=True, lod=True)
-    kit.model(kit.root, "OfficeChair", "chair", (-w * 0.5 + 0.85, 0, d - 1.45), 0.0)
-    kit.model(kit.root, "OfficeShelf", "shelf", (-w * 0.5 + 0.35, 0, d - 0.55), 90.0)
+    if variant == "Fremont":
+        # Interior LED barrel vault echoing the Fremont Street canopy.
+        kit.box(kit.root, "CanopyVault", (0, 3.35, d * 0.5), (w - 0.6, 0.08, d - 0.8), MAT["canopy_led"])
+        kit.box(kit.root, "CanopyRib_A", (0, 3.28, d * 0.35), (w - 0.8, 0.05, 0.08), MAT["city_metal"])
+        kit.box(kit.root, "CanopyRib_B", (0, 3.28, d * 0.65), (w - 0.8, 0.05, 0.08), MAT["city_metal"])
+        kit.box(kit.root, "FremontNeon", (0, 2.55, d - 0.2), (2.0 if size == "S" else 3.2, 0.22, 0.05), MAT["city_neon"])
+    elif variant == "Sports":
+        kit.box(kit.root, "TV_Wall_A", (w * 0.5 - 0.12, 2.3, 4.2), (0.06, 0.9, 1.5), pal["neon_b"])
+        kit.box(kit.root, "TV_Wall_B", (w * 0.5 - 0.12, 2.3, 6.2 if size != "S" else 5.4), (0.06, 0.9, 1.5), pal["neon_a"])
+        kit.box(kit.root, "OddsBoard", (0, 2.6, d - 0.2), (2.2 if size == "S" else 3.4, 0.7, 0.05), pal["stage"])
+    else:
+        kit.box(kit.root, "LoungeNeon", (0, 2.55, d - 0.2), (2.0 if size == "S" else 3.0, 0.2, 0.05), pal["neon_a"])
+
+    # Back office on the back-left, clear of the centered back door.
+    office_w = 1.10 if size == "S" else 2.6
+    kit.box(kit.root, "Office_Wall", (-w * 0.5 + office_w, 1.5, d - 2.55), (0.1, 3.0, 1.8), pal["wall"], collider=True)
+    kit.box(kit.root, "Office_Front", (-w * 0.5 + office_w * 0.30, 1.5, d - 3.45), (office_w * 0.48, 3.0, 0.1), pal["wall"], collider=True)
+    kit.box(kit.root, "Office_Desk", (-w * 0.5 + 0.7, 0.4, d - 2.7), (0.9, 0.8, 0.5), pal["bar_body"], collider=True, lod=True)
+    kit.model(kit.root, "OfficeChair", "chair", (-w * 0.5 + 0.7, 0, d - 3.15), 0.0)
+    kit.model(kit.root, "OfficeShelf", "shelf", (-w * 0.5 + 0.32, 0, d - 2.55), 90.0)
 
     if size == "L":
-        kit.box(kit.root, "Mezzanine", (0, 3.55, d - 4.0), (w - 1.2, 0.18, 6.4), pal["floor"], collider=True)
+        kit.box(kit.root, "Mezzanine_Floor", (0, 3.55, d - 4.0), (w - 1.2, 0.18, 6.4), pal["floor"], collider=True)
         kit.box(kit.root, "MezzRail", (0, 4.15, d - 7.15), (w - 1.6, 1.0, 0.08), pal["glass"])
-        kit.box(kit.root, "RoofBar", (0, 4.2, d - 3.2), (6.0, 1.1, 0.8), pal["bar_body"], collider=True)
+        kit.box(kit.root, "RoofBar", (-3.4, 4.2, d - 3.2), (4.2, 1.1, 0.8), pal["bar_body"], collider=True)
         kit.box(kit.root, "SkyNeon", (0, 6.6, d * 0.5), (7.0, 0.08, 0.08), pal["neon_b"])
         kit.box(kit.root, "Planter_L", (-6.8, 0.3, 4.0), (0.7, 0.6, 1.6), MAT["pbr_concrete"], collider=True)
         kit.box(kit.root, "Planter_R", (6.8, 0.3, 4.0), (0.7, 0.6, 1.6), MAT["pbr_concrete"], collider=True)
@@ -1215,10 +1292,10 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
 
     kit.box(kit.root, "HeroNeon", (0, 2.65, d - 0.18), (2.2 if size == "S" else 3.4, 0.26, 0.05), pal["neon_a"])
 
-    lease = {"S": 120, "M": 230, "L": 440}[size]
-    price = {"S": 18000, "M": 38000, "L": 82000}[size]
+    lease = {"S": 140, "M": 260, "L": 490}[size]
+    price = {"S": 20000, "M": 42000, "L": 90000}[size]
     hook = {
-        "businessId": f"la.bar.{size.lower()}.{variant.lower()}",
+        "businessId": kit.name,
         "category": 3,  # Bar
         "lease": lease,
         "price": price,
@@ -1237,13 +1314,14 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
 
 
 KITS = []
-for cat, dresser in (("Nightclub", dress_nightclub), ("Bar", dress_bar)):
-    for size in ("S", "M", "L"):
-        for variant in ("Sunset", "Hollywood"):
-            KITS.append((f"LA_{cat}_{size}_{variant}", cat, size, variant, dresser))
+for size in ("S", "M", "L"):
+    for variant in ("Strip", "Mega"):
+        KITS.append((f"LA_Nightclub_{size}_{variant}", "Nightclub", size, variant, dress_nightclub))
+    for variant in ("Fremont", "Lounge", "Sports"):
+        KITS.append((f"LA_Bar_{size}_{variant}", "Bar", size, variant, dress_bar))
 
 
-def write_kit_asset(info: dict, prefab_guid: str, kit_script_guid: Optional[str]) -> str:
+def write_kit_asset(info: dict, prefab_guid: str, kit_script_guid: Optional[str], prefab_file_id: int) -> str:
     folder = os.path.join(NIGHTLIFE, "Kits")
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, info["name"] + ".asset")
@@ -1270,7 +1348,7 @@ def write_kit_asset(info: dict, prefab_guid: str, kit_script_guid: Optional[str]
             f"  category: {cat}",
             f"  size: {size}",
             f"  variantId: {info['variant']}",
-            f"  prefab: {{fileID: 100100000, guid: {prefab_guid}, type: 3}}",
+            f"  prefab: {{fileID: {prefab_file_id}, guid: {prefab_guid}, type: 3}}",
             f"  footprint: {{x: {fp[0]}, y: {fp[1]}, z: {fp[2]}}}",
             f"  defaultLeasePerDay: {info['lease']}",
             f"  defaultPurchasePrice: {info['price']}",
@@ -1316,13 +1394,14 @@ def main() -> None:
     for name, cat, size, variant, dresser in KITS:
         kit = Kit(name)
         info = dresser(kit, size, variant)
-        yaml = Emitter(kit, socket_guid, hook_guid).emit()
+        emitter = Emitter(kit, socket_guid, hook_guid)
+        yaml = emitter.emit()
         prefab_path = os.path.join(prefab_dir, name + ".prefab")
         with open(prefab_path, "w", encoding="utf-8") as f:
             f.write(yaml)
         write_prefab_meta(prefab_path)
         prefab_guid = guid_for(os.path.relpath(prefab_path, ROOT).replace("\\", "/"))
-        kit_asset_guid = write_kit_asset(info, prefab_guid, kit_guid)
+        kit_asset_guid = write_kit_asset(info, prefab_guid, kit_guid, emitter.root_go)
         written.append((name, prefab_guid, kit_asset_guid, info))
         print(f"[nightlife] wrote {name} objects~{yaml.count('--- !u!')}")
 
@@ -1331,7 +1410,31 @@ def main() -> None:
         for name, pg, kg, info in written:
             f.write(f"{name} prefab={pg} kit={kg} {info['category']} {info['size']} {info['variant']}\n")
     write_text_meta(manifest)
+    append_registry([kg for _, _, kg, _ in written])
     print(f"[nightlife] {len(written)} kits")
+
+
+def append_registry(kit_guids: List[str]) -> None:
+    paths = [
+        os.path.join(CORE, "LAInteriorRegistry.asset"),
+        os.path.join(CORE, "Resources", "LAInteriorRegistry.asset"),
+    ]
+    for path in paths:
+        if not os.path.isfile(path):
+            print("[nightlife] registry missing, skip", path)
+            continue
+        text = open(path, encoding="utf-8").read()
+        added = 0
+        for g in kit_guids:
+            line = f"  - {{fileID: 11400000, guid: {g}, type: 2}}"
+            if g not in text:
+                if not text.endswith("\n"):
+                    text += "\n"
+                text += line + "\n"
+                added += 1
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"[nightlife] registry {path} appended {added}")
 
 
 if __name__ == "__main__":

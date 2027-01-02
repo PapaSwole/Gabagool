@@ -285,6 +285,36 @@ def reachable(blocked, start, goal) -> bool:
     return False
 
 
+def straight_clear(nodes: List[dict], start, goal) -> bool:
+    ax, _, az = start
+    bx, _, bz = goal
+    dx, dz = bx - ax, bz - az
+    dist = (dx * dx + dz * dz) ** 0.5
+    if dist < 0.01:
+        return True
+    dirx, dirz = dx / dist, dz / dist
+    rx, rz = -dirz, dirx
+    samples = max(2, int(dist / 0.25) + 1)
+    blockers = []
+    for n in nodes:
+        if not n["collider"]:
+            continue
+        nm = n["name"].lower()
+        if "floor" in nm or "threshold" in nm or "carpet" in nm:
+            continue
+        blockers.append(n)
+    for s in range(1, samples):
+        t = s / float(samples)
+        px, pz = ax + dx * t, az + dz * t
+        for ox, oz in ((0.0, 0.0), (rx * 0.6, rz * 0.6), (-rx * 0.6, -rz * 0.6)):
+            x, z = px + ox, pz + oz
+            for n in blockers:
+                minx, maxx, miny, maxy, minz, maxz = aabb_of(n)
+                if minx <= x <= maxx and minz <= z <= maxz and miny <= 0.9 <= maxy:
+                    return False
+    return True
+
+
 def validate_prefab(path: str, guids: Dict[str, str], core_required: bool) -> List[str]:
     errors = []
     name = os.path.splitext(os.path.basename(path))[0]
@@ -320,7 +350,7 @@ def validate_prefab(path: str, guids: Dict[str, str], core_required: bool) -> Li
         return errors
     size = m.group(1)
     w, d = SIZES[size]
-    back_x = w * 0.5 - 1.35
+    back_x = 0.0
 
     nodes = collect_nodes(parsed)
     names = {n["name"] for n in nodes}
@@ -360,22 +390,37 @@ def validate_prefab(path: str, guids: Dict[str, str], core_required: bool) -> Li
             ("dance", cell_of(0.0, d * 0.55, w, cell, nx, nz)),
             ("back", cell_of(back_x, d - 0.75, w, cell, nx, nz)),
         ]
-        required = ["DanceFloor", "DJ_Booth", "CoatCheck_Counter", "Bar_Body", "Restroom_Sign"]
+        required = ["DanceFloor", "DJ_Booth", "CoatCheck_Counter", "Bar_Body", "Restroom_Sign", "CounterAnchor"]
     else:
         goals = [
             ("bar", cell_of(0.0, 3.2, w, cell, nx, nz)),
-            ("pool", cell_of(0.7, {"S": 6.00, "M": 9.6, "L": 15.6}[size] - 1.4, w, cell, nx, nz)),
+            ("pool", cell_of(0.7, {"S": 5.55, "M": 9.2, "L": 15.2}[size] - 1.4, w, cell, nx, nz)),
             ("back", cell_of(back_x, d - 0.75, w, cell, nx, nz)),
         ]
-        required = ["LongBar_Body", "PoolTable", "Jukebox", "Office_Desk"]
+        required = ["LongBar_Body", "PoolTable", "Jukebox", "Office_Desk", "CounterAnchor"]
+        if "Fremont" in name:
+            required.append("CanopyVault")
+        if "Sports" in name:
+            required.append("TV_Wall_A")
     for req in required:
         if req not in names:
             errors.append(f"{name}: missing required prop {req}")
-    if "Nightclub" in name and size == "L" and "Mezzanine_L" not in names:
+    if "Nightclub" in name and size == "L" and "Mezzanine_Floor_L" not in names:
         errors.append(f"{name}: L nightclub missing mezzanine")
+    if "Nightclub" in name and size == "L" and "DayclubPool" not in names:
+        errors.append(f"{name}: L nightclub missing dayclub pool terrace")
     for label, goal in goals:
         if not reachable(blocked, start, goal):
             errors.append(f"{name}: no 1.2 m walk path from door to {label}")
+
+    # Core validator uses a straight 1.2 m corridor, not a bent path.
+    main = next((n for n in nodes if n["name"] == "DoorSocket"), None)
+    back = next((n for n in nodes if n["name"] == "DoorSocket_Back"), None)
+    counter = next((n for n in nodes if n["name"] == "CounterAnchor"), None)
+    if main and back and not straight_clear(nodes, main["pos"], back["pos"]):
+        errors.append(f"{name}: Core straight path from DoorSocket to DoorSocket_Back is blocked")
+    if main and counter and not straight_clear(nodes, main["pos"], counter["pos"]):
+        errors.append(f"{name}: Core straight path from DoorSocket to CounterAnchor is blocked")
 
     # Realtime light cap
     realtime = len(re.findall(r"m_Lightmapping: 4", text))
@@ -392,10 +437,11 @@ def validate_kits(core_required: bool) -> List[str]:
     errors = []
     kit_dir = os.path.join(NIGHTLIFE, "Kits")
     expected = []
-    for cat in ("Nightclub", "Bar"):
-        for size in ("S", "M", "L"):
-            for variant in ("Sunset", "Hollywood"):
-                expected.append(f"LA_{cat}_{size}_{variant}")
+    for size in ("S", "M", "L"):
+        for variant in ("Strip", "Mega"):
+            expected.append(f"LA_Nightclub_{size}_{variant}")
+        for variant in ("Fremont", "Lounge", "Sports"):
+            expected.append(f"LA_Bar_{size}_{variant}")
     for name in expected:
         prefab = os.path.join(PREFAB_DIR, name + ".prefab")
         kit = os.path.join(kit_dir, name + ".asset")
