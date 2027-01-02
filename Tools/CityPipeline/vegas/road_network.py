@@ -357,6 +357,7 @@ def build_surfaces(edges: list[dict], junctions: dict) -> dict:
         "sidewalk": sidewalk,
         "junctions": junction_union,
         "edges": edge_lines,
+        "edgeTree": STRtree([item[1] for item in edge_lines]) if edge_lines else None,
         "junctionPoints": junctions,
     }
 
@@ -377,7 +378,14 @@ def _marking_polys(surfaces: dict, cell: tuple[int, int]) -> tuple[list[Polygon]
     junctions = surfaces["junctions"]
     lanes = []
     crosses = []
-    for edge, line, half, _sw in surfaces["edges"]:
+    edge_tree = surfaces.get("edgeTree")
+    nearby = []
+    if edge_tree is not None:
+        for raw in edge_tree.query(rect.buffer(8.0)):
+            nearby.append(surfaces["edges"][int(raw)])
+    else:
+        nearby = surfaces["edges"]
+    for edge, line, half, _sw in nearby:
         if edge["highway"] in {"service", "pedestrian"}:
             continue
         if not line.intersects(rect.buffer(2.0)):
@@ -397,7 +405,7 @@ def _marking_polys(surfaces: dict, cell: tuple[int, int]) -> tuple[list[Polygon]
                 lanes.extend(_as_polygons(clipped))
             dist += dash + gap
     # Crosswalk bars just outside each junction, across the approaching edge.
-    for edge, line, half, _sw in surfaces["edges"]:
+    for edge, line, half, _sw in nearby:
         if edge["highway"] in {"motorway", "motorway_link", "service"}:
             continue
         for end in (0.0, line.length):
