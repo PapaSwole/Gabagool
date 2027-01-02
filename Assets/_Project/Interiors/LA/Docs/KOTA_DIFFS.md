@@ -127,3 +127,30 @@ Home kits use `LAInteriorCategory.Home` (appended after `PawnShop`) and map mark
 
 Wire E-key rent/buy the same way as section 2, using `hook.category == LAInteriorCategory.Home`.
 
+## 5. Fabio-LA-int-4 office, warehouse, and supply hubs
+
+Office, warehouse, and supply-hub kit roots carry `LAInteriorOwnershipHook` with `leasable = true` and `purchasable = true`.
+
+1. When the local player presses **E** on a kit root, read `LAInteriorOwnershipHook`.
+2. If vacant, offer **Lease** at `leasePerDay` and **Purchase** at `purchasePrice`.
+3. On confirm, call company economy and then `NotifyLeased` or `NotifyPurchased`.
+4. Map `businessId` (`Vegas_Office_S_A`, `Vegas_Warehouse_M_B`, `Vegas_SupplyHub_L_A`, …) onto a stable property id for save/load.
+5. Do not bind F7 or F9. Interact stays on **E**.
+
+After lease or purchase, start the matching loop:
+
+- Office: reception / count-room work. Variant B is a casino back-office and count room.
+- Warehouse: slot-machine or resort-linen storage. Keep the 3 m forklift lane clear.
+- SupplyHub: resort food or mixed linen/slot/food supply, with sorting tables, conveyor, and van bay.
+
+Kits expose `CounterAnchor`, `DoorSocket`, and secondary sockets (`DoorSocket_Back`, `DoorSocket_Dock`, `DoorSocket_VanBay`). Core validation requires every socket `openingSize` to be 2.4 × 2.8. Warehouse roll-up docks stay visually 4 × 4.5 m; the dock socket sits at the floor-center of that opening.
+
+Default prices:
+
+| Kit | Lease / day | Purchase |
+| --- | --- | --- |
+| Office S / M / L | 180 / 420 / 900 | 85000 / 220000 / 520000 |
+| Warehouse S / M / L | 220 / 480 / 1100 | 110000 / 260000 / 640000 |
+| SupplyHub S / M / L | 260 / 560 / 1300 | 130000 / 310000 / 780000 |
+
+Map markers: Office `B`, Warehouse and SupplyHub `W`.

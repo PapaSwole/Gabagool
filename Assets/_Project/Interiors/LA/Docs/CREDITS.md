@@ -88,3 +88,18 @@ Packed masks store metalness, AO, and smoothness. Wear overlay `T_Vegas_WearDeca
 
 Home kits under `Interiors/LA/Homes` reuse Quaternius Ultimate House Interior props. Surfaces use 2K CC0 Poly Haven maps (albedo, normal, roughness, AO, displacement) in `Homes/Textures`: `white_stucco`, `clay_plaster`, `painted_plaster_wall`, `plastered_wall_02`, `beige_wall_001`, `terracotta_floor_tiles`, `brushed_concrete`, `oak_veneer_01`, `herringbone_parquet`, `wood_floor_deck`, `marble_01`, `cotton_jersey`, `leather_white`, and `dirty_carpet`. Source: https://polyhaven.com — CC0. `M_LAHome_*` materials enable GPU instancing, normals, occlusion, and parallax. No paid, ripped, or Google 3D Tiles assets.
 
+## Fabio-LA-int-4 office / warehouse / supply kits
+
+Vegas office, warehouse, and resort supply kits reuse the same packs plus:
+
+| Material | Source |
+| --- | --- |
+| `M_LA_Office_Plaster` | Poly Haven `painted_plaster_wall` |
+| `M_LA_Office_WarmWall` | ambientCG `Plaster007` |
+| `M_LA_Office_Carpet` / `M_LA_Office_WoodFloor` | Poly Haven `terracotta_floor_tiles` |
+| `M_LA_WH_Concrete` | Poly Haven `brushed_concrete` |
+| `M_LA_WH_Brick` | ambientCG `Bricks085` |
+| `M_LA_Van_White` / `M_LA_Van_Blue` | ambientCG `Metal009` |
+| Casino carpet / gold trim | Existing `M_Casino_Carpet`, `M_Casino_Gold`, `M_Casino_Felt` |
+
+New materials live under `Assets/_Project/Interiors/LA/Office/Materials` and `Warehouse/Materials`. GPU instancing is enabled on every new material.
