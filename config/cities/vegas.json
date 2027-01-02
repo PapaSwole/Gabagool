@@ -1,0 +1,59 @@
+{
+  "id": "vegas",
+  "displayName": "Las Vegas Valley 1:1",
+  "status": "draft",
+  "active": true,
+  "crs": {
+    "geographic": "EPSG:4326",
+    "datum": "WGS84",
+    "local": "local tangent plane",
+    "unity": "+X east, +Z north, +Y up",
+    "units": "meters",
+    "metersPerUnit": 1
+  },
+  "originLat": 36.17005,
+  "originLon": -115.14155,
+  "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+  "originNote": "This is the origin already used by main Ring 0-2, vegas_manifest.json, and the Downtown Plaza spawn. Do not switch the world origin to the Strip.",
+  "stripLandmarkAnchor": {
+    "lat": 36.1147,
+    "lon": -115.1728,
+    "name": "Strip fallback used by landmark bots if vegas.json is missing",
+    "mapsToWorldOrigin": {
+      "x": -2811.556,
+      "y": 0,
+      "z": -6141.754,
+      "note": "Strip anchor in the existing Fremont local tangent plane. Landmark placement must use originLat/originLon, not this fallback, once this file is present."
+    }
+  },
+  "south": 36.0,
+  "west": -115.38,
+  "north": 36.34,
+  "east": -115.02,
+  "cellSizeMeters": 128,
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "interiorClearZoneMeters": 1.5,
+  "sidewalkWidthDefault": 3.0,
+  "regionsFile": "Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+  "poiManifest": "Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+  "georeference": "Assets/_Project/City/Data/vegas/vegas_georeference.json",
+  "existingContent": {
+    "rings": ["ring00", "ring01", "ring02"],
+    "policy": "Extend Ring 0-2. Do not regenerate those cells.",
+    "spawnPlaza": {
+      "id": "downtown_plaza",
+      "street": "Fremont Street",
+      "x": -61.299,
+      "y": 0.15,
+      "z": -15.005,
+      "slotCount": 8
+    }
+  },
+  "load": {
+    "upFront": true,
+    "runtimeCellStreaming": false
+  },
+  "legacyConfig": "Tools/CityPipeline/vegas/config.json",
+  "laWork": "LA configs and data stay in place and unused."
+}

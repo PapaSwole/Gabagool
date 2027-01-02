@@ -1,0 +1,62 @@
+{
+  "city": "vegas",
+  "status": "draft",
+  "originLat": 36.17005,
+  "originLon": -115.14155,
+  "sandboxRule": "Every storefront is leasable or purchasable. Every home can be bought or rented.",
+  "keys": {
+    "B": "Business",
+    "N": "Nightlife, casino, club, showroom",
+    "W": "Warehouse or supply",
+    "$": "Legit bank",
+    "!": "Syndicate backroom, including pawn shops",
+    "H": "Buy or rent home",
+    "P": "Park or venue"
+  },
+  "interiorCategories": [
+    "Bank",
+    "SyndicateBackroom",
+    "Nightclub",
+    "Bar",
+    "Restaurant",
+    "Retail",
+    "Office",
+    "Warehouse",
+    "SupplyHub",
+    "Casino",
+    "Showroom",
+    "Buffet",
+    "WeddingChapel",
+    "PawnShop"
+  ],
+  "landmarkManifestGlobs": [
+    "Assets/_Project/Landmarks/Vegas/SetA/**/*.json",
+    "Assets/_Project/Landmarks/Vegas/SetB/**/*.json"
+  ],
+  "landmarkReservations": [
+    { "id": "strat", "name": "STRAT", "region": "V6", "lat": 36.1475, "lon": -115.1556, "headingDeg": 0, "footprintMeters": { "width": 70, "depth": 70 }, "heightMeters": 350 },
+    { "id": "sphere", "name": "Sphere", "region": "V5", "lat": 36.1208, "lon": -115.1616, "headingDeg": 0, "footprintMeters": { "width": 160, "depth": 160 }, "heightMeters": 112 },
+    { "id": "bellagio_fountains", "name": "Bellagio fountains", "region": "V5", "lat": 36.1126, "lon": -115.1765, "headingDeg": 90, "footprintMeters": { "width": 180, "depth": 80 }, "heightMeters": 8 },
+    { "id": "paris_eiffel", "name": "Paris Eiffel Tower", "region": "V5", "lat": 36.1125, "lon": -115.1723, "headingDeg": 0, "footprintMeters": { "width": 50, "depth": 50 }, "heightMeters": 165 },
+    { "id": "high_roller", "name": "High Roller", "region": "V5", "lat": 36.1176, "lon": -115.1682, "headingDeg": 0, "footprintMeters": { "width": 160, "depth": 40 }, "heightMeters": 168 },
+    { "id": "welcome_sign", "name": "Welcome to Fabulous Las Vegas sign", "region": "V4", "lat": 36.0820, "lon": -115.1728, "headingDeg": 180, "footprintMeters": { "width": 25, "depth": 12 }, "heightMeters": 15 },
+    { "id": "luxor", "name": "Luxor", "region": "V4", "lat": 36.0955, "lon": -115.1761, "headingDeg": 0, "footprintMeters": { "width": 200, "depth": 200 }, "heightMeters": 107 },
+    { "id": "nyny", "name": "New York-New York", "region": "V5", "lat": 36.1023, "lon": -115.1745, "headingDeg": 0, "footprintMeters": { "width": 180, "depth": 140 }, "heightMeters": 90 },
+    { "id": "fremont_canopy", "name": "Fremont Street Experience canopy", "region": "V7", "lat": 36.1706, "lon": -115.1435, "headingDeg": 90, "footprintMeters": { "width": 420, "depth": 28 }, "heightMeters": 27 },
+    { "id": "allegiant_stadium", "name": "Allegiant Stadium", "region": "V4", "lat": 36.0908, "lon": -115.1833, "headingDeg": 20, "footprintMeters": { "width": 280, "depth": 220 }, "heightMeters": 50 },
+    { "id": "neon_boneyard", "name": "Neon Museum boneyard", "region": "V7", "lat": 36.1767, "lon": -115.1352, "headingDeg": 0, "footprintMeters": { "width": 120, "depth": 80 }, "heightMeters": 12 },
+    { "id": "caesars_frontage", "name": "Caesars Palace frontage", "region": "V5", "lat": 36.1162, "lon": -115.1745, "headingDeg": 90, "footprintMeters": { "width": 220, "depth": 60 }, "heightMeters": 30 }
+  ],
+  "pois": [
+    { "id": "vegas.poi.fremont", "label": "FREMONT STREET", "key": "N", "region": "V7", "lat": 36.1708, "lon": -115.1420 },
+    { "id": "vegas.poi.golden_nugget", "label": "GOLDEN NUGGET", "key": "N", "region": "V7", "lat": 36.1705, "lon": -115.1447 },
+    { "id": "vegas.poi.bellagio", "label": "BELLAGIO", "key": "N", "region": "V5", "lat": 36.1129, "lon": -115.1765 },
+    { "id": "vegas.poi.caesars", "label": "CAESARS PALACE", "key": "N", "region": "V5", "lat": 36.1162, "lon": -115.1745 },
+    { "id": "vegas.poi.luxor", "label": "LUXOR", "key": "N", "region": "V4", "lat": 36.0955, "lon": -115.1761 },
+    { "id": "vegas.poi.wynn", "label": "WYNN", "key": "N", "region": "V6", "lat": 36.1267, "lon": -115.1656 },
+    { "id": "vegas.poi.downtown_homes", "label": "DOWNTOWN HOMES", "key": "H", "region": "V7", "lat": 36.1680, "lon": -115.1500 },
+    { "id": "vegas.poi.summerlin_homes", "label": "SUMMERLIN HOMES", "key": "H", "region": "V9", "lat": 36.1680, "lon": -115.3300 },
+    { "id": "vegas.poi.henderson_homes", "label": "HENDERSON HOMES", "key": "H", "region": "V10", "lat": 36.0300, "lon": -115.0500 }
+  ],
+  "note": "Draft. Landmark reservations block generic buildings. SetA/SetB manifests replace these footprints when they land. NY-NY sits on the Tropicana seam; the reservation is assigned to V5."
+}
