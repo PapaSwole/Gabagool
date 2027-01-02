@@ -49,8 +49,25 @@ namespace Gabagool.Audio
                     archetypeId = identity.ArchetypeId;
                 if (!string.IsNullOrEmpty(identity.DisplayName))
                     displayName = identity.DisplayName;
-                if (string.IsNullOrEmpty(personality) && !string.IsNullOrEmpty(identity.Tagline))
+                if (identity.Traits != null && identity.Traits.Length > 0)
+                    personality = string.Join(" ", identity.Traits);
+                else if (string.IsNullOrEmpty(personality) && !string.IsNullOrEmpty(identity.Tagline))
                     personality = identity.Tagline;
+            }
+
+            Gabagool.NpcLife.NpcPersonaTag tag = speaker.GetComponent<Gabagool.NpcLife.NpcPersonaTag>()
+                ?? speaker.GetComponentInParent<Gabagool.NpcLife.NpcPersonaTag>();
+            if (tag != null && tag.Persona != null)
+            {
+                Gabagool.NpcLife.NpcPersona persona = tag.Persona;
+                if (persona.Seed != 0)
+                    seed = persona.Seed;
+                if (!string.IsNullOrEmpty(persona.ArchetypeId))
+                    archetypeId = persona.ArchetypeId;
+                if (!string.IsNullOrEmpty(persona.DisplayName))
+                    displayName = persona.DisplayName;
+                if (persona.Traits != null && persona.Traits.Length > 0)
+                    personality = string.Join(" ", persona.Traits);
             }
 
             TryReadSpeakerReflection(speaker, ref seed, ref gender, ref age, ref archetypeId, ref personality, ref displayName);

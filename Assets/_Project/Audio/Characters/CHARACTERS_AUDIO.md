@@ -15,7 +15,7 @@ Gabagool.Audio.CharacterVoice.Stop(speaker);
 
 `VoiceProfile` is pitched and timbred from gender, age, archetype, personality, height, and a stable seed. Missing identity fields are optional lookups, so this compiles even if later character PRs have not landed.
 
-If dialogue never calls `Speak`, `CharacterVoiceFallback` watches typewriter UI (`Dialogue` / `Bark` / `Speech` names) and components whose type name looks like dialogue.
+If dialogue never calls `Speak`, `CharacterVoiceFallback` watches the live `NpcDialogueUi` panel, types the line out, and plays blips for the talking `NpcPersonaTag`. It also watches other typewriter UI (`Dialogue` / `Bark` / `Speech` names) and components whose type name looks like dialogue.
 
 Blips are a small synthesized syllable set (original waveforms, CC0-equivalent). Playback uses the SFX bus gain from `AudioManager` / `GameSettings`. Master volume stays on `AudioListener`.
 
