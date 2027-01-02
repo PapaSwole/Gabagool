@@ -1,0 +1,37 @@
+{
+  "regionId": "r8_valley",
+  "displayName": "LA R8 San Fernando Valley",
+  "originLat": 34.0483,
+  "originLon": -118.2517,
+  "originName": "Downtown LA geographic anchor",
+  "projection": "WGS84 local tangent plane, east = +X meters, north = +Z meters, up = +Y",
+  "units": "meters",
+  "cellSizeMeters": 128,
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "sidewalkWidthDefault": 3.0,
+  "sidewalkHeight": 0.15,
+  "loadMode": "full_map_up_front",
+  "runtimeStreaming": false,
+  "provisionalBbox": {
+    "south": 34.128,
+    "west": -118.485,
+    "north": 34.205,
+    "east": -118.288,
+    "note": "Clip to coordinator la_regions.geojson when it exists. Generous GIS cache uses a slightly larger bbox."
+  },
+  "cacheBbox": {
+    "south": 34.118,
+    "west": -118.505,
+    "north": 34.220,
+    "east": -118.270
+  },
+  "freewayHighways": ["motorway", "motorway_link"],
+  "surfaceHighways": [
+    "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link",
+    "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
+    "service", "pedestrian"
+  ],
+  "outputScenes": "Assets/_Project/City/LA/Valley",
+  "outputData": "Assets/_Project/City/Data/la/r8_valley"
+}

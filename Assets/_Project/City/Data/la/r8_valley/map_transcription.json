@@ -1,0 +1,120 @@
+{
+  "regionId": "r8_valley",
+  "displayName": "San Fernando Valley: Studio City, Sherman Oaks, Universal City, Burbank, North Hollywood, Ventura Blvd",
+  "map": "LOS ANGELES TYCOON",
+  "mapSizePx": [5440, 3060],
+  "notes": "Transcribed from design-map crops of the north Valley strip. Sandbox rule: every storefront is leasable or purchasable, and every home can be bought or rented. Coordinator polygon will clip the final build.",
+  "keyLegend": {
+    "B": "Purchasable Businesses (retail, dining, offices; lease or buy deed)",
+    "N": "Nightlife & Entertainment",
+    "W": "Warehouses & Supply Hubs",
+    "$": "Legit Banks (First LA Bank)",
+    "!": "Syndicate Backrooms (no-check hard loans)",
+    "H": "Purchasable & Rentable Homes",
+    "P": "Parks, Harbors & Venues"
+  },
+  "pins": [
+    {
+      "id": "studio_city_valley",
+      "label": "STUDIO CITY / VALLEY",
+      "subtitle": "Buy/Rent Suburban Homes",
+      "key": "H",
+      "category": "home",
+      "approxPx": [2320, 250],
+      "inRegionLikely": true
+    },
+    {
+      "id": "glendale_burbank",
+      "label": "GLENDALE / BURBANK",
+      "subtitle": "Studios, Malls & Auto Row",
+      "key": "B",
+      "category": "business",
+      "approxPx": [3380, 430],
+      "inRegionLikely": true,
+      "note": "Burbank studios and auto-row frontage are in R8. Glendale east of the 5 may sit on a neighboring region; clip to coordinator polygon."
+    },
+    {
+      "id": "griffith_park",
+      "label": "GRIFFITH PARK",
+      "subtitle": "Observatory & Trails",
+      "key": "P",
+      "category": "park",
+      "approxPx": [2920, 620],
+      "inRegionLikely": "border_south",
+      "note": "South of Universal / Burbank hills. Likely Echo Park + Griffith region; transcribed because it borders R8."
+    },
+    {
+      "id": "hollywood_hills",
+      "label": "HOLLYWOOD HILLS",
+      "subtitle": "Buy/Rent Hillside Homes",
+      "key": "H",
+      "category": "home",
+      "approxPx": [2480, 980],
+      "inRegionLikely": "border_south",
+      "note": "South of Mulholland / Studio City hills. Likely Hollywood region."
+    },
+    {
+      "id": "sunset_pawn_and_loan",
+      "label": "SUNSET PAWN & LOAN",
+      "subtitle": "Syndicate Backroom Loans",
+      "key": "!",
+      "category": "syndicate",
+      "approxPx": [2680, 1085],
+      "inRegionLikely": false,
+      "note": "Hollywood / Sunset frontage south of the hills."
+    },
+    {
+      "id": "eagle_rock_atwater",
+      "label": "EAGLE ROCK / ATWATER",
+      "subtitle": "Buy/Rent Neighborhood Homes",
+      "key": "H",
+      "category": "home",
+      "approxPx": [3920, 620],
+      "inRegionLikely": false,
+      "note": "East of Burbank / Glendale; neighboring region."
+    },
+    {
+      "id": "pasadena_corridor",
+      "label": "PASADENA CORRIDOR",
+      "subtitle": "Old Town Shops & Dining",
+      "key": "B",
+      "category": "business",
+      "approxPx": [4550, 430],
+      "inRegionLikely": false
+    },
+    {
+      "id": "bel_air_estates",
+      "label": "BEL AIR ESTATES",
+      "subtitle": "Buy/Rent Luxury Mansions",
+      "key": "H",
+      "category": "home",
+      "approxPx": [1680, 980],
+      "inRegionLikely": false,
+      "note": "West of Sherman Oaks hills; likely Westside."
+    }
+  ],
+  "streetLabels": [
+    {"label": "VENTURA BLVD", "approxPx": [1680, 180], "inRegionLikely": true},
+    {"label": "101", "approxPx": [2140, 310], "inRegionLikely": true},
+    {"label": "405", "approxPx": [1180, 620], "inRegionLikely": "border_west"},
+    {"label": "134", "approxPx": [3920, 280], "inRegionLikely": true},
+    {"label": "MULHOLLAND DR", "approxPx": [1960, 700], "inRegionLikely": "border_south"},
+    {"label": "COLORADO BLVD", "approxPx": [4300, 430], "inRegionLikely": false}
+  ],
+  "unnamedOnMapButInRegionBrief": [
+    "Sherman Oaks",
+    "Universal City",
+    "North Hollywood",
+    "Burbank studio lots",
+    "Ventura Boulevard commercial strip"
+  ],
+  "zoningHints": {
+    "ventura_blvd": "business",
+    "burbank_studios": "business",
+    "studio_city_homes": "home",
+    "sherman_oaks_homes": "home",
+    "north_hollywood_mixed": "business",
+    "universal_city": "nightlife",
+    "valley_parks": "park"
+  }
+}
