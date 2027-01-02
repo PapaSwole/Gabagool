@@ -76,6 +76,8 @@ namespace Gabagool.Core
                 return;
 
             RegisterPlayerAnchors();
+            if (CityReady && _businessesPlaced)
+                MaintainCityBusinesses();
             if (HoldPlayers)
                 HoldSpawnedPlayers();
             else if (CityReady)
@@ -419,45 +421,244 @@ namespace Gabagool.Core
                 streamer.UnregisterAnchor(player);
         }
 
-        private static void HideGreybox()
+        // City mode keeps the Block01 businesses, furnished interiors, slots,
+        // Timmy's billboard and flyers, and pedestrians. The business group is
+        // moved into the large clear hall east of Downtown Plaza. Only the
+        // Block01 ground, street, and scale marker are hidden.
+        private static readonly Vector3 CityBusinessOffset = new Vector3(55f, 0f, 2f);
+        private const float CitySidewalkLength = 54f;
+        private const string HallBuildingName = "Bld_relation_18772105";
+
+        private static bool _businessesPlaced;
+        private static readonly List<Transform> _movedTransforms = new List<Transform>();
+        private static readonly List<Vector3> _movedPositions = new List<Vector3>();
+        private static readonly List<Vector3> _movedScales = new List<Vector3>();
+        private static readonly List<Renderer> _hiddenHallRoofRenderers = new List<Renderer>();
+        private static readonly List<Collider> _hiddenHallRoofColliders = new List<Collider>();
+
+        private static void PlaceBusinessesInCity()
         {
             Scene play = SceneManager.GetSceneByName(GameFlow.PlaySceneName);
             if (!play.IsValid() || !play.isLoaded)
                 return;
 
-            GameObject[] roots = play.GetRootGameObjects();
-            for (int i = 0; i < roots.Length; i++)
+            if (!_businessesPlaced)
             {
-                GameObject root = roots[i];
-                if (root == null)
-                    continue;
+                _movedTransforms.Clear();
+                _movedPositions.Clear();
+                _movedScales.Clear();
 
-                if (root.name == "Block01_Environment")
+                GameObject[] roots = play.GetRootGameObjects();
+                for (int i = 0; i < roots.Length; i++)
                 {
-                    Transform env = root.transform;
-                    for (int c = 0; c < env.childCount; c++)
+                    GameObject root = roots[i];
+                    if (root == null)
+                        continue;
+
+                    if (root.name == "Block01_Environment")
                     {
-                        Transform child = env.GetChild(c);
-                        if (child.name == "Lighting")
-                            continue;
-                        child.gameObject.SetActive(false);
+                        Transform env = root.transform;
+                        for (int c = 0; c < env.childCount; c++)
+                        {
+                            Transform child = env.GetChild(c);
+                            if (child.name == "Ground" || child.name == "Street" || child.name.StartsWith("ScaleCheck"))
+                            {
+                                child.gameObject.SetActive(false);
+                            }
+                            else if (child.name == "Buildings" || child.name.StartsWith("Sidewalk_"))
+                            {
+                                child.gameObject.SetActive(true);
+                                RememberAndMove(child, child.name.StartsWith("Sidewalk_"));
+                            }
+                            else if (child.name == "Lighting")
+                            {
+                                for (int l = 0; l < child.childCount; l++)
+                                {
+                                    Transform light = child.GetChild(l);
+                                    if (light.name.StartsWith("Building_") && light.name.EndsWith("_InteriorLight"))
+                                        RememberAndMove(light, false);
+                                }
+                            }
+                        }
+                    }
+                    else if (root.name == "TimmyBillboard" ||
+                             root.name == "PedestrianSystems" ||
+                             root.name == "GabagoolInteriors" ||
+                             root.name == "TimmySidewalkFlyers" ||
+                             root.name == "TimeOfDayNeonSigns" ||
+                             root.name == "TimeOfDayStreetLights" ||
+                             root.name.StartsWith("Business_") ||
+                             root.name.StartsWith("SlotMachine_"))
+                    {
+                        root.SetActive(true);
+                        if (root.name.StartsWith("Business_"))
+                            ShowRenderersAndColliders(root);
+                        if (root.name != "PedestrianSystems")
+                            RememberAndMove(root.transform, false);
                     }
                 }
-                else if (root.name == "TimmyBillboard" ||
-                         root.name == "PedestrianSystems" ||
-                         root.name == "GabagoolInteriors")
+
+                _businessesPlaced = true;
+            }
+
+            HideHallRoof();
+            RebakeNavMesh();
+            Debug.Log("[Gabagool] City mode: businesses, interiors, slots, billboard, and pedestrians placed at offset " + CityBusinessOffset + ".");
+        }
+
+        private static void RememberAndMove(Transform t, bool shortenSidewalk)
+        {
+            _movedTransforms.Add(t);
+            _movedPositions.Add(t.position);
+            _movedScales.Add(t.localScale);
+            t.position = t.position + CityBusinessOffset;
+            if (shortenSidewalk)
+            {
+                Vector3 scale = t.localScale;
+                if (scale.x > CitySidewalkLength)
+                    scale.x = CitySidewalkLength;
+                t.localScale = scale;
+            }
+        }
+
+        private static void HideHallRoof()
+        {
+            Transform[] all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Transform t = all[i];
+                if (t == null || t.name != "Roof")
+                    continue;
+                if (!t.gameObject.scene.name.StartsWith("Vegas_"))
+                    continue;
+                Transform building = t.parent != null ? t.parent.parent : null;
+                if (building == null || building.name != HallBuildingName)
+                    continue;
+
+                Renderer[] renderers = t.GetComponentsInChildren<Renderer>(true);
+                for (int r = 0; r < renderers.Length; r++)
                 {
-                    root.SetActive(false);
+                    if (renderers[r] != null && renderers[r].enabled)
+                    {
+                        renderers[r].enabled = false;
+                        _hiddenHallRoofRenderers.Add(renderers[r]);
+                    }
                 }
-                else if (root.name.StartsWith("Business_"))
+
+                Collider[] colliders = t.GetComponentsInChildren<Collider>(true);
+                for (int c = 0; c < colliders.Length; c++)
                 {
-                    HideRenderersAndColliders(root);
+                    if (colliders[c] != null && colliders[c].enabled)
+                    {
+                        colliders[c].enabled = false;
+                        _hiddenHallRoofColliders.Add(colliders[c]);
+                    }
                 }
             }
         }
 
+        private static void RebakeNavMesh()
+        {
+            Gabagool.NPC.Block01NavMeshBaker[] bakers = FindObjectsByType<Gabagool.NPC.Block01NavMeshBaker>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < bakers.Length; i++)
+            {
+                if (bakers[i] != null && bakers[i].isActiveAndEnabled)
+                    bakers[i].Bake();
+            }
+        }
+
+
+        private static void MaintainCityBusinesses()
+        {
+            MoveLateDressing("TimeOfDayNeonSigns");
+            MoveLateDressing("TimeOfDayStreetLights");
+            HideStreetLightsOutsideSidewalk();
+            HideHallRoof();
+        }
+
+        private static void MoveLateDressing(string rootName)
+        {
+            for (int i = 0; i < _movedTransforms.Count; i++)
+            {
+                if (_movedTransforms[i] != null && _movedTransforms[i].name == rootName)
+                    return;
+            }
+
+            GameObject found = GameObject.Find(rootName);
+            if (found == null)
+                return;
+            RememberAndMove(found.transform, false);
+        }
+
+        private static void HideStreetLightsOutsideSidewalk()
+        {
+            GameObject root = GameObject.Find("TimeOfDayStreetLights");
+            if (root == null)
+                return;
+
+            float minX = 55f - CitySidewalkLength * 0.5f - 1f;
+            float maxX = 55f + CitySidewalkLength * 0.5f + 1f;
+            for (int i = 0; i < root.transform.childCount; i++)
+            {
+                Transform lamp = root.transform.GetChild(i);
+                if (lamp == null)
+                    continue;
+                float x = lamp.position.x;
+                if (x < minX || x > maxX)
+                    lamp.gameObject.SetActive(false);
+            }
+        }
+
+        private static void RestoreStreetLights()
+        {
+            GameObject root = GameObject.Find("TimeOfDayStreetLights");
+            if (root == null)
+                return;
+            for (int i = 0; i < root.transform.childCount; i++)
+            {
+                Transform lamp = root.transform.GetChild(i);
+                if (lamp != null)
+                    lamp.gameObject.SetActive(true);
+            }
+        }
+
+        private static void HideGreybox()
+        {
+            PlaceBusinessesInCity();
+        }
+
         private static void RestoreGreybox()
         {
+            for (int i = 0; i < _movedTransforms.Count; i++)
+            {
+                Transform t = _movedTransforms[i];
+                if (t == null)
+                    continue;
+                t.position = _movedPositions[i];
+                t.localScale = _movedScales[i];
+            }
+
+            _movedTransforms.Clear();
+            _movedPositions.Clear();
+            _movedScales.Clear();
+            _businessesPlaced = false;
+            RestoreStreetLights();
+
+            for (int i = 0; i < _hiddenHallRoofRenderers.Count; i++)
+            {
+                if (_hiddenHallRoofRenderers[i] != null)
+                    _hiddenHallRoofRenderers[i].enabled = true;
+            }
+
+            for (int i = 0; i < _hiddenHallRoofColliders.Count; i++)
+            {
+                if (_hiddenHallRoofColliders[i] != null)
+                    _hiddenHallRoofColliders[i].enabled = true;
+            }
+
+            _hiddenHallRoofRenderers.Clear();
+            _hiddenHallRoofColliders.Clear();
+
             Scene play = SceneManager.GetSceneByName(GameFlow.PlaySceneName);
             if (!play.IsValid() || !play.isLoaded)
                 return;
@@ -466,25 +667,11 @@ namespace Gabagool.Core
             for (int i = 0; i < roots.Length; i++)
             {
                 GameObject root = roots[i];
-                if (root == null)
+                if (root == null || root.name != "Block01_Environment")
                     continue;
-
-                if (root.name == "Block01_Environment")
-                {
-                    Transform env = root.transform;
-                    for (int c = 0; c < env.childCount; c++)
-                        env.GetChild(c).gameObject.SetActive(true);
-                }
-                else if (root.name == "TimmyBillboard" ||
-                         root.name == "PedestrianSystems" ||
-                         root.name == "GabagoolInteriors")
-                {
-                    root.SetActive(true);
-                }
-                else if (root.name.StartsWith("Business_"))
-                {
-                    ShowRenderersAndColliders(root);
-                }
+                Transform env = root.transform;
+                for (int c = 0; c < env.childCount; c++)
+                    env.GetChild(c).gameObject.SetActive(true);
             }
         }
 
