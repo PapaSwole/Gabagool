@@ -1,0 +1,147 @@
+{
+  "regionId": "r1_hollywood",
+  "displayName": "Hollywood / West Hollywood / Sunset Strip",
+  "map": "LOS ANGELES TYCOON",
+  "mapSizePx": [5440, 3060],
+  "notes": "Transcribed from design-map crops. District pins are labeled; Walk of Fame, Capitol Records, and individual clubs/studios are not named as separate pins on the map. Sandbox rule: every storefront is leasable or purchasable, every home can be bought or rented.",
+  "pins": [
+    {
+      "id": "hollywood_hills",
+      "label": "HOLLYWOOD HILLS",
+      "subtitle": "Buy/Rent Hillside Homes",
+      "key": "H",
+      "category": "home",
+      "approxPx": [2480, 980],
+      "inRegionLikely": true
+    },
+    {
+      "id": "sunset_pawn_and_loan",
+      "label": "SUNSET PAWN & LOAN",
+      "subtitle": "Syndicate Backroom Loans",
+      "key": "!",
+      "category": "syndicate",
+      "approxPx": [2680, 1085],
+      "inRegionLikely": true
+    },
+    {
+      "id": "sunset_strip",
+      "label": "SUNSET STRIP",
+      "subtitle": "VIP Clubs, Hotels & Bars",
+      "key": "N",
+      "category": "nightlife",
+      "approxPx": [2140, 1285],
+      "inRegionLikely": true
+    },
+    {
+      "id": "hollywood",
+      "label": "HOLLYWOOD",
+      "subtitle": "Nightclubs, Studios & Retail",
+      "key": "N",
+      "category": "nightlife",
+      "approxPx": [2685, 1288],
+      "inRegionLikely": true
+    },
+    {
+      "id": "melrose_district",
+      "label": "MELROSE DISTRICT",
+      "subtitle": "Streetwear, Cafes & Shops",
+      "key": "B",
+      "category": "business",
+      "approxPx": [2480, 1455],
+      "inRegionLikely": "border_south",
+      "note": "May sit on the R1 / Mid-Wilshire-Koreatown border; clip to coordinator polygon."
+    },
+    {
+      "id": "beverly_hills",
+      "label": "BEVERLY HILLS",
+      "subtitle": "Rodeo Luxury Shops & Boutiques",
+      "key": "B",
+      "category": "business",
+      "approxPx": [1860, 1420],
+      "inRegionLikely": false,
+      "note": "West of WeHo; likely Westside region. Transcribed because it borders Sunset Strip."
+    },
+    {
+      "id": "beverly_reserve_bank",
+      "label": "BEVERLY RESERVE BANK",
+      "subtitle": "Legit Loans",
+      "key": "$",
+      "category": "bank",
+      "approxPx": [1865, 1510],
+      "inRegionLikely": false,
+      "note": "Labeled Beverly Reserve Bank, not First LA Bank. Borders R1 from the west."
+    },
+    {
+      "id": "griffith_park",
+      "label": "GRIFFITH PARK",
+      "subtitle": "Observatory & Trails",
+      "key": "P",
+      "category": "park",
+      "approxPx": [3180, 980],
+      "inRegionLikely": false,
+      "note": "East of Hollywood; likely Echo Park + Griffith region."
+    },
+    {
+      "id": "silver_lake",
+      "label": "SILVER LAKE",
+      "subtitle": "Indie Shops, Coffee & Bars",
+      "key": "B",
+      "category": "business",
+      "approxPx": [3180, 1280],
+      "inRegionLikely": false,
+      "note": "East of 101; likely Echo Park + Griffith."
+    },
+    {
+      "id": "echo_park",
+      "label": "ECHO PARK",
+      "subtitle": "Buy/Rent Craftsman Homes",
+      "key": "H",
+      "category": "home",
+      "approxPx": [3280, 1360],
+      "inRegionLikely": false
+    },
+    {
+      "id": "studio_city_valley",
+      "label": "STUDIO CITY / VALLEY",
+      "subtitle": "Buy/Rent Suburban Homes",
+      "key": "H",
+      "category": "home",
+      "inRegionLikely": false,
+      "note": "North of Hollywood Hills across the hills; Valley region."
+    },
+    {
+      "id": "bel_air_estates",
+      "label": "BEL AIR ESTATES",
+      "subtitle": "Buy/Rent Luxury Mansions",
+      "key": "H",
+      "category": "home",
+      "inRegionLikely": false,
+      "note": "West hills; Westside."
+    }
+  ],
+  "streetLabels": [
+    "MULHOLLAND DR",
+    "SUNSET BLVD",
+    "HOLLYWOOD BLVD",
+    "SANTA MONICA BLVD",
+    "MELROSE AVE",
+    "BEVERLY BLVD",
+    "WILSHIRE BLVD",
+    "101"
+  ],
+  "unnamedOnMapButInRegionBrief": [
+    "Walk of Fame",
+    "Capitol Records",
+    "Sunset Strip clubs",
+    "Hollywood studios"
+  ],
+  "keyLegend": {
+    "B": "Purchasable Businesses (retail, dining, offices; lease or buy deed)",
+    "N": "Nightlife & Entertainment",
+    "W": "Warehouses & Supply Hubs",
+    "$": "Legit Banks (First LA Bank)",
+    "!": "Syndicate Backrooms (no-check hard loans)",
+    "H": "Purchasable & Rentable Homes",
+    "P": "Parks, Harbors & Venues"
+  }
+}
