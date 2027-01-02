@@ -1,0 +1,14 @@
+{
+  "regionId": "r3_echopark",
+  "cellsEmitted": 5211,
+  "buildings": 93040,
+  "trianglesBuildingsLOD0": 3010101,
+  "trianglesRoadsLOD0": 312552,
+  "trianglesTotalLOD0": 3322653,
+  "drawCallsEstimate": 10422,
+  "drawCallNote": "One combined building mesh and one combined surface-road mesh per occupied cell. Shared materials. Full load, no streaming.",
+  "memoryEstimateMB": 304.2,
+  "memoryNote": "Rough GPU mesh estimate at ~32 bytes/tri times a 3x CPU+GPU residency factor.",
+  "lodPlan": "LOD0 combined footprints now. LOD1/LOD2 and impostors land after facade stage hookup. Coordinator road stage replaces provisional ribbons.",
+  "freewayNote": "Motorway decks omitted; freeway helper owns decks and ramps. Surface streets stop at ramp mouths."
+}

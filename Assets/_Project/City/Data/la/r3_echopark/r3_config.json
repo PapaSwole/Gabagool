@@ -1,0 +1,39 @@
+{
+  "regionId": "r3_echopark",
+  "displayName": "Echo Park / Silver Lake / Los Feliz / Griffith Park",
+  "owner": "Ricky-bot-6",
+  "originLat": 34.0483,
+  "originLon": -118.2517,
+  "cellSizeMeters": 128,
+  "units": "meters",
+  "axes": {"x": "east", "y": "up", "z": "north"},
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "sidewalkHeight": 0.15,
+  "provisionalBbox": {
+    "south": 34.055,
+    "west": -118.335,
+    "north": 34.180,
+    "east": -118.210
+  },
+  "clipNote": "Build only inside the coordinator R3 polygon in la_regions.geojson once it exists. Until then, clip to provisionalPolygon.",
+  "provisionalPolygonLonLat": [
+    [-118.322, 34.172],
+    [-118.248, 34.176],
+    [-118.228, 34.158],
+    [-118.218, 34.128],
+    [-118.220, 34.090],
+    [-118.226, 34.070],
+    [-118.238, 34.062],
+    [-118.258, 34.060],
+    [-118.276, 34.064],
+    [-118.292, 34.078],
+    [-118.308, 34.096],
+    [-118.322, 34.128],
+    [-118.322, 34.172]
+  ],
+  "outputScenes": "Assets/_Project/City/LA/EchoPark",
+  "outputData": "Assets/_Project/City/Data/la/r3_echopark",
+  "sandboxRule": "Every storefront is leasable or purchasable; every home can be bought or rented.",
+  "categories": ["business", "nightlife", "warehouse", "bank", "syndicate", "home", "park"]
+}

@@ -1,0 +1,129 @@
+{
+  "region": "R3",
+  "name": "Echo Park / Silver Lake / Los Feliz / Griffith Park",
+  "map": "la_tycoon_map.png",
+  "map_size_px": [5440, 3060],
+  "sandbox_rule": "Every storefront is leasable or purchasable; every home can be bought or rented.",
+  "legend": {
+    "B": "Purchasable Businesses (retail, dining, offices; lease or buy deed)",
+    "N": "Nightlife & Entertainment",
+    "W": "Warehouses & Supply Hubs",
+    "$": "Legit Banks (First LA Bank)",
+    "!": "Syndicate Backrooms (no-check hard loans)",
+    "H": "Purchasable & Rentable Homes",
+    "P": "Parks, Harbors & Venues"
+  },
+  "pins_in_or_bordering_r3": [
+    {
+      "id": "r3_p_griffith_park",
+      "category": "P",
+      "title": "GRIFFITH PARK",
+      "subtitle": "Observatory & Trails",
+      "approx_px": [3050, 680],
+      "in_r3": true,
+      "notes": "Park venue covering Griffith Observatory, trails, and the Hollywood Sign ridge."
+    },
+    {
+      "id": "r3_h_hollywood_hills",
+      "category": "H",
+      "title": "HOLLYWOOD HILLS",
+      "subtitle": "Buy/Rent Hillside Homes",
+      "approx_px": [2320, 620],
+      "in_r3": "border",
+      "notes": "West of Griffith Park. East hillside homes toward Los Feliz belong with R3; western Hollywood Hills likely R4."
+    },
+    {
+      "id": "r3_bang_sunset_pawn",
+      "category": "!",
+      "title": "SUNSET PAWN & LOAN",
+      "subtitle": "Syndicate Backroom Loans",
+      "approx_px": [2680, 820],
+      "in_r3": "border",
+      "notes": "Sits on Sunset Blvd at the Hollywood / Los Feliz edge. Include if the coordinator polygon covers this Sunset frontage."
+    },
+    {
+      "id": "r3_b_silver_lake",
+      "category": "B",
+      "title": "SILVER LAKE",
+      "subtitle": "Indie Shops, Coffee & Bars",
+      "approx_px": [3380, 980],
+      "in_r3": true,
+      "notes": "Sunset Junction / Silver Lake commercial strip. Reservoir is drawn immediately east of this pin."
+    },
+    {
+      "id": "r3_h_echo_park",
+      "category": "H",
+      "title": "ECHO PARK",
+      "subtitle": "Buy/Rent Craftsman Homes",
+      "approx_px": [3380, 1120],
+      "in_r3": true,
+      "notes": "Craftsman residential fabric around Echo Park Lake."
+    },
+    {
+      "id": "r3_p_dodger_stadium",
+      "category": "P",
+      "title": "DODGER STADIUM",
+      "subtitle": "Venue & Parking",
+      "approx_px": [3680, 1180],
+      "in_r3": true,
+      "notes": "Chavez Ravine / Elysian Park venue with large parking fields."
+    },
+    {
+      "id": "r3_bang_little_italy",
+      "category": "!",
+      "title": "LITTLE ITALY BISTRO",
+      "subtitle": "Syndicate Backroom Loans",
+      "approx_px": [3720, 1320],
+      "in_r3": "border",
+      "notes": "South of Dodger Stadium, north of First LA Bank HQ. Likely Chinatown / downtown north edge."
+    },
+    {
+      "id": "r3_bank_first_la_hq",
+      "category": "$",
+      "title": "FIRST LA BANK HQ",
+      "subtitle": "Legit Loans & Deeds",
+      "approx_px": [3480, 1420],
+      "in_r3": "border",
+      "notes": "South of Echo Park toward Downtown LA. Likely R1 unless the R3 polygon extends this far south."
+    }
+  ],
+  "adjacent_pins_outside_r3": [
+    {"category": "H", "title": "STUDIO CITY / VALLEY", "subtitle": "Buy/Rent Valley Homes", "notes": "North of the 134, San Fernando Valley."},
+    {"category": "B", "title": "GLENDALE / BURBANK", "subtitle": "Studios, Malls & Auto Row", "notes": "East/northeast of Griffith Park across the 5."},
+    {"category": "N", "title": "HOLLYWOOD", "subtitle": "Nightclubs, Studios & Retail", "notes": "West of R3, Hollywood region."},
+    {"category": "N", "title": "SUNSET STRIP", "subtitle": "Clubs, Bars, Studios & Venues", "notes": "West of Hollywood, not R3."},
+    {"category": "B", "title": "KOREATOWN", "subtitle": "24/7 BBQ, Bars & Plazas", "notes": "South of Hollywood, west of Echo Park."},
+    {"category": "B", "title": "DOWNTOWN LA", "subtitle": "Offices, High-Rises & Deeds", "notes": "South of Echo Park / Dodger."}
+  ],
+  "map_text_labels": [
+    "SUNSET BLVD",
+    "HOLLYWOOD BLVD",
+    "SANTA MONICA BLVD",
+    "101",
+    "5",
+    "2",
+    "134",
+    "LOS ANGELES TYCOON"
+  ],
+  "real_world_pois_to_place_even_if_unpinned": [
+    {"name": "Griffith Observatory", "category": "P"},
+    {"name": "Greek Theatre", "category": "N"},
+    {"name": "Hollywood Sign", "category": "P"},
+    {"name": "Travel Town Museum", "category": "P"},
+    {"name": "Los Angeles Zoo", "category": "P"},
+    {"name": "Echo Park Lake", "category": "P"},
+    {"name": "Silver Lake Reservoir", "category": "P"},
+    {"name": "Elysian Park", "category": "P"},
+    {"name": "Dodger Stadium", "category": "P"},
+    {"name": "Los Feliz Village retail", "category": "B"},
+    {"name": "Sunset Junction", "category": "B"},
+    {"name": "Barnsdall Art Park", "category": "P"}
+  ],
+  "district_look": {
+    "echo_park": "Craftsman bungalows, small Sunset/Echo Park Ave storefronts, lake park",
+    "silver_lake": "Midcentury hillside homes, indie retail and bars around Sunset Junction, reservoir meadow",
+    "los_feliz": "Spanish Revival and Mediterranean homes, Los Feliz Blvd dining and retail",
+    "griffith": "Parkland, observatory, trails, hillside homes on the south and west edges",
+    "elysian_chavez": "Dodger Stadium, parking, Elysian Park hills"
+  }
+}
