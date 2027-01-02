@@ -1,0 +1,22 @@
+{
+  "id": "vegas.signage",
+  "bot": "Ricky-bot-13",
+  "after": [
+    "roads",
+    "buildings"
+  ],
+  "reads": [
+    "config/cities/vegas.json",
+    "Tools/CityPipeline/city/vegas.json",
+    "Assets/_Project/City/Data/vegas/vegas_poi_manifest.json",
+    "Assets/_Project/City/Data/vegas/vegas_regions.geojson",
+    "Assets/_Project/City/Data/ring00_layout.json",
+    "Assets/_Project/City/Data/ring01_layout.json",
+    "Assets/_Project/City/Data/ring02/*_layout.json"
+  ],
+  "writes": [
+    "Assets/_Project/City/Vegas/Signage/",
+    "Assets/_Project/City/Data/vegas/signage/"
+  ],
+  "command": "python3 Assets/_Project/City/Vegas/Signage/Pipeline/generate_signage.py"
+}

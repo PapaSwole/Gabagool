@@ -1,0 +1,35 @@
+{
+  "city": "vegas",
+  "status": "draft",
+  "worldOrigin": {
+    "name": "Fremont Street / Downtown Las Vegas",
+    "lat": 36.17005,
+    "lon": -115.14155,
+    "source": "Tools/CityPipeline/vegas/config.json and Assets/_Project/City/Data/vegas_manifest.json"
+  },
+  "projection": "WGS84 local tangent plane, +X east, +Z north, +Y up, 1 unit = 1 meter",
+  "metersPerDegreeAtOrigin": {
+    "lat": 110962.131,
+    "lon": 89969.807
+  },
+  "stripLandmarkAnchor": {
+    "lat": 36.1147,
+    "lon": -115.1728,
+    "world": { "x": -2811.556, "z": -6141.754 },
+    "note": "Fallback only. Placed landmarks use worldOrigin so they line up with Ring 0-2."
+  },
+  "spawnPlaza": {
+    "id": "downtown_plaza",
+    "x": -61.299,
+    "z": -15.005,
+    "slotCount": 8
+  },
+  "controlPoints": [
+    { "id": "fremont_origin", "lat": 36.17005, "lon": -115.14155, "world": { "x": 0, "z": 0 } },
+    { "id": "downtown_plaza", "lat": 36.1702, "lon": -115.1424, "note": "Existing spawn; world xz comes from vegas_manifest spawnPlaza" },
+    { "id": "strip_anchor", "lat": 36.1147, "lon": -115.1728, "world": { "x": -2811.556, "z": -6141.754 } },
+    { "id": "welcome_sign", "lat": 36.0820, "lon": -115.1728 },
+    { "id": "strat", "lat": 36.1475, "lon": -115.1556 },
+    { "id": "harry_reid_airport", "lat": 36.0840, "lon": -115.1537 }
+  ]
+}
