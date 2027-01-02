@@ -103,8 +103,8 @@ public class CityStartLoader : MonoBehaviour
         {
             streamer.includeFremont = false;
             streamer.includeVegas = true;
-            if (Gabagool.City.CityStreamingFlags.NoStreaming)
-                streamer.SetStreamingEnabled(false);
+            // Full valley loads up front. Runtime cell streaming stays off.
+            streamer.SetStreamingEnabled(false);
         }
         else if (Gabagool.City.CityStreamingFlags.NoStreaming)
         {
