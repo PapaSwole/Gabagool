@@ -1,10 +1,14 @@
+using System.Reflection;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Gabagool.Casino;
+using Gabagool.Characters;
 using Gabagool.Core;
 using Gabagool.Economy;
+using Gabagool.Performance;
 using Gabagool.Phone;
 using Gabagool.Player;
 using Gabagool.Save;
@@ -38,6 +42,55 @@ namespace Gabagool.Story.Intro
             if (!CityPlayFlow.ShouldLoadCity())
                 return false;
             return CityPlayFlow.HoldPlayers || !CityPlayFlow.CityReady;
+        }
+
+        public static bool CharacterCreatorOpen()
+        {
+            return CharacterCreatorScreen.IsOpen;
+        }
+
+        public static bool GraphicsPickerOpen()
+        {
+            CityGraphicsPicker picker = Object.FindAnyObjectByType<CityGraphicsPicker>();
+            if (picker == null)
+                return false;
+
+            FieldInfo field = typeof(CityGraphicsPicker).GetField("_open", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field == null)
+                return false;
+            object value = field.GetValue(picker);
+            return value is bool open && open;
+        }
+
+        public static bool SessionOverlayOpen()
+        {
+            return CharacterCreatorOpen() || GraphicsPickerOpen();
+        }
+
+        public static bool TalkPressed()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.eKey.wasPressedThisFrame)
+                return true;
+            Gamepad pad = Gamepad.current;
+            return pad != null && pad.buttonWest.wasPressedThisFrame;
+        }
+
+        public static bool InteractKeyBusy(Vector3 playerPos)
+        {
+            BusinessInteractor interactor = BusinessInteractor.LocalInstance;
+            if (interactor != null && interactor.FocusedBusiness != null)
+                return true;
+            return LocalPlayerNearSlot(playerPos);
+        }
+
+        public static bool NearMentor(PlayerController player, Transform mentor, float range = 3.6f)
+        {
+            if (player == null || mentor == null)
+                return false;
+            Vector3 delta = player.transform.position - mentor.position;
+            delta.y = 0f;
+            return delta.magnitude <= range;
         }
 
         public static PlayerController LocalPlayer()

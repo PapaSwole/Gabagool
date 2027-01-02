@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -23,6 +24,8 @@ namespace Gabagool.Story.Intro
         private bool _decided;
         private bool _continuePressed;
         private float _waitRestore;
+        private float _creatorWait;
+        private bool _sawCreatorOpen;
         private string _playerKey;
         private string _companyKey;
 
@@ -59,6 +62,8 @@ namespace Gabagool.Story.Intro
                 _hud.SetVisible(false);
                 _decided = false;
                 _running = false;
+                _sawCreatorOpen = false;
+                _creatorWait = 0f;
                 IntroProgressStore.ResetSession();
             }
         }
@@ -80,6 +85,22 @@ namespace Gabagool.Story.Intro
             if (IntroWorldLookup.WorldHeld())
                 return;
 
+            if (IntroWorldLookup.CharacterCreatorOpen())
+                _sawCreatorOpen = true;
+
+            if (IntroWorldLookup.SessionOverlayOpen() || WaitingForCreator())
+            {
+                _hud.SetVisible(false);
+                if (_markers != null)
+                    _markers.Clear();
+                if (_mentor != null)
+                    _mentor.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_mentor != null && !_mentor.gameObject.activeSelf)
+                _mentor.gameObject.SetActive(true);
+
             if (!_decided)
             {
                 _waitRestore += Time.unscaledDeltaTime;
@@ -93,13 +114,13 @@ namespace Gabagool.Story.Intro
                 return;
 
             HandleSkipHotkey();
-            HandleContinueHotkey();
+            HandleContinueHotkey(player);
 
             _steps.Tick(_step, player, Time.deltaTime);
             if (_mentor != null)
                 _mentor.Follow(player.transform);
 
-            RefreshHud();
+            RefreshHud(player);
             RefreshMarker(player);
 
             bool continuePressed = _continuePressed;
@@ -163,7 +184,7 @@ namespace Gabagool.Story.Intro
             _mentor = IntroMentorActor.Spawn(player.transform.position, plaza);
             _mentor.Follow(player.transform);
             _steps.Begin(_step, player);
-            RefreshHud();
+            RefreshHud(player);
             Debug.Log("[Gabagool][Intro] Uncle Sal started the Downtown Plaza tutorial.");
         }
 
@@ -180,7 +201,7 @@ namespace Gabagool.Story.Intro
             _step = (IntroStepId)next;
             PlayerController player = IntroWorldLookup.LocalPlayer();
             _steps.Begin(_step, player);
-            RefreshHud();
+            RefreshHud(player);
         }
 
         private void Finish(bool skipped)
@@ -194,13 +215,19 @@ namespace Gabagool.Story.Intro
             Debug.Log("[Gabagool][Intro] Tutorial " + (skipped ? "skipped" : "finished") + " for " + _playerKey);
         }
 
-        private void RefreshHud()
+        private void RefreshHud(PlayerController player)
         {
             int index = Mathf.Clamp((int)_step, 0, IntroTutorialSteps.Script.Length - 1);
             IntroStepCopy copy = IntroTutorialSteps.Script[index];
             string hint = copy.Hint;
+            if (_step == IntroStepId.Greet)
+                hint = IntroWorldLookup.NearMentor(player, _mentor != null ? _mentor.transform : null)
+                    ? "Press E to talk to Uncle Sal. F8 skips the tour."
+                    : "Walk up to Uncle Sal and press E. F8 skips the tour.";
             if (_step == IntroStepId.Save && IntroWorldLookup.IsHost())
                 hint = "Press F5 to save this session.";
+            else if (_steps.ShowContinue(_step) && _step != IntroStepId.Greet)
+                hint = hint + "  Press E near Uncle Sal to continue.";
             if (PhoneHudGate.IsPhoneOpen)
                 hint = hint + "  Phone is open — Esc closes it.";
             _hud.Show(copy.Body, hint, index, IntroTutorialIds.StepCount, _steps.ShowContinue(_step));
@@ -227,7 +254,7 @@ namespace Gabagool.Story.Intro
                 NotifySkip();
         }
 
-        private void HandleContinueHotkey()
+        private void HandleContinueHotkey(PlayerController player)
         {
             if (!_steps.ShowContinue(_step))
                 return;
@@ -235,6 +262,33 @@ namespace Gabagool.Story.Intro
             Keyboard kb = Keyboard.current;
             if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
                 NotifyContinue();
+
+            if (!IntroWorldLookup.TalkPressed())
+                return;
+            if (player != null && IntroWorldLookup.InteractKeyBusy(player.transform.position))
+                return;
+            if (_mentor != null && player != null && !IntroWorldLookup.NearMentor(player, _mentor.transform))
+                return;
+            NotifyContinue();
+        }
+
+        private bool WaitingForCreator()
+        {
+            if (_sawCreatorOpen)
+                return false;
+
+            NetworkManager network = NetworkManager.Singleton;
+            bool networked = network != null && (network.IsListening || network.IsClient);
+            if (!networked || CharacterCreatorMissing())
+                return false;
+
+            _creatorWait += Time.unscaledDeltaTime;
+            return _creatorWait < 2.5f;
+        }
+
+        private static bool CharacterCreatorMissing()
+        {
+            return Gabagool.Characters.CharacterCreatorScreen.Instance == null;
         }
 
         private void OnProgressChanged()

@@ -26,7 +26,7 @@ namespace Gabagool.Story.Intro
             {
                 Id = IntroStepId.Greet,
                 Body = "Heyyy! There he is! Welcome to Downtown Plaza, kid. Name's Uncle Sal Gabagool. Your auntie told me you were coming to Vegas to make something of yourself. Stick with me and I'll show you the ropes.",
-                Hint = "Press Continue or Enter. F8 skips the tour.",
+                Hint = "Walk up to Uncle Sal and press E. F8 skips the tour.",
                 NeedsContinue = true
             },
             new IntroStepCopy
@@ -68,7 +68,7 @@ namespace Gabagool.Story.Intro
             {
                 Id = IntroStepId.ServeCustomer,
                 Body = "Customers pay the register. Head back to your shop and wait for a walk-in. When they step up, that's money in the till.",
-                Hint = "Stand at your register until a customer visits. Continue if the sidewalk is quiet.",
+                Hint = "Stand at your register until a customer visits. Press E near Uncle Sal if the sidewalk is quiet.",
                 NeedsContinue = false
             },
             new IntroStepCopy
@@ -81,8 +81,8 @@ namespace Gabagool.Story.Intro
             new IntroStepCopy
             {
                 Id = IntroStepId.Save,
-                Body = "Last thing. Hosts press F5 to save. F9 loads. If you're riding along, your host holds the save file. Don't let the night eat your progress.",
-                Hint = "Host: press F5. Guest: press Continue once you've got it.",
+                Body = "Last thing. Hosts press F5 to save. If you're riding along, your host holds the save file. Don't let the night eat your progress.",
+                Hint = "Host: press F5. Guest: press E near Uncle Sal once you've got it.",
                 NeedsContinue = true
             }
         };
