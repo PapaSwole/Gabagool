@@ -79,6 +79,8 @@ namespace Gabagool.City.FabioBot15
             if (!EnsureMaterials())
                 return;
 
+            Gabagool.Art.RealisticFacadeApplier.ApplyToScene(scene);
+
             GameObject[] roots = scene.GetRootGameObjects();
             for (int r = 0; r < roots.Length; r++)
             {
@@ -124,6 +126,7 @@ namespace Gabagool.City.FabioBot15
             if (style == FabioBot15DowntownSelect.Style.Skip)
                 return;
 
+            Material realisticWall = Gabagool.Art.RealisticFacadeApplier.CaptureWallMaterial(building);
             HideOriginalVisuals(building, enterable);
 
             var spec = new FabioBot15MeshBuild.Spec
@@ -150,7 +153,7 @@ namespace Gabagool.City.FabioBot15
             root.transform.SetPositionAndRotation(new Vector3(center.x, groundY, center.z), rot);
             root.transform.SetParent(building, true);
 
-            Material[] mats = MaterialsFor(style, spec.Seed);
+            Material[] mats = MaterialsFor(style, spec.Seed, realisticWall);
             var renderers = new Renderer[3];
             float[] cuts = { 0.28f, 0.10f, 0.02f };
             for (int lod = 0; lod < 3; lod++)
@@ -282,7 +285,7 @@ namespace Gabagool.City.FabioBot15
             return Resources.Load<Material>("FabioBot15Downtown/" + name);
         }
 
-        Material[] MaterialsFor(FabioBot15DowntownSelect.Style style, int seed)
+        Material[] MaterialsFor(FabioBot15DowntownSelect.Style style, int seed, Material realisticWall)
         {
             var mats = new Material[FabioBot15MeshBuild.SlotCount];
             if (style == FabioBot15DowntownSelect.Style.GlassTower)
@@ -304,6 +307,10 @@ namespace Gabagool.City.FabioBot15
                 mats[FabioBot15MeshBuild.SlotRoof] = _roof;
                 mats[FabioBot15MeshBuild.SlotGrime] = _grime;
             }
+            // Keep curtain-glass, trim, metal, roof, and grime slots. Walls carry
+            // the original realistic facade so windows and night emission return.
+            if (realisticWall != null)
+                mats[FabioBot15MeshBuild.SlotWall] = realisticWall;
             return mats;
         }
 

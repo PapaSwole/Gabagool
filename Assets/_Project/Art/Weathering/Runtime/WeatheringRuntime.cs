@@ -255,7 +255,12 @@ namespace Gabagool.Art.Weathering
 
         static bool SkipWeatheringSwap(Material mat)
         {
+            if (mat == null) return true;
+            if (mat.shader != null && mat.shader.name == WeatheringLayer.FacadeShaderName)
+                return true;
             string n = mat.name ?? "";
+            if (n.StartsWith("MAT_RF_") || n.IndexOf("MAT_RF_", System.StringComparison.Ordinal) >= 0)
+                return true;
             return n.IndexOf("Neon", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || n.IndexOf("Glass", System.StringComparison.OrdinalIgnoreCase) >= 0;
         }

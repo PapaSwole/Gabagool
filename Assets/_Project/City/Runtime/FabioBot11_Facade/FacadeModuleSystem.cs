@@ -33,6 +33,10 @@ namespace Gabagool.City
             if (!TryMeasure(building, out FacadeBuildingSpec spec, out bool solidCube, out Material sourceWall))
                 return null;
 
+            Material realisticWall = Gabagool.Art.RealisticFacadeApplier.CaptureWallMaterial(building);
+            if (realisticWall != null)
+                sourceWall = realisticWall;
+
             if (parameters == null)
                 parameters = FacadeArchetypeParams.For(spec.archetype);
             spec.archetype = parameters.archetype;
