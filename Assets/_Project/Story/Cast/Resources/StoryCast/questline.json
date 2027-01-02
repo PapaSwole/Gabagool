@@ -1,0 +1,239 @@
+{
+  "id": "vegas_block_empire",
+  "title": "Four Roofs and a Handshake",
+  "summary": "A street fixer points you at the block. Buy shops, keep the books, and earn a seat with the people who actually run Vegas after midnight.",
+  "beats": [
+    {
+      "id": "beat_01_curb_briefing",
+      "title": "Meter Running",
+      "characterId": "dotty_shortcut",
+      "objective": "Talk to Dotty Shortcut at the curb.",
+      "requireTalk": true,
+      "requireOwnCount": 0,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "You look new. Good. New people still believe the signs.",
+        "Lucky 7 Diner, Neon Lounge, High Roller Pawn, Golden Gabagool Club. Four doors. Walk up, press E, own something.",
+        "Come back when a register has your name on it. I do not do pep talks for free twice."
+      ],
+      "incompleteHint": "Dotty wants a word before you wander off.",
+      "rewardCash": 150,
+      "messageTitle": "Dotty Shortcut",
+      "messageBody": "Four shops on the block. Buy one. Then we talk like you live here."
+    },
+    {
+      "id": "beat_02_first_keys",
+      "title": "First Keys",
+      "characterId": "dotty_shortcut",
+      "objective": "Own at least 1 business, then report to Dotty.",
+      "requireTalk": true,
+      "requireOwnCount": 1,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "There it is. A key changes how the sidewalk sounds.",
+        "Percy Ledger is haunting the diner window. He will not open a file for a tourist.",
+        "Go let him count something that belongs to you."
+      ],
+      "incompleteHint": "Buy any shop, then find Dotty again.",
+      "rewardCash": 400,
+      "messageTitle": "Dotty Shortcut",
+      "messageBody": "First shop looks good on you. Percy at Lucky 7 wants a client with a deed."
+    },
+    {
+      "id": "beat_03_honest_books",
+      "title": "Open a File",
+      "characterId": "percy_ledger",
+      "objective": "Own 1 business and talk to Percy Ledger at Lucky 7 Diner.",
+      "requireTalk": true,
+      "requireOwnCount": 1,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "If this is about a receipt, I already alphabetized the panic.",
+        "You own a shop. Fine. I can work with a shop. Please do not invent a holding company before lunch.",
+        "Goldie at the pawn shop tags everything. Ask her what a deed is worth on this block."
+      ],
+      "incompleteHint": "Percy will only talk shop after you own a business.",
+      "rewardCash": 300,
+      "messageTitle": "Percy Ledger",
+      "messageBody": "File opened. Next: Goldie Tresillo at High Roller Pawn. Bring ownership, not excuses."
+    },
+    {
+      "id": "beat_04_three_tags",
+      "title": "The Good Shelf",
+      "characterId": "goldie_tresillo",
+      "objective": "Own High Roller Pawn or 2 businesses, then talk to Goldie.",
+      "requireTalk": true,
+      "requireOwnCount": 2,
+      "requireBusinessIndex": 2,
+      "requireIncomePerTick": 0,
+      "requireBusinessOrCount": true,
+      "dialogue": [
+        "Tourists sell. Owners buy back. Which one are you today?",
+        "The pawn shop remembers every hand that held the deed. So do I.",
+        "Vinny is still singing at Neon Lounge like the room owes him a decade. It might."
+      ],
+      "incompleteHint": "Own High Roller Pawn, or own two shops, then see Goldie.",
+      "rewardCash": 500,
+      "messageTitle": "Goldie Tresillo",
+      "messageBody": "You tagged yourself as an owner. Vinny Velvetone is holding court at Neon Lounge."
+    },
+    {
+      "id": "beat_05_last_set",
+      "title": "Last Set",
+      "characterId": "vinny_velvetone",
+      "objective": "Own Neon Lounge or 2 businesses, then talk to Vinny.",
+      "requireTalk": true,
+      "requireOwnCount": 2,
+      "requireBusinessIndex": 1,
+      "requireIncomePerTick": 0,
+      "requireBusinessOrCount": true,
+      "dialogue": [
+        "The mic still works. The crowd needs a reason, and a reason needs a landlord.",
+        "If you hold this lounge, I will fill it. If you hold two rooms, I will believe you.",
+        "Lola Featherstone is done kicking. She is buying. Talk to her before she buys you."
+      ],
+      "incompleteHint": "Own Neon Lounge or two businesses, then hear Vinny out.",
+      "rewardCash": 450,
+      "messageTitle": "Vinny Velvetone",
+      "messageBody": "The lounge noticed you. Lola Featherstone wants a partner with more than one key."
+    },
+    {
+      "id": "beat_06_feathers_llc",
+      "title": "Feathers LLC",
+      "characterId": "lola_featherstone",
+      "objective": "Own 2 businesses and talk to Lola Featherstone.",
+      "requireTalk": true,
+      "requireOwnCount": 2,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "I retired from the kick line. I did not retire from the till.",
+        "Two deeds. Good. A show cannot live in one room forever.",
+        "Councilman Palamino has a folding table and a stack of almost-permits. Smile. Then count your fingers."
+      ],
+      "incompleteHint": "Lola wants two owned businesses before she talks partnership.",
+      "rewardCash": 600,
+      "messageTitle": "Lola Featherstone",
+      "messageBody": "Two rooms is a start. Councilman Brick Palamino is working the curb with permits."
+    },
+    {
+      "id": "beat_07_permit_weather",
+      "title": "Permit Weather",
+      "characterId": "brick_palamino",
+      "objective": "Own 2 businesses and talk to Councilman Palamino.",
+      "requireTalk": true,
+      "requireOwnCount": 2,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "Vegas runs on permits, patience, and people who return calls.",
+        "Two signs with your name. That photographs well. Inspections will still happen. I am just saying they can happen politely.",
+        "A kid named Seedround is pitching the diner patio. He funds stories with tick rates."
+      ],
+      "incompleteHint": "The councilman only blesses operators with two businesses.",
+      "rewardCash": 700,
+      "messageTitle": "Councilman Palamino",
+      "messageBody": "Your block looks established. Brody Seedround wants unit economics, not vibes."
+    },
+    {
+      "id": "beat_08_series_seed",
+      "title": "Series Seed",
+      "characterId": "brody_seedround",
+      "objective": "Own 3 businesses or earn $700 per tick, then talk to Brody.",
+      "requireTalk": true,
+      "requireOwnCount": 3,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 700,
+      "requireIncomeOrCount": true,
+      "dialogue": [
+        "Love the hustle. Show me the unit economics. You did.",
+        "Three shops, or a tick rate that does not embarrass a pitch deck. I can work with that.",
+        "Rex Velvet owns the idea of the club even when he does not own the deed. Go take the deed."
+      ],
+      "incompleteHint": "Brody wants three businesses or $700 income per tick.",
+      "rewardCash": 800,
+      "messageTitle": "Brody Seedround",
+      "messageBody": "Traction noted. Rex Velvet is holding court at Golden Gabagool Club."
+    },
+    {
+      "id": "beat_09_velvet_rope",
+      "title": "Velvet Rope",
+      "characterId": "rex_velvet",
+      "objective": "Own Golden Gabagool Club or 3 businesses, then talk to Rex Velvet.",
+      "requireTalk": true,
+      "requireOwnCount": 3,
+      "requireBusinessIndex": 3,
+      "requireIncomePerTick": 0,
+      "requireBusinessOrCount": true,
+      "dialogue": [
+        "If the carpet is quiet, the carpet is losing money. You look like someone who hates quiet carpet.",
+        "Own the room, then we talk percentages. You are close enough that I used your real name.",
+        "Sable Quinn sits when the stakes are real. Three roofs. No tourists."
+      ],
+      "incompleteHint": "Rex wants the club deed, or three owned shops.",
+      "rewardCash": 1000,
+      "messageTitle": "Rex Velvet",
+      "messageBody": "The rope moved. Sable Quinn will see operators who hold three businesses."
+    },
+    {
+      "id": "beat_10_quiet_chip",
+      "title": "The Quiet Chip",
+      "characterId": "sable_quiet",
+      "objective": "Own 3 businesses and talk to Sable Quinn.",
+      "requireTalk": true,
+      "requireOwnCount": 3,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "I do not chase tables. Tables wait.",
+        "Three roofs. That is a position, not a story.",
+        "Carmine Gabbaglioni still keeps a booth. He only talks family when the whole block answers to one name."
+      ],
+      "incompleteHint": "Sable waits until you own three businesses.",
+      "rewardCash": 1200,
+      "messageTitle": "Sable Quinn",
+      "messageBody": "The quiet chip is on your side. Carmine wants the whole block: four deeds."
+    },
+    {
+      "id": "beat_11_cannoli_accord",
+      "title": "The Cannoli Accord",
+      "characterId": "carmine_cannoli",
+      "objective": "Own all 4 block businesses and talk to Carmine.",
+      "requireTalk": true,
+      "requireOwnCount": 4,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "Sit. The city is loud. Business should not be.",
+        "Four roofs. One name. That is how a block stops being a rumor.",
+        "Tell Dotty the meter can stop. You are not a fare anymore."
+      ],
+      "incompleteHint": "Carmine waits until you own all four businesses.",
+      "rewardCash": 2500,
+      "messageTitle": "Carmine Gabbaglioni",
+      "messageBody": "The accord is set. Find Dotty at the curb and close the night."
+    },
+    {
+      "id": "beat_12_empire_toast",
+      "title": "Empire Toast",
+      "characterId": "dotty_shortcut",
+      "objective": "Own all 4 businesses and return to Dotty.",
+      "requireTalk": true,
+      "requireOwnCount": 4,
+      "requireBusinessIndex": -1,
+      "requireIncomePerTick": 0,
+      "dialogue": [
+        "Look at you. I picked you up as a fare and you bought the street.",
+        "Keep the shops open. Keep the regulars fed. The city notices both.",
+        "Meter is off. Welcome to Vegas, boss."
+      ],
+      "incompleteHint": "Own the whole block, then toast with Dotty.",
+      "rewardCash": 1000,
+      "messageTitle": "Dotty Shortcut",
+      "messageBody": "Block complete. Four roofs, one company. The questline is closed; the city is not."
+    }
+  ]
+}

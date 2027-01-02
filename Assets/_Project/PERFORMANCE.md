@@ -222,3 +222,43 @@ python3 Tools/CityPipeline/build_streaming_catalog.py
 ```
 
 `rebuild_vegas.py` also refreshes the catalog after a ring rebuild. After merging a Ring 1 sector, re-run the catalog builder and **Add City Scenes To Build Settings**.
+
+## NPC crowd variety and LOD
+
+`Assets/_Project/Characters/LOD/` lets the city keep a larger, cheaper pedestrian crowd. `CrowdLodBootstrap` installs `CrowdLodDirector` after the menu, the same way character dressing waits for play. Gameplay scripts under `Assets/_Project/Scripts/` and `Block01_Play.unity` were not edited.
+
+### Variety
+
+Looks stay deterministic from the synced walker id, so host and clients build the same person. `CrowdVariety` starts from `CharacterAppearanceBuilder.ForPedestrian`, then applies a seeded hue/accessory jitter. If two pedestrians within **16 m** still fingerprint as the same person, the later walker id re-rolls body type, skin, hair, outfit tint, and accessories. Roster name, archetype, and barks stay on the original identity.
+
+### Character LOD
+
+| LOD | Distance (High) | What draws |
+| --- | --- | --- |
+| 0 | 0–30 m | Full modular mesh, accessories, Bone4 skinning, LOD0 shadows |
+| 1 | 30–60 m | Accessories hidden, Bone2 skinning, palette materials, locomotion every 2 frames |
+| 2 | 60 m to cull | Shared capsule/sphere impostor, Animator off |
+| Culled | beyond quality cull | Renderers and Animator off |
+
+Cull distance reads `CityRenderBudget.characterCullMeters` (Potato 70 m, Low 110 m, Medium 150 m, High 180 m). If the budget component is missing, the same defaults apply. LOD0/LOD1 split distances shrink on Potato/Low.
+
+Animation: LOD0 uses `AnimatorCullingMode.CullUpdateTransforms`. LOD1 uses `CullCompletely` and updates `CharacterLocomotionAnimator` every 2–4 frames by tier. LOD2 and culled pedestrians disable the Animator.
+
+### Density
+
+`CrowdLodDirector` calls `PedestrianSpawner.SetTargetCount` from the active `CityQualityPresets` tier and listens to `CityQualityPresets.Changed`:
+
+| Tier | Target walkers | Max |
+| --- | --- | --- |
+| Potato | 8 | 12 |
+| Low | 14 | 20 |
+| Medium | 22 | 32 |
+| High | 36 | 48 |
+
+Clients still display host proxies; density is applied on the simulating peer.
+
+### Materials
+
+LOD0 keeps per-person `MaterialPropertyBlock` tints on the shared character materials, with GPU instancing enabled. LOD1 snaps those renderers onto a 12-swatch URP Lit palette (`M_CrowdImpostor*` templates in `Characters/LOD/Resources/GabagoolCrowdLod`) and clears property blocks so SRP Batcher can batch the mid-distance crowd. Impostors use the same palette, shared primitive meshes, no shadows, and no motion vectors.
+
+These are design budgets, not Profiler captures. The cloud VM could not enter Play Mode.
