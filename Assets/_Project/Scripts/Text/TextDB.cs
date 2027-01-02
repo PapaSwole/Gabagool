@@ -16,7 +16,7 @@ namespace Gabagool.Writing
         [Serializable] public class Entry { public string key; public string text; }
         [Serializable] public class Mentor { public string id; public string trigger; public string sender; public string text; }
         [Serializable] public class NpcLine { public string id; public string category; public string text; }
-        [Serializable] public class NamedEntry { public string id; public string name; public int index = -1; }
+        [Serializable] public class NamedEntry { public string id; public string name; public string originalName; public int index = -1; }
         [Serializable] public class Venue
         {
             public string id;
@@ -27,6 +27,7 @@ namespace Gabagool.Writing
             public string[] barks;
         }
         [Serializable] public class RivalTaunt { public string id; public string situation; public string speaker; public string text; }
+        [Serializable] public class IdMap { public string oldId; public string newId; public string reason; }
         [Serializable] public class Group { public string key; public string[] lines; }
         [Serializable] public class Achievement
         {
@@ -37,6 +38,32 @@ namespace Gabagool.Writing
             public string triggerData;
             public string triggerSource;
         }
+        [Serializable] public class SceneLine
+        {
+            public string id;
+            public string speaker;
+            public string text;
+            public float start;
+            public float duration;
+        }
+        [Serializable] public class StoryScene
+        {
+            public string id;
+            public string title;
+            public float duration;
+            public bool skippable;
+            public string skipPrompt;
+            public string trigger;
+            public string region;
+            public string unlock;
+            public int netWorth;
+            public int value;
+            public int businessIndex = -1;
+            public string business;
+            public int tier;
+            public SceneLine[] lines;
+        }
+
         [Serializable] private class Data
         {
             public Entry[] entries;
@@ -47,10 +74,16 @@ namespace Gabagool.Writing
             public NamedEntry[] missions;
             public Venue[] venues;
             public RivalTaunt[] rivals;
-            public Group[] groups; public Achievement[] achievements;
+            public Group[] groups; public Achievement[] achievements; public StoryScene[] scenes;
+            public IdMap[] aliases;
+            public IdMap[] idMap;
+            public string[] needsFeature;
+            public string[] disabledText;
         }
 
         private static Data _data;
+        private static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> DisabledText = new HashSet<string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> Entries = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly System.Random Random = new System.Random();
         private static int _lastTip = -1;
@@ -62,6 +95,8 @@ namespace Gabagool.Writing
             _data = null;
             Entries.Clear();
             Groups.Clear();
+            Aliases.Clear();
+            DisabledText.Clear();
             _lastTip = -1;
         }
 
@@ -70,6 +105,8 @@ namespace Gabagool.Writing
             if (_data != null) return;
             _data = new Data();
             Entries.Clear();
+            Aliases.Clear();
+            DisabledText.Clear();
             try
             {
                 TextAsset asset = Resources.Load<TextAsset>(ResourcePath);
@@ -77,6 +114,13 @@ namespace Gabagool.Writing
                 Data loaded = JsonUtility.FromJson<Data>(asset.text);
                 if (loaded == null) return;
                 _data = loaded;
+                if (_data.aliases != null)
+                    foreach (IdMap m in _data.aliases)
+                        if (m != null && !string.IsNullOrEmpty(m.oldId) && !string.IsNullOrEmpty(m.newId))
+                            Aliases[m.oldId] = m.newId;
+                if (_data.disabledText != null)
+                    foreach (string disabled in _data.disabledText)
+                        if (!string.IsNullOrEmpty(disabled)) DisabledText.Add(disabled);
                 if (_data.groups != null)
                     foreach (Group g in _data.groups)
                         if (g != null && !string.IsNullOrEmpty(g.key) && g.lines != null)
@@ -98,6 +142,18 @@ namespace Gabagool.Writing
             }
         }
 
+        public static StoryScene[] StoryScenes
+        {
+            get { EnsureLoaded(); return _data.scenes ?? Array.Empty<StoryScene>(); }
+        }
+
+        public static StoryScene FindScene(string id)
+        {
+            foreach (StoryScene scene in StoryScenes)
+                if (scene != null && scene.id == id) return scene;
+            return null;
+        }
+
         public static IReadOnlyList<Achievement> Achievements
         {
             get { EnsureLoaded(); return _data.achievements ?? Array.Empty<Achievement>(); }
@@ -113,13 +169,43 @@ namespace Gabagool.Writing
             return result;
         }
 
-        public static bool TryGet(string key, out string text)
+        public static string ResolveKey(string key)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(key)) return key;
+            if (key.StartsWith("menu.", StringComparison.Ordinal)) key = key.Substring(5);
+            return Aliases.TryGetValue(key, out string canonical) ? canonical : key;
+        }
+
+        public static bool IsWired(string text)
+        {
+            EnsureLoaded();
+            return !string.IsNullOrEmpty(text) && !DisabledText.Contains(text);
+        }
+
+        /// <summary>Returns stored text even when its gameplay feature is not available yet.</summary>
+        public static bool TryGetStored(string key, out string text)
         {
             EnsureLoaded();
             text = null;
             if (string.IsNullOrEmpty(key)) return false;
-            if (key.StartsWith("menu.", StringComparison.Ordinal)) key = key.Substring(5);
-            return Entries.TryGetValue(key, out text);
+            return Entries.TryGetValue(ResolveKey(key), out text);
+        }
+
+        public static string GetStored(string key, string fallback = "")
+        {
+            return TryGetStored(key, out string text) ? text : fallback;
+        }
+
+        public static bool TryGet(string key, out string text)
+        {
+            if (!TryGetStored(key, out text)) return false;
+            if (DisabledText.Contains(text))
+            {
+                text = null;
+                return false;
+            }
+            return true;
         }
 
         public static string Get(string key, string fallback = "")
@@ -194,6 +280,20 @@ namespace Gabagool.Writing
         public static string Pick(string[] lines, string fallback = "")
         {
             if (lines == null || lines.Length == 0) return fallback;
+            EnsureLoaded();
+            int count = 0;
+            for (int i = 0; i < lines.Length; i++)
+                if (!string.IsNullOrWhiteSpace(lines[i]) && !DisabledText.Contains(lines[i])) count++;
+            if (count == 0) return fallback;
+            if (count != lines.Length)
+            {
+                string[] available = new string[count];
+                int n = 0;
+                for (int i = 0; i < lines.Length; i++)
+                    if (!string.IsNullOrWhiteSpace(lines[i]) && !DisabledText.Contains(lines[i]))
+                        available[n++] = lines[i];
+                lines = available;
+            }
             string line = lines[Random.Next(lines.Length)];
             return string.IsNullOrWhiteSpace(line) ? fallback : line;
         }
@@ -246,7 +346,9 @@ namespace Gabagool.Writing
             {
                 if (m == null) continue;
                 if ((!string.IsNullOrEmpty(id) && m.id == id) ||
-                    (!string.IsNullOrEmpty(title) && string.Equals(m.name, title, StringComparison.OrdinalIgnoreCase)))
+                    (!string.IsNullOrEmpty(title) &&
+                    (string.Equals(m.name, title, StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(m.originalName, title, StringComparison.OrdinalIgnoreCase))))
                     return m.id;
             }
             return null;
