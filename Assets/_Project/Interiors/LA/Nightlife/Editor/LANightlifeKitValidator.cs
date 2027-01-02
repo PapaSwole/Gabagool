@@ -1,4 +1,5 @@
-using System.Collections.Generic;
+using Gabagool.Interiors.LA;
+using Gabagool.Interiors.LA.Nightlife;
 using UnityEditor;
 using UnityEngine;
 
@@ -26,9 +27,9 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
         {
             int errors = 0;
             string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { PrefabFolder });
-            if (guids.Length < 12)
+            if (guids.Length < 15)
             {
-                Debug.LogError("[LA Nightlife] Expected 12 prefabs, found " + guids.Length);
+                Debug.LogError("[LA Nightlife] Expected 15 prefabs, found " + guids.Length);
                 errors++;
             }
             foreach (string guid in guids)
@@ -73,6 +74,24 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
             if (prefab.transform.Find("DoorSocket_Back") == null)
             {
                 Debug.LogError("[LA Nightlife] " + path + " missing DoorSocket_Back");
+                errors++;
+            }
+
+            if (prefab.transform.Find("Look_0") == null || prefab.transform.Find("Look_1") == null || prefab.transform.Find("Look_2") == null)
+            {
+                Debug.LogError("[LA Nightlife] " + path + " missing three seeded looks");
+                errors++;
+            }
+
+            if (prefab.transform.Find("WindowCard") == null || prefab.transform.Find("StreetMarquee") == null)
+            {
+                Debug.LogError("[LA Nightlife] " + path + " missing street marquee or window card");
+                errors++;
+            }
+
+            if (prefab.GetComponent<LANightlifeLookRandomizer>() == null)
+            {
+                Debug.LogError("[LA Nightlife] " + path + " missing LANightlifeLookRandomizer");
                 errors++;
             }
 
