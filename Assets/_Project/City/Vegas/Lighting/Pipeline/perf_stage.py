@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -39,6 +40,47 @@ BUDGET = {
     "triangles": 25_000_000,
     "residentMemoryGB": 6.0,
 }
+
+
+OWNABLE_CANDIDATES = [
+    ROOT / "Assets/_Project/City/Data/vegas/vegas_ownable_registry.json",
+    ROOT / "Assets/StreamingAssets/GabagoolCity/vegas_ownable_registry.json",
+]
+
+
+def load_ownables() -> dict:
+    paths = []
+    env = os.environ.get("VEGAS_OWNABLE_REGISTRY")
+    if env:
+        paths.append(Path(env))
+    paths.extend(OWNABLE_CANDIDATES)
+    for path in paths:
+        if path.exists():
+            data = json.loads(path.read_text())
+            records = data.get("records") or []
+            businesses = [r for r in records if r.get("kind") == "business"]
+            homes = [r for r in records if r.get("kind") == "home"]
+            source = "Assets/_Project/City/Data/vegas/vegas_ownable_registry.json"
+            if path == ROOT / "Assets/StreamingAssets/GabagoolCity/vegas_ownable_registry.json":
+                source = "Assets/StreamingAssets/GabagoolCity/vegas_ownable_registry.json"
+            elif not str(path).startswith(str(ROOT)):
+                source = "coordinator cursor/la-city-pipeline vegas_ownable_registry.json"
+            else:
+                source = str(path.relative_to(ROOT))
+            return {
+                "source": source,
+                "records": len(records),
+                "businesses": len(businesses),
+                "homes": len(homes),
+                "buildingIds": sorted({r.get("buildingId") for r in records if r.get("buildingId")}),
+            }
+    return {
+        "source": None,
+        "records": 0,
+        "businesses": 0,
+        "homes": 0,
+        "buildingIds": [],
+    }
 
 
 def load_buildings() -> list[dict]:
@@ -125,6 +167,8 @@ def build() -> dict:
     proj, meta = active_projection()
     write_unit_meshes()
     buildings = load_buildings()
+    ownables = load_ownables()
+    ownable_ids = set(ownables["buildingIds"])
     cells: dict[str, dict] = {}
     lod_counts = defaultdict(int)
     lod0_tris = lod1_tris = lod2_tris = impostor_tris = 0
@@ -162,9 +206,12 @@ def build() -> dict:
             "lod1Tris": lod1,
             "lod2Tris": LOD2_TRIS,
             "impostorTris": IMPOSTOR_TRIS,
+            "ownable": building.get("id") in ownable_ids,
         }
         cell["buildings"].append(rec)
-        cell["combineGroups"][archetype].append(building.get("id"))
+        # Ownable storefronts and homes keep unique LOD0. Far shells still combine.
+        group = "ownable_" + archetype if building.get("id") in ownable_ids else archetype
+        cell["combineGroups"][group].append(building.get("id"))
 
     combine_cells = []
     for key, cell in sorted(cells.items()):
@@ -261,7 +308,10 @@ def build() -> dict:
         "gpuResidentDrawerOcclusion": True,
         "bakeRequiredInEditor": True,
         "cellCount": scene_count,
-        "note": "Bake occlusion per cell after the full valley is loaded. GPU Resident Drawer occlusion stays on for the PC renderer.",
+        "ownableRecords": ownables["records"],
+        "ownableBusinesses": ownables["businesses"],
+        "ownableHomes": ownables["homes"],
+        "note": "Bake occlusion per cell after the full valley is loaded. Ownable businesses and homes stay occluders; doorway openings stay holes. GPU Resident Drawer occlusion stays on for the PC renderer.",
     }
 
     lod_manifest = {
@@ -272,6 +322,9 @@ def build() -> dict:
         "lod2Mesh": "Assets/_Project/City/Vegas/Lighting/Generated/Lod2_BuildingBox.obj",
         "impostorMesh": "Assets/_Project/City/Vegas/Lighting/Generated/Impostor_Cross.obj",
         "buildings": len(buildings),
+        "ownableRecords": ownables["records"],
+        "ownableBusinesses": ownables["businesses"],
+        "ownableHomes": ownables["homes"],
         "archetypes": dict(lod_counts),
         "tris": {
             "lod0": lod0_tris,
@@ -286,6 +339,7 @@ def build() -> dict:
 
     combine_manifest = {
         "cells": len(combine_cells),
+        "ownableRecords": ownables["records"],
         "uncombinedLod0Draws": len(buildings),
         "combinedLod2Draws": combined_draws,
         "strategy": "Keep LOD0 hero meshes for close viewing. Combine LOD2 and impostors per 512 m region and material. GPU instancing on shared facade kits and CC0 atlases.",
@@ -297,6 +351,12 @@ def build() -> dict:
         "loadMode": "upFront",
         "streaming": False,
         "georeference": meta,
+        "ownables": {
+            "source": ownables["source"],
+            "records": ownables["records"],
+            "businesses": ownables["businesses"],
+            "homes": ownables["homes"],
+        },
         "committed": {
             "cells": scene_count,
             "buildings": len(buildings),
@@ -367,6 +427,7 @@ def build() -> dict:
         "",
         f"- Cells: {scene_count}",
         f"- Buildings: {len(buildings)}",
+        f"- Ownable records: {ownables['records']} ({ownables['businesses']} businesses, {ownables['homes']} homes)",
         f"- Scene YAML: {scene_mb:.1f} MB",
         f"- Scene renderers: {scene_renderers}",
         f"- Drawn triangles (typical camera, LOD + impostors): {drawn_tris:,}",
