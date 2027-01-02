@@ -1,4 +1,4 @@
-﻿using Unity.Netcode;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -190,7 +190,7 @@ namespace Gabagool.UI
             var economy = CompanyEconomyManager.Instance;
             int cash = (economy != null && localCompanyId >= 0) ? economy.GetCash(localCompanyId) : 0;
             int ownedCount = (economy != null && localCompanyId >= 0) ? economy.GetOwnedBusinessCount(localCompanyId) : 0;
-            int incomePerTick = (economy != null && localCompanyId >= 0) ? economy.GetTotalIncomePerTick(localCompanyId) : 0;
+            int incomePerDay = (economy != null && localCompanyId >= 0) ? economy.GetTotalIncomePerDay(localCompanyId) : 0;
             bool isSteamSession = net.ActiveTransportMode == TransportMode.Steam && SteamBootstrap.Instance != null && SteamBootstrap.Instance.CurrentLobbyId != 0;
             var players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
             float height = (isSteamSession ? 290f : 240f) + 22f * Mathf.Max(1, players.Length) + 28f;
@@ -199,7 +199,7 @@ namespace Gabagool.UI
             GUILayout.BeginArea(new Rect(16, 16, 400, height), _boxStyle);
             GUILayout.Label($"GABAGOOL [{role}]  |  Players: {playerCount} / {GameConfig.MaxPlayers}", _headerStyle);
             GUILayout.Label($"Transport: {net.ActiveTransportMode}  |  Company: {companyText}", _labelStyle);
-            GUILayout.Label($"Cash: ${cash:N0}  |  Businesses: {ownedCount} (+${incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)", _headerStyle);
+            GUILayout.Label($"Cash: ${cash:N0}  |  Businesses: {ownedCount} (+${incomePerDay:N0} / day)", _headerStyle);
             GUILayout.Label($"Camera: {camMode}  (Press V to toggle)", _labelStyle);
             GUILayout.Label("Move: WASD | Sprint: Shift | Jump: Space | Buy: E", _labelStyle);
             GUILayout.Label("Look: Hold Right-Click / Esc unlocks cursor  |  F1 hides HUD", _labelStyle);
@@ -259,7 +259,7 @@ namespace Gabagool.UI
                 string ownerLabel = owner >= 0
                     ? $"Co. {owner}"
                     : $"${b.purchasePrice:N0}";
-                GUILayout.Label($"{b.businessName} â€” {ownerLabel} (+${b.incomePerTick}/5s)", _smallStyle);
+                GUILayout.Label($"{b.businessName} - {ownerLabel}  T{b.CurrentTier} (+${b.IncomePerDay:N0}/day)", _smallStyle);
                 GUILayout.EndHorizontal();
             }
 
@@ -288,7 +288,7 @@ namespace Gabagool.UI
                     int cash = (economy != null && localCompanyId >= 0) ? economy.GetCash(localCompanyId) : 0;
                     if (cash >= focused.purchasePrice)
                     {
-                        text = $"Press E to buy {focused.businessName} for ${focused.purchasePrice:N0} (+${focused.incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)";
+                        text = $"Press E to buy {focused.businessName} for ${focused.purchasePrice:N0} (+${focused.IncomePerDay:N0} / day)";
                     }
                     else
                     {
@@ -297,7 +297,9 @@ namespace Gabagool.UI
                 }
                 else if (focused.OwnerCompanyId.Value == localCompanyId)
                 {
-                    text = $"{focused.businessName} â€” Owned by You (+${focused.incomePerTick:N0} / {GameConfig.IncomeTickIntervalSeconds:0}s)";
+                    text = focused.IsMaxTier
+                        ? $"{focused.businessName} - Yours, Tier {focused.CurrentTier} (MAX) (+${focused.IncomePerDay:N0} / day)"
+                        : $"Press E to upgrade {focused.businessName} to Tier {focused.CurrentTier + 1} for ${focused.NextUpgradeCost:N0} (Tier {focused.CurrentTier}, +${focused.IncomePerDay:N0} / day)";
                 }
                 else
                 {

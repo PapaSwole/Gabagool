@@ -201,9 +201,9 @@ namespace Gabagool.Casino
 
             System.Random rng = SlotMachineSecureRng.Create();
             var symbols = new SlotSymbol[SlotPaytableData.ReelCount];
-            SlotPaytableMath.RollReels(rng, data, symbols);
 
-            int payout = SlotPaytableMath.EvaluatePayout(symbols[0], symbols[1], symbols[2], bet, data);
+            // Kid-safe table from the economy design (category odds, gross payouts on a $10 bet).
+            int payout = KidSafeSlotTable.Spin(rng, bet, symbols, out KidSafeSlotTable.Outcome outcome);
             if (payout > 0)
                 wallet.Credit(companyId, payout);
 
@@ -221,7 +221,7 @@ namespace Gabagool.Casino
             BroadcastCashRpc(companyId, wallet.GetBalance(companyId));
             PlaySpinRpc(Reel0.Value, Reel1.Value, Reel2.Value, payout, companyId, SpinSequence.Value);
 
-            Debug.Log($"[Gabagool] SlotSpin machine={name} company={companyId} bet={bet} reels={symbols[0]},{symbols[1]},{symbols[2]} payout={payout} houseProfit={HouseProfit.Value} cash={wallet.GetBalance(companyId)}");
+            Debug.Log($"[Gabagool] SlotSpin machine={name} company={companyId} bet={bet} reels={symbols[0]},{symbols[1]},{symbols[2]} payout={payout} outcome={outcome} houseProfit={HouseProfit.Value} cash={wallet.GetBalance(companyId)}");
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
