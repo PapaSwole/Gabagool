@@ -63,7 +63,8 @@
       "approxPx": [1688, 1188],
       "lat": 34.0676065,
       "lon": -118.401447,
-      "inRegionLikely": true
+      "inRegionLikely": true,
+      "note": "Present on the design map; coordinator la_poi_manifest.json currently omits this pin."
     },
     {
       "id": "beverly_reserve_bank",
@@ -132,8 +133,21 @@
       "approxPx": [980, 2140],
       "lat": 33.9856,
       "lon": -118.4728,
-      "inRegionLikely": true,
-      "covers": ["boardwalk", "canals"]
+      "inRegionLikely": false,
+      "covers": ["boardwalk", "canals"],
+      "note": "On the design map and in the R6 brief, but the published R6 polygon south edge is ~33.994 so this pin currently falls outside R6. Flagged for coordinator."
+    },
+    {
+      "id": "mar_vista_palms",
+      "label": "MAR VISTA / PALMS",
+      "subtitle": "Buy/Rent Houses & Duplexes",
+      "key": "H",
+      "category": "home",
+      "approxPx": [1443, 1904],
+      "lat": 34.003,
+      "lon": -118.43,
+      "inRegionLikely": false,
+      "note": "Coordinator manifest tags this R6, but the point sits just outside the published R6 polygon."
     }
   ],
   "namedLandmarksNoPin": [
@@ -157,8 +171,7 @@
     {"label": "MARINA DEL REY", "key": "P", "subtitle": "Harbor & Yacht Slips", "likelyRegion": "r10_culver_marina_lax"},
     {"label": "HARBOR VIP LOUNGE", "key": "!", "subtitle": "Syndicate Backroom Loans", "likelyRegion": "r10_culver_marina_lax"},
     {"label": "CULVER CITY", "key": "B", "likelyRegion": "r10_culver_marina_lax"},
-    {"label": "MAR VISTA / PALMS", "key": "H", "subtitle": "Buy/Rent Houses & Duplexes", "likelyRegion": "border_r10_or_r5"},
-    {"label": "SUNSET STRIP", "key": "N", "subtitle": "VIP Clubs, Hotels & Bars", "likelyRegion": "r1_hollywood"},
+    {"label": "SUNSET STRIP", "key": "N", "subtitle": "VIP Clubs, Hotels & Bars", "likelyRegion": "R1"},
     {"label": "MELROSE DISTRICT", "key": "B", "subtitle": "Streetwear, Cafes & Shops", "likelyRegion": "r1_hollywood"},
     {"label": "HOLLYWOOD HILLS", "key": "H", "likelyRegion": "r1_hollywood"},
     {"label": "MID-CITY", "key": "H", "likelyRegion": "r5_koreatown_midwilshire"}

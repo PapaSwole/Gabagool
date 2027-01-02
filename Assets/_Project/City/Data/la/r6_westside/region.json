@@ -2,7 +2,12 @@
   "id": "r6_westside",
   "displayName": "R6 Westside",
   "owner": "Ricky-bot-9",
-  "status": "wip_waiting_for_coordinator_polygon",
+  "status": "wip_clipping_to_coordinator_polygon",
+  "coordinatorGaps": [
+    "Published R6 polygon south edge is ~33.994, so Venice Beach boardwalk/pier (33.985) and Venice pier fall outside R6.",
+    "Coordinator POI mar_vista_palms (34.003, -118.43) is tagged R6 but sits just outside the R6 polygon.",
+    "Design-map pin BEVERLY HILLS (Rodeo) is missing from la_poi_manifest.json."
+  ],
   "anchor": {
     "name": "Downtown LA",
     "lat": 34.0483,
@@ -29,7 +34,7 @@
     "century_city"
   ],
   "writeRoots": [
-    "Assets/_Project/City/LA/Westside/",
+    "Assets/_Project/City/LA/R6_Westside/",
     "Assets/_Project/City/Data/la/r6_westside/"
   ],
   "lariac": {

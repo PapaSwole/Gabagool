@@ -186,6 +186,29 @@ def ownership_for(category: str) -> dict:
     return {"ownable": False, "lease": False, "buy": False, "rent": False, "deed": False}
 
 
+def landmark_keepouts(proj: LocalTangentPlane) -> list:
+    path = ROOT / "Assets/_Project/City/Data/la/la_poi_manifest.json"
+    if not path.exists():
+        return []
+    data = load_json(path)
+    out = []
+    for item in data.get("landmarkReservations") or []:
+        if item.get("region") != "R6":
+            continue
+        x, z = proj.to_local(float(item["lat"]), float(item["lon"]))
+        fp = item.get("footprintMeters") or {}
+        w = float(fp.get("width") or 40) * 0.5
+        d = float(fp.get("depth") or 40) * 0.5
+        heading = math.radians(float(item.get("headingDeg") or 0))
+        tx, tz = math.sin(heading), math.cos(heading)
+        rx, rz = tz, -tx
+        corners = []
+        for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            corners.append((x + rx * w * su + tx * d * sv, z + rz * w * su + tz * d * sv))
+        out.append(Polygon(corners).buffer(2.0))
+    return out
+
+
 def load_region_polygon(proj: LocalTangentPlane) -> Polygon:
     geo_path = ROOT / "Assets/_Project/City/Data/la/la_regions.geojson"
     if geo_path.exists():
@@ -193,7 +216,7 @@ def load_region_polygon(proj: LocalTangentPlane) -> Polygon:
         for feat in data.get("features") or []:
             props = feat.get("properties") or {}
             rid = str(props.get("id") or props.get("regionId") or props.get("name") or "")
-            if "r6" in rid.lower() or "westside" in rid.lower():
+            if rid == "R6" or "westside" in rid.lower():
                 poly = poly_from_geojson(feat.get("geometry") or {})
                 if poly:
                     return project_poly(poly, proj)
@@ -392,6 +415,8 @@ def build() -> dict:
     ways, _nodes = osm_ways(osm)
     print("building roads", flush=True)
     roads, road_union, keepout, junctions = build_roads(ways, proj, region)
+    for landmark in landmark_keepouts(proj):
+        keepout = landmark if keepout.is_empty else keepout.union(landmark)
     print(f"roads {len(roads)} junctions {len(junctions)}", flush=True)
     pins = pin_index(proj)
     tag_index = osm_building_tags(ways, proj)

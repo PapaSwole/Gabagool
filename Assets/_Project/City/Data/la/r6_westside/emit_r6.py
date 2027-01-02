@@ -32,9 +32,9 @@ from geom import MeshBuf, write_model_meta  # noqa: E402
 
 CELL = 128.0
 LAYOUT = HERE / "r6_layout.json"
-MESH_DIR = "Assets/_Project/City/LA/Westside/Meshes"
-CELL_DIR = "Assets/_Project/City/LA/Westside/Cells"
-SHELL = "Assets/_Project/City/LA/Westside/Westside_District.unity"
+MESH_DIR = "Assets/_Project/City/LA/R6_Westside/Meshes"
+CELL_DIR = "Assets/_Project/City/LA/R6_Westside/Cells"
+SHELL = "Assets/_Project/City/LA/R6_Westside/R6_Westside_District.unity"
 
 WALL_MAT = {
     "santa_monica": "stucco",
@@ -172,7 +172,7 @@ def emit() -> dict:
         }
     )
     layout = json.loads(LAYOUT.read_text())
-    ensure_folder("Assets/_Project/City/LA/Westside")
+    ensure_folder("Assets/_Project/City/LA/R6_Westside")
     ensure_folder(MESH_DIR)
     ensure_folder(CELL_DIR)
 
@@ -260,7 +260,7 @@ def emit() -> dict:
         stats["meshBytes"] += (ROOT / rel).stat().st_size
 
         scene = SceneBuilder()
-        root = scene.empty(f"Westside_Cell_{cx}_{cz}", 0)
+        root = scene.empty(f"R6_Westside_Cell_{cx}_{cz}", 0)
         if "lod0" in mesh_guids:
             guid, slots = mesh_guids["lod0"]
             scene.mesh_node("Buildings_LOD0", root, (origin[0], 0, origin[1]), guid, mats_for(slots), OBSTACLE_BATCHED, collider=False)
@@ -286,13 +286,13 @@ def emit() -> dict:
         scene.mesh_node("Ground", root, (origin[0], 0, origin[1]), guid, mats_for(slots), WALKABLE, collider=True, collider_size=(CELL, 0.1, CELL), collider_center=(CELL * 0.5, -0.05, CELL * 0.5))
         stats["drawCallsLod0"] += 1
 
-        rel_scene = f"{CELL_DIR}/Westside_Cell_{cx}_{cz}.unity"
+        rel_scene = f"{CELL_DIR}/R6_Westside_Cell_{cx}_{cz}.unity"
         write_scene(rel_scene, scene.dump())
         cell_records.append(
             {
                 "x": cx,
                 "z": cz,
-                "sceneName": f"Westside_Cell_{cx}_{cz}",
+                "sceneName": f"R6_Westside_Cell_{cx}_{cz}",
                 "scenePath": rel_scene,
                 "minX": cx * CELL,
                 "maxX": (cx + 1) * CELL,
@@ -307,7 +307,7 @@ def emit() -> dict:
 
     # District shell lists additive cells. No camera / lights.
     shell = SceneBuilder()
-    shell.empty("Westside_District", 0)
+    shell.empty("R6_Westside_District", 0)
     write_scene(SHELL, shell.dump())
 
     ownable = []
