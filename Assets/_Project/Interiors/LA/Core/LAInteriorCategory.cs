@@ -15,6 +15,7 @@ namespace Gabagool.Interiors.LA
         Showroom = 10,
         Buffet = 11,
         WeddingChapel = 12,
-        PawnShop = 13
+        PawnShop = 13,
+        Home = 14
     }
 }

@@ -83,3 +83,8 @@ Additional CC0 photoscanned materials from ambientCG (https://ambientcg.com), 2K
 | PaintedPlaster017 | walls, ceilings, soffits |
 
 Packed masks store metalness, AO, and smoothness. Wear overlay `T_Vegas_WearDecal.jpg` is derived from the Carpet016 AO map.
+
+## Vegas valley home kits
+
+Home kits under `Interiors/LA/Homes` reuse Quaternius Ultimate House Interior props. Surfaces use 2K CC0 Poly Haven maps (albedo, normal, roughness, AO, displacement) in `Homes/Textures`: `white_stucco`, `clay_plaster`, `painted_plaster_wall`, `plastered_wall_02`, `beige_wall_001`, `terracotta_floor_tiles`, `brushed_concrete`, `oak_veneer_01`, `herringbone_parquet`, `wood_floor_deck`, `marble_01`, `cotton_jersey`, `leather_white`, and `dirty_carpet`. Source: https://polyhaven.com — CC0. `M_LAHome_*` materials enable GPU instancing, normals, occlusion, and parallax. No paid, ripped, or Google 3D Tiles assets.
+
