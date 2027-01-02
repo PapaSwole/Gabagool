@@ -117,6 +117,19 @@ namespace Gabagool.Phone
             return true;
         }
 
+        /// <summary>Stores a story subtitle in the phone's messages without showing a second toast.</summary>
+        public void PushToHistory(string title, string body)
+        {
+            _notices.Insert(0, new PhoneNotice
+            {
+                Time = Time.unscaledTime,
+                Title = title ?? string.Empty,
+                Body = body ?? string.Empty
+            });
+            if (_notices.Count > MaxNotices)
+                _notices.RemoveAt(_notices.Count - 1);
+        }
+
         public void Push(string title, string body)
         {
             var notice = new PhoneNotice
@@ -152,8 +165,8 @@ namespace Gabagool.Phone
 
             int delta = cash - previous;
             string label = delta > 0
-                ? Gabagool.Writing.TextDB.Get("bank_tx_generic_income", "Income")
-                : Gabagool.Writing.TextDB.Get("bank_tx_generic_expense", "Expense");
+                ? Gabagool.Writing.TextDB.Get("r5_phone_apps_bank_transactions_bank_tx_generic_income", "Income")
+                : Gabagool.Writing.TextDB.Get("r5_phone_apps_bank_transactions_bank_tx_generic_expense", "Expense");
             bool described = false;
             PruneDescriptions();
             for (int i = 0; i < _descriptions.Count; i++)

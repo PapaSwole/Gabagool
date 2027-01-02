@@ -49,7 +49,7 @@ namespace Gabagool.Writing
 
             IntroStepCopy[] steps = IntroTutorialSteps.Script;
             if (steps != null && steps.Length > 0 && steps[0] != null && steps[0].Id == IntroStepId.Greet)
-                steps[0].Body = TextDB.Get("mentor.mentor_01", steps[0].Body);
+                steps[0].Body = TextDB.Get("mentor_01", steps[0].Body);
             foreach (IntroStepCopy step in steps)
             {
                 if (step == null) continue;
@@ -181,16 +181,16 @@ namespace Gabagool.Writing
                     switch (beat.id)
                     {
                         case "beat_02_first_keys":
-                            beat.incompleteHint = TextDB.Append(beat.incompleteHint, TextDB.Get("business.0.description", ""));
+                            beat.incompleteHint = TextDB.Append(beat.incompleteHint, TextDB.Get("r1_business_descriptions_0_description", ""));
                             break;
                         case "beat_03_honest_books":
-                            beat.incompleteHint = TextDB.Append(beat.incompleteHint, TextDB.Get("business.0.description", ""));
+                            beat.incompleteHint = TextDB.Append(beat.incompleteHint, TextDB.Get("r1_business_descriptions_0_description", ""));
                             break;
                         case "beat_08_series_seed":
-                            beat.messageBody = TextDB.Append(beat.messageBody, TextDB.Get("mentor.mentor_15", ""));
+                            beat.messageBody = TextDB.Append(beat.messageBody, TextDB.Get("mentor_15", ""));
                             break;
                         case "beat_11_cannoli_accord":
-                            beat.messageBody = TextDB.Append(beat.messageBody, TextDB.Get("business.3.description", ""));
+                            beat.messageBody = TextDB.Append(beat.messageBody, TextDB.Get("r1_business_descriptions_3_description", ""));
                             break;
                     }
                 }
@@ -443,6 +443,7 @@ namespace Gabagool.Writing
             BindDialogue();
             BindMenus();
             LateRoundFive();
+            LateStoryScenes();
         }
 
         private void BeforeCanvasRender()

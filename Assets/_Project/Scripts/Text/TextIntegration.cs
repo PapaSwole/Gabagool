@@ -88,6 +88,7 @@ namespace Gabagool.Writing
             UnbindProgress();
             ResetRoundFive(true);
             ClearVenues();
+            if (_sceneCanvas != null) Destroy(_sceneCanvas.gameObject);
             if (_instance == this) _instance = null;
         }
 
@@ -132,6 +133,7 @@ namespace Gabagool.Writing
             if (loading || loaded)
             {
                 _pending.Clear();
+                ResetStoryScenes();
                 ResetRoundFive(false);
                 if (!_restoring) _handled.Clear();
                 _restoring = true;
@@ -431,7 +433,7 @@ namespace Gabagool.Writing
             {
                 if (m == null || m.trigger != trigger) continue;
                 found = true;
-                if (!suppress && !string.IsNullOrWhiteSpace(m.text)) _pending.Add(m);
+                if (!suppress && !string.IsNullOrWhiteSpace(m.text) && TextDB.IsWired(m.text)) _pending.Add(m);
             }
             if (found && !suppress && trigger.StartsWith("region_unlocked:", StringComparison.Ordinal))
             {
@@ -518,6 +520,7 @@ namespace Gabagool.Writing
         private void ResetSession()
         {
             UnbindProgress();
+            ResetStoryScenes();
             ResetRoundFive(true);
             _started = false;
             _readySince = -1f;

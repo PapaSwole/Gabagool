@@ -58,7 +58,11 @@ namespace Gabagool.Writing
         /// <summary>Shows a region's unlock announcement and Uncle Sal message in the existing phone.</summary>
         public static void NotifyRegionUnlocked(string regionId)
         {
-            if (!string.IsNullOrEmpty(regionId)) Notify("region_unlocked:" + regionId);
+            if (!string.IsNullOrEmpty(regionId))
+            {
+                Notify("region_unlocked:" + regionId);
+                if (_instance != null) _instance.QueueRegionStoryScene(regionId);
+            }
         }
     }
 }
