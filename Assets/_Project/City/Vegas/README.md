@@ -100,8 +100,9 @@ Every ring gets dressing from the shared pipeline:
 - Street name signs at intersections, labeled with real OSM street names
 - Traffic signals, stop signs, and crosswalks from OSM nodes
 - Lane markings, curbs, and sidewalks sized from OSM width/lanes
-- Street lights along roads
+- Street lights along roads, with lamp heads on `M_City_Lamp` so they read as lit at night
 - Hydrants, benches, trash cans, bus stops, downtown parking meters, palms, newspaper boxes
+- Ring 1 cells that shipped without those four sidewalk props are filled at runtime by `CityStreetProps` (sidewalks only; doors, roads, and spawn stay clear)
 
 Dressing wrappers live in `Assets/_Project/City/Prefabs/VegasDressing/` with a `Visual` child and `ArtSwapPoint`. CC0 `Art_*` street pieces can replace `Visual` later.
 

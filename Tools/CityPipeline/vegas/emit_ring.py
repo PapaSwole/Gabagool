@@ -210,16 +210,16 @@ def street_sign_prefab(label: str, dress: dict) -> tuple[str, int, int]:
 
 def dressing_prefabs() -> dict:
     specs = {
-        "Dress_StreetLight": ([("Pole", (0, 2.4, 0), (0.12, 4.8, 0.12), "marker"), ("Head", (0.35, 4.7, 0), (0.7, 0.18, 0.28), "marker")], "lamp", None),
+        "Dress_StreetLight": ([("Pole", (0, 2.4, 0), (0.12, 4.8, 0.12), "metal"), ("Head", (0.35, 4.7, 0), (0.7, 0.18, 0.28), "lamp")], "lamp", None),
         "Dress_StopSign": ([("Pole", (0, 1.2, 0), (0.08, 2.4, 0.08), "marker"), ("Blade", (0, 2.2, 0), (0.7, 0.7, 0.06), "counter")], "stop", None),
         "Dress_TrafficSignal": ([("Pole", (0, 2.2, 0), (0.12, 4.4, 0.12), "marker"), ("Head", (0, 4.3, 0.2), (0.35, 1.0, 0.28), "building")], "signal", None),
         "Dress_StreetNameSign": ([("Pole", (0, 1.5, 0), (0.08, 3.0, 0.08), "marker"), ("BladeA", (0, 2.55, 0), (1.6, 0.28, 0.06), "sidewalk"), ("BladeB", (0, 2.25, 0), (0.06, 0.28, 1.6), "sidewalk")], "sign", "STREET"),
         "Dress_Hydrant": ([("Body", (0, 0.4, 0), (0.28, 0.8, 0.28), "counter"), ("Cap", (0, 0.85, 0), (0.22, 0.12, 0.22), "counter")], None, None),
-        "Dress_Bench": ([("Seat", (0, 0.42, 0), (1.6, 0.08, 0.45), "sidewalk"), ("Back", (0, 0.7, -0.18), (1.6, 0.45, 0.08), "sidewalk")], None, None),
-        "Dress_TrashCan": ([("Can", (0, 0.45, 0), (0.45, 0.9, 0.45), "building")], "trash", None),
+        "Dress_Bench": ([("Seat", (0, 0.42, 0), (1.6, 0.08, 0.45), "paintedmetal"), ("Back", (0, 0.7, -0.18), (1.6, 0.45, 0.08), "paintedmetal")], None, None),
+        "Dress_TrashCan": ([("Can", (0, 0.45, 0), (0.45, 0.9, 0.45), "paintedmetal")], "trash", None),
         "Dress_BusStop": ([("Pole", (0, 1.3, 0), (0.08, 2.6, 0.08), "marker"), ("Sign", (0, 2.4, 0), (0.5, 0.5, 0.06), "sidewalk"), ("Bench", (0.8, 0.4, 0), (1.4, 0.08, 0.4), "sidewalk")], None, None),
         "Dress_ParkingMeter": ([("Pole", (0, 0.6, 0), (0.08, 1.2, 0.08), "marker"), ("Head", (0, 1.25, 0), (0.18, 0.28, 0.12), "counter")], None, None),
-        "Dress_Palm": ([("Trunk", (0, 2.2, 0), (0.28, 4.4, 0.28), "counter"), ("Crown", (0, 4.6, 0), (2.2, 0.5, 2.2), "sidewalk")], None, None),
+        "Dress_Palm": ([("Trunk", (0, 2.2, 0), (0.28, 4.4, 0.28), "counter"), ("Crown", (0, 4.6, 0), (2.2, 0.5, 2.2), "foliage")], None, None),
         "Dress_Newspaper": ([("Box", (0, 0.55, 0), (0.4, 1.1, 0.35), "building")], None, None),
         "Dress_Crosswalk": ([("Zebra", (0, 0.02, 0), (3.2, 0.04, 0.45), "sidewalk")], None, None),
     }
