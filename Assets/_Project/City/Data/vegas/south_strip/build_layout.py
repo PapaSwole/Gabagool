@@ -14,7 +14,7 @@ from shapely.strtree import STRtree
 from shapely.validation import make_valid
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[6]
+ROOT = HERE.parents[5]
 CACHE = ROOT / "Tools/CityPipeline/.cache/vegas/south_strip"
 sys.path.insert(0, str(ROOT / "Tools/CityPipeline/vegas"))
 from projection import LocalTangentPlane  # noqa: E402
@@ -217,6 +217,18 @@ def main():
         exist_polys.append(poly)
     tree = STRtree(exist_polys) if exist_polys else None
 
+    roads_preview = load_roads(region)
+    keepout = []
+    for road in roads_preview:
+        pts = [(p["x"], p["z"]) for p in road["points"]]
+        if len(pts) < 2:
+            continue
+        keepout.append(LineString(pts).buffer(float(road["width"]) * 0.5 + float(road.get("sidewalkWidth") or 0) + 0.35, cap_style=2))
+    keepout_union = None
+    if keepout:
+        from shapely.ops import unary_union
+        keepout_union = unary_union(keepout)
+
     added = []
     for raw in load_osm_buildings(region):
         poly = raw["poly"]
@@ -229,6 +241,14 @@ def main():
                     break
             if hit:
                 continue
+        poly = raw["poly"]
+        if keepout_union is not None and poly.intersects(keepout_union):
+            trimmed = valid_poly(poly.difference(keepout_union))
+            if trimmed is None or trimmed.area < MIN_AREA:
+                continue
+            raw = dict(raw)
+            raw["poly"] = trimmed
+            poly = trimmed
         tags = raw["tags"]
         name = tags.get("name") or ""
         cat, interior = classify(tags, name, "")
@@ -267,6 +287,28 @@ def main():
             "reused": False,
             "playableFloors": "ground",
         })
+
+    # Final reject of any leftover overlap or road hit.
+    cleaned = []
+    added_polys = []
+    for rec in added:
+        poly = valid_poly(Polygon([(p["x"], p["z"]) for p in rec["footprint"]]))
+        if poly is None:
+            continue
+        bad = False
+        if tree is not None:
+            for idx in tree.query(poly):
+                other = exist_polys[int(idx)]
+                if poly.intersects(other) and poly.intersection(other).area > 0.5:
+                    bad = True
+                    break
+        if not bad and keepout_union is not None and poly.intersects(keepout_union) and poly.intersection(keepout_union).area > 0.5:
+            bad = True
+        if bad:
+            continue
+        cleaned.append(rec)
+        added_polys.append(poly)
+    added = cleaned
 
     buildings = reused + added
     roads = load_roads(region)
