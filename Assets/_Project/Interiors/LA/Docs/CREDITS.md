@@ -47,3 +47,46 @@ Vegas kits reuse existing project art:
 - Fremont Street Experience canopy language is echoed with emissive neon vault strips; the city canopy mesh itself stays on the Fremont street runtime
 
 No new third-party packs were downloaded.
+
+## Fabio-LA-int-2 — Vegas nightlife
+
+Reused in-repo art (no new third-party downloads):
+
+- Casino neon and lounge kit: `Interiors/Materials/M_Neon_*`, `M_Casino_Gold`, `M_Casino_Carpet`, `M_Casino_Wood`, `M_Casino_BarTop`, `M_Casino_Wall`, `M_Lounge_*`
+- City neon / metal: `City/Materials/M_City_Neon`, `M_City_Metal` (same emissive language as Strip and Fremont night dressing)
+- Fremont canopy look: interior LED vaults use `M_City_Neon` plus casino cyan/gold, matching the runtime Fremont Street Experience canopy (`City/Runtime/FremontStreetCanopy.cs`) without editing City scripts
+- Quaternius Ultimate House Interior (CC0): stools, chairs, shelves, ceiling lights, doors
+- Fabio PBR: curtain glass, concrete, stucco
+
+New nightlife materials under `Interiors/LA/Nightlife/Materials` are original URP Lit colors (dance floor, dayclub pool water, velvet rope, sports-bar felt). No new CC0 downloads.
+
+Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-repo CC0 maps (Poly Haven painted plaster, clay plaster, brick, terracotta tile, brushed concrete; ambientCG Metal009 and Plaster007). Those packed maps are 1K in this repository. No new downloads.
+
+Quality-pass window cards under `Interiors/LA/Nightlife/Textures` are original Blender Cycles renders of these kits. The parallax card shader is original. No new third-party packs.
+
+## Ambience (Fabio-LA-int-7)
+
+Staff and patron bodies reuse the existing Quaternius character catalog, wardrobe pack, and face animation. Interior beds, register one-shots, slot jingles, and chip clatter reuse `Audio/Resources/GabagoolVegasAudio` and `GabagoolAudio`. Voice barks reuse the character voice synth. Fan, neon housing, and register dressing use CC0 ambientCG `Metal009` / `Plaster007` / `Concrete034` and Poly Haven `brick_wall_001` through `M_LA_Amb_*` weathered PBR materials. No new third-party packs were added.
+
+## Fabio-LA-int-6 Vegas PBR quality pass
+
+Additional CC0 photoscanned materials from ambientCG (https://ambientcg.com), 2K JPG, used under `Interiors/LA/Vegas/Textures`:
+
+| Asset | Use |
+| --- | --- |
+| Carpet016 | showroom carpet |
+| Marble012 | casino and chapel floors |
+| WoodFloor051 | pawn and Fremont bar floors |
+| Wood062 | millwork, trim, counters |
+| Fabric051 | showroom seating |
+| Leather024 | booths and casino seating accents |
+| Tiles074 | buffet floors |
+| Metal032 | cage, racks, hardware |
+| PaintedPlaster017 | walls, ceilings, soffits |
+
+Packed masks store metalness, AO, and smoothness. Wear overlay `T_Vegas_WearDecal.jpg` is derived from the Carpet016 AO map.
+
+## Vegas valley home kits
+
+Home kits under `Interiors/LA/Homes` reuse Quaternius Ultimate House Interior props. Surfaces use 2K CC0 Poly Haven maps (albedo, normal, roughness, AO, displacement) in `Homes/Textures`: `white_stucco`, `clay_plaster`, `painted_plaster_wall`, `plastered_wall_02`, `beige_wall_001`, `terracotta_floor_tiles`, `brushed_concrete`, `oak_veneer_01`, `herringbone_parquet`, `wood_floor_deck`, `marble_01`, `cotton_jersey`, `leather_white`, and `dirty_carpet`. Source: https://polyhaven.com — CC0. `M_LAHome_*` materials enable GPU instancing, normals, occlusion, and parallax. No paid, ripped, or Google 3D Tiles assets.
+

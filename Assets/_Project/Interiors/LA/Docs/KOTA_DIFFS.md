@@ -100,3 +100,32 @@ Lease / purchase stays on E. Do not bind F7 or F9.
 | Wedding chapel S / M / L | WeddingChapel | B | |
 | Pawn S / M / L | PawnShop | ! | Hidden backroom door |
 | Fremont bar S / M / L | Bar | N | Interior canopy neon |
+
+## 7. Fabio-LA-int-2 — Vegas nightclub + bar
+
+Every nightlife kit root carries `LAInteriorOwnershipHook`. Map marker `N`.
+
+| Field | Nightclub S / M / L | Bar S / M / L |
+| --- | --- | --- |
+| `category` | `Nightclub` | `Bar` |
+| `leasePerDay` | 220 / 410 / 860 | 140 / 260 / 490 |
+| `purchasePrice` | 32000 / 68000 / 145000 | 20000 / 42000 / 90000 |
+| `leasable` / `purchasable` | true / true | true / true |
+| `businessId` | `LA_Nightclub_{S\|M\|L}_{Strip\|Mega}` | `LA_Bar_{S\|M\|L}_{Fremont\|Lounge\|Sports}` |
+
+Same E-key lease/purchase path as section 2. Nightlife kits do not reference `BusinessProperty`, `CompanyEconomyManager`, or NGO types. Casino floors, showrooms, chapels, and pawn shops are out of this squad's scope.
+
+Quality pass: `LANightlifeLookRandomizer` on each nightlife kit root reads `LAStorefrontInteriorSlot.seed` from the snapped parent. No `Assets/_Project/Scripts/` hook is required. If a storefront is spawned without that slot, the randomizer falls back to a position hash.
+
+## 8. Interior ambience staff (Fabio-LA-int-7)
+
+Cosmetic staff and patrons spawn locally from `LAInteriorStaffPoint`. They are not `NetworkObject`s. When a company hires named employees, Kota may set `spawnBody = false` on matching non-patron points so the hired NPC replaces the cosmetic body. Register sale SFX can call `LAInteriorAmbientEmitter.PlayRegister()`. Full notes: `Interiors/LA/Ambience/Docs/KOTA_DIFFS.md`.
+
+## Vegas valley homes — lease / purchase
+
+Home kits use `LAInteriorCategory.Home` (appended after `PawnShop`) and map marker `H`. Each root hook has `leasable = true` (rent) and `purchasable = true`.
+
+`LAHomeSetAOwnershipBridge` attaches the same hook to `Homes/LA` Set A and `Homes/Vegas/SetA` houses at load, copying buy price and monthly rent / 30 into `leasePerDay`. Those house doors stay on the house-library contract and are not snapped with `LAInteriorSnapper`.
+
+Wire E-key rent/buy the same way as section 2, using `hook.category == LAInteriorCategory.Home`.
+

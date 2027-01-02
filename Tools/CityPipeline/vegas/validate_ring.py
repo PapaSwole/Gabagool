@@ -126,7 +126,12 @@ def _aggregate_ring02() -> dict:
 
 
 def _enterable_prefab_dirs(ring_id: str) -> list[Path]:
-    dirs = [ROOT / "Assets/_Project/City/Prefabs/Vegas"]
+    dirs = []
+    if ring_id != "ring00":
+        ring_dir = ROOT / "Assets/_Project/City/Prefabs/Vegas" / ring_id
+        if ring_dir.exists():
+            dirs.append(ring_dir)
+    dirs.append(ROOT / "Assets/_Project/City/Prefabs/Vegas")
     if ring_id == "ring01":
         sector_root = ROOT / "Assets/_Project/City/Vegas/Vegas_R01/Sectors"
         if sector_root.exists():

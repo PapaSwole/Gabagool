@@ -16,7 +16,7 @@ Placement records use `id`, `name`, `prefab`, `lat`, `lon`, `heading_deg`, `foot
 
 ## Georeference
 
-Placement reads `Tools/CityPipeline/city/vegas.json` when that file is present. Until then it falls back to the Las Vegas Strip (`36.1147, -115.1728`), `+X` east, `+Z` north, 1 unit = 1 m, equirectangular.
+Placement reads `Tools/CityPipeline/city/vegas.json` when that file is present and uses its origin and local tangent-plane projection. If that file is absent, the origin is Fremont Street (`36.17005, -115.14155`), `+X` east, `+Z` north, 1 unit = 1 m. The legacy Strip point `36.1147, -115.1728` maps to world `x = -2811.556`, `z = -6141.754`.
 
 ## Rebuild
 

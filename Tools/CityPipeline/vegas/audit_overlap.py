@@ -194,7 +194,7 @@ def scene_instance_report() -> dict:
         roots_offset = 0
         for scene in sorted(folder.glob(f"{cap}_Cell_*.unity")):
             text = scene.read_text()
-            buildings = parse_scene_buildings(text)
+            buildings = parse_scene_buildings(text, cap)
             names = [b["id"] for b in buildings]
             if len(names) != len(set(names)):
                 dup_in_cell += 1

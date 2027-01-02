@@ -6,8 +6,9 @@ using UnityEngine;
 namespace Gabagool.Homes.Vegas.SetA.Editor
 {
     /// <summary>
-    /// Places Set A catalog samples using vegas.json when that file is on disk.
-    /// Does not edit city pipeline code.
+    /// Places Set A catalog samples using vegas.json origin/projection when that
+    /// file is on disk, otherwise the Fremont Street origin. Does not edit city
+    /// pipeline code.
     /// </summary>
     public static class VegasHomePlacement
     {
