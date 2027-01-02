@@ -47,6 +47,7 @@ namespace Gabagool.Writing
 
             string rival = TextDB.RivalTauntText(situation, "rival", "");
             string reply = TextDB.RivalTauntText(situation, "player", "");
+            if (string.IsNullOrEmpty(rival) && string.IsNullOrEmpty(reply)) return;
             if (!string.IsNullOrEmpty(rival))
                 feed.Push(string.IsNullOrEmpty(rivalName) ? "Rival" : rivalName, rival);
             // Player replies exist for some situations; only show the authored occasional reply.

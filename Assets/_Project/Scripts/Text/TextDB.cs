@@ -242,11 +242,11 @@ namespace Gabagool.Writing
             if (_data.rivals == null) return fallback;
             int count = 0;
             foreach (RivalTaunt r in _data.rivals)
-                if (r != null && r.situation == situation && r.speaker == speaker && !string.IsNullOrWhiteSpace(r.text)) count++;
+                if (r != null && r.situation == situation && r.speaker == speaker && !string.IsNullOrWhiteSpace(r.text) && !DisabledText.Contains(r.text)) count++;
             if (count == 0) return fallback;
             int index = Random.Next(count);
             foreach (RivalTaunt r in _data.rivals)
-                if (r != null && r.situation == situation && r.speaker == speaker && !string.IsNullOrWhiteSpace(r.text))
+                if (r != null && r.situation == situation && r.speaker == speaker && !string.IsNullOrWhiteSpace(r.text) && !DisabledText.Contains(r.text))
                     if (index-- == 0) return r.text;
             return fallback;
         }
