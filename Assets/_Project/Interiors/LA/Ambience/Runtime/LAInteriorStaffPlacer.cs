@@ -44,6 +44,7 @@ namespace Gabagool.Interiors.LA
             {
                 RelocateIllegalPoints(kitRoot.transform, existing);
                 EnsureDressing(kitRoot, config, ambience);
+                LAInteriorAmbienceLighting.Ensure(ambience, LAInteriorClearance.EstimateFloorBounds(kitRoot.transform), config.categoryName);
                 return existing.Length;
             }
 
@@ -102,6 +103,8 @@ namespace Gabagool.Interiors.LA
             }
 
             EnsureDressing(kitRoot, config, ambience);
+            Bounds litFloor = LAInteriorClearance.EstimateFloorBounds(kitRoot.transform);
+            LAInteriorAmbienceLighting.Ensure(ambience, litFloor, config.categoryName);
             return placed;
         }
 

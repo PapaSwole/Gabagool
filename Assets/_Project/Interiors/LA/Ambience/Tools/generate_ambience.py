@@ -937,6 +937,7 @@ def main() -> None:
         AMB / "Resources" / "LAInteriorAmbience",
         AMB / "Docs",
         AMB / "Tools",
+        AMB / "Materials",
     ]
     for folder in folders:
         ensure_folder(folder)

@@ -250,6 +250,20 @@ def main() -> int:
     if scripts_edit:
         errors.append("ambience scripts leaked outside Ambience")
 
+    renders = ROOT / "Assets/_Project/Interiors/LA/Docs/Renders"
+    for category in CATEGORIES:
+        jpg = renders / f"ambience_{category}.jpg"
+        if not jpg.exists():
+            errors.append(f"missing preview render {jpg.relative_to(ROOT)}")
+        elif jpg.stat().st_size > 400 * 1024:
+            errors.append(f"{jpg.name} is {jpg.stat().st_size} bytes; keep previews under 400 KB")
+
+    metal = AMB / "Materials" / "M_LA_Amb_BrushedMetal.mat"
+    if not metal.exists():
+        errors.append("missing PBR material M_LA_Amb_BrushedMetal")
+    else:
+        check_guids(metal, index, errors)
+
     if errors:
         print("LA ambience validation FAILED:")
         for err in errors:

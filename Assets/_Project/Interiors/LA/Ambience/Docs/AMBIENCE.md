@@ -10,7 +10,9 @@ Fabio-LA-int-7. Cosmetic interior life for every LA business kit. Category squad
 - Runtime bootstrap finds snapped kits through `LAInteriorOwnershipHook` / `LAInteriorDoorSocket` and dresses them if they have no staff points yet.
 - Bodies reuse the character catalog, faces, and wardrobe. Looks stay local and seed from the kit pose. No `NetworkObject`.
 - Ambient emitters reuse the #76 clips and #63/#67 `CharacterVoice` blips.
-- Ceiling fans, neon flicker, and register drawers loop on nearby interiors only.
+- Ceiling fans, neon flicker, and register drawers loop on nearby interiors only. Props use CC0 PBR maps, bevelled procedural depth, LOD0-2, and GPU instancing.
+- Each dressed room gets a reflection probe, a light-probe group, and one capped warm practical.
+- Offline Blender previews live in `Interiors/LA/Docs/Renders/ambience_<Category>.jpg`.
 - Default config per category for S / M / L.
 - Editor: `Tools > Gabagool > LA Interiors > Auto-Place Staff Points` and `Build Ambience`.
 
