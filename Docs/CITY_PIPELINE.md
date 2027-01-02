@@ -1,7 +1,7 @@
 # City pipeline
 
-Active city: Las Vegas valley. Config: `config/cities/vegas.json`.
-LA files under `Tools/CityPipeline/city/la.json` and `Assets/_Project/City/Data/la/` stay in the repo and are unused.
+Active city: Las Vegas valley only. Config: `config/cities/vegas.json`.
+No LA scene, layout, or load entry goes into a build. LA files may remain on disk unused.
 
 ## Origin
 
@@ -30,6 +30,25 @@ Draft up-front budget, to be replaced by measured Ring totals:
 
 Bot-18 owns the measured budget. Bot-19 owns the aggregate validator.
 Existing content already on this branch: Ring 0 has 614 buildings, Ring 1 has 5650. Those cells stay and count against the up-front budget.
+
+## Ownable quotas
+
+Valley totals: about 3,000 ownable businesses and about 10,000 ownable homes. Every listed storefront is leasable or purchasable. Every home can be bought or rented. Other real footprints stay detailed exteriors, with instancing, LODs, and impostors.
+
+| Region | Businesses | Homes | Corridors that must be filled |
+| --- | --- | --- | --- |
+| V4 | 420 | 200 | Strip south, Tropicana, Russell |
+| V5 | 620 | 400 | Strip, Flamingo, Tropicana, Spring Mountain |
+| V6 | 480 | 600 | Strip north, Sahara, Spring Mountain |
+| V7 | 520 | 1400 | Fremont, Charleston, Chinatown on Spring Mountain |
+| V8 | 320 | 2800 | Maryland Parkway, Eastern, Boulder Highway, Sahara, Charleston |
+| V9 | 280 | 2200 | Sahara, Charleston, Rainbow, Summerlin centers |
+| V10 | 220 | 1600 | Water Street, the District, Eastern, Maryland Parkway |
+| V11 | 140 | 800 | Lake Mead, Craig |
+
+Quotas live in `vegas_poi_manifest.json` under `regionQuotas`. `actualCounts` is the current measurement.
+
+Measured now from existing Ring 0-2 layouts: 9,113 buildings, including 2,518 commercial, 224 resorts, 50 towers, and 5,081 residential. Ownable `BusinessProperty` records emitted: 0 businesses and 0 homes. V10 has 7 existing buildings and V11 has none, so those regions still have to build their quotas. Henderson and North Las Vegas are outside the current rings.
 
 ## Interiors
 

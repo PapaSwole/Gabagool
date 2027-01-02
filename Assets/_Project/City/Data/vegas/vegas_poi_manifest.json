@@ -14,72 +14,757 @@
     "P": "Park or venue"
   },
   "interiorCategories": [
-    "Bank", "SyndicateBackroom", "Nightclub", "Bar", "Restaurant", "Retail", "Office", "Warehouse", "SupplyHub",
-    "Casino", "Showroom", "Buffet", "WeddingChapel", "PawnShop"
+    "Bank",
+    "SyndicateBackroom",
+    "Nightclub",
+    "Bar",
+    "Restaurant",
+    "Retail",
+    "Office",
+    "Warehouse",
+    "SupplyHub",
+    "Casino",
+    "Showroom",
+    "Buffet",
+    "WeddingChapel",
+    "PawnShop"
   ],
   "landmarkManifestGlobs": [
     "Assets/_Project/Landmarks/Vegas/SetA/**/*.json",
     "Assets/_Project/Landmarks/Vegas/SetB/**/*.json"
   ],
   "landmarkReservations": [
-    {"id": "strat", "name": "STRAT", "region": "V6", "lat": 36.1475, "lon": -115.1556, "headingDeg": 0, "footprintMeters": {"width": 70, "depth": 70}, "heightMeters": 350},
-    {"id": "sphere", "name": "Sphere", "region": "V5", "lat": 36.1208, "lon": -115.1616, "headingDeg": 0, "footprintMeters": {"width": 160, "depth": 160}, "heightMeters": 112},
-    {"id": "bellagio_fountains", "name": "Bellagio fountains", "region": "V5", "lat": 36.1126, "lon": -115.1765, "headingDeg": 90, "footprintMeters": {"width": 180, "depth": 80}, "heightMeters": 8},
-    {"id": "paris_eiffel", "name": "Paris Eiffel Tower", "region": "V5", "lat": 36.1125, "lon": -115.1723, "headingDeg": 0, "footprintMeters": {"width": 50, "depth": 50}, "heightMeters": 165},
-    {"id": "high_roller", "name": "High Roller", "region": "V5", "lat": 36.1176, "lon": -115.1682, "headingDeg": 0, "footprintMeters": {"width": 160, "depth": 40}, "heightMeters": 168},
-    {"id": "welcome_sign", "name": "Welcome to Fabulous Las Vegas sign", "region": "V4", "lat": 36.082, "lon": -115.1728, "headingDeg": 180, "footprintMeters": {"width": 25, "depth": 12}, "heightMeters": 15},
-    {"id": "luxor", "name": "Luxor", "region": "V4", "lat": 36.0955, "lon": -115.1761, "headingDeg": 0, "footprintMeters": {"width": 200, "depth": 200}, "heightMeters": 107},
-    {"id": "nyny", "name": "New York-New York", "region": "V5", "lat": 36.1023, "lon": -115.1745, "headingDeg": 0, "footprintMeters": {"width": 180, "depth": 140}, "heightMeters": 90},
-    {"id": "fremont_canopy", "name": "Fremont Street Experience canopy", "region": "V7", "lat": 36.1706, "lon": -115.1435, "headingDeg": 90, "footprintMeters": {"width": 420, "depth": 28}, "heightMeters": 27},
-    {"id": "allegiant_stadium", "name": "Allegiant Stadium", "region": "V4", "lat": 36.0908, "lon": -115.1833, "headingDeg": 20, "footprintMeters": {"width": 280, "depth": 220}, "heightMeters": 50},
-    {"id": "neon_boneyard", "name": "Neon Museum boneyard", "region": "V7", "lat": 36.1767, "lon": -115.1352, "headingDeg": 0, "footprintMeters": {"width": 120, "depth": 80}, "heightMeters": 12},
-    {"id": "caesars_frontage", "name": "Caesars Palace frontage", "region": "V5", "lat": 36.1162, "lon": -115.1745, "headingDeg": 90, "footprintMeters": {"width": 220, "depth": 60}, "heightMeters": 30}
+    {
+      "id": "strat",
+      "name": "STRAT",
+      "region": "V6",
+      "lat": 36.1475,
+      "lon": -115.1556,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 70,
+        "depth": 70
+      },
+      "heightMeters": 350
+    },
+    {
+      "id": "sphere",
+      "name": "Sphere",
+      "region": "V5",
+      "lat": 36.1208,
+      "lon": -115.1616,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 160,
+        "depth": 160
+      },
+      "heightMeters": 112
+    },
+    {
+      "id": "bellagio_fountains",
+      "name": "Bellagio fountains",
+      "region": "V5",
+      "lat": 36.1126,
+      "lon": -115.1765,
+      "headingDeg": 90,
+      "footprintMeters": {
+        "width": 180,
+        "depth": 80
+      },
+      "heightMeters": 8
+    },
+    {
+      "id": "paris_eiffel",
+      "name": "Paris Eiffel Tower",
+      "region": "V5",
+      "lat": 36.1125,
+      "lon": -115.1723,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 50,
+        "depth": 50
+      },
+      "heightMeters": 165
+    },
+    {
+      "id": "high_roller",
+      "name": "High Roller",
+      "region": "V5",
+      "lat": 36.1176,
+      "lon": -115.1682,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 160,
+        "depth": 40
+      },
+      "heightMeters": 168
+    },
+    {
+      "id": "welcome_sign",
+      "name": "Welcome to Fabulous Las Vegas sign",
+      "region": "V4",
+      "lat": 36.082,
+      "lon": -115.1728,
+      "headingDeg": 180,
+      "footprintMeters": {
+        "width": 25,
+        "depth": 12
+      },
+      "heightMeters": 15
+    },
+    {
+      "id": "luxor",
+      "name": "Luxor",
+      "region": "V4",
+      "lat": 36.0955,
+      "lon": -115.1761,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 200,
+        "depth": 200
+      },
+      "heightMeters": 107
+    },
+    {
+      "id": "nyny",
+      "name": "New York-New York",
+      "region": "V5",
+      "lat": 36.1023,
+      "lon": -115.1745,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 180,
+        "depth": 140
+      },
+      "heightMeters": 90
+    },
+    {
+      "id": "fremont_canopy",
+      "name": "Fremont Street Experience canopy",
+      "region": "V7",
+      "lat": 36.1706,
+      "lon": -115.1435,
+      "headingDeg": 90,
+      "footprintMeters": {
+        "width": 420,
+        "depth": 28
+      },
+      "heightMeters": 27
+    },
+    {
+      "id": "allegiant_stadium",
+      "name": "Allegiant Stadium",
+      "region": "V4",
+      "lat": 36.0908,
+      "lon": -115.1833,
+      "headingDeg": 20,
+      "footprintMeters": {
+        "width": 280,
+        "depth": 220
+      },
+      "heightMeters": 50
+    },
+    {
+      "id": "neon_boneyard",
+      "name": "Neon Museum boneyard",
+      "region": "V7",
+      "lat": 36.1767,
+      "lon": -115.1352,
+      "headingDeg": 0,
+      "footprintMeters": {
+        "width": 120,
+        "depth": 80
+      },
+      "heightMeters": 12
+    },
+    {
+      "id": "caesars_frontage",
+      "name": "Caesars Palace frontage",
+      "region": "V5",
+      "lat": 36.1162,
+      "lon": -115.1745,
+      "headingDeg": 90,
+      "footprintMeters": {
+        "width": 220,
+        "depth": 60
+      },
+      "heightMeters": 30
+    }
   ],
   "pois": [
-    {"id": "vegas.poi.mandalay_bay", "label": "MANDALAY BAY", "key": "N", "region": "V4", "lat": 36.0918, "lon": -115.176, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.luxor", "label": "LUXOR", "key": "N", "region": "V4", "lat": 36.0955, "lon": -115.1761, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.excalibur", "label": "EXCALIBUR", "key": "N", "region": "V4", "lat": 36.0988, "lon": -115.1754, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.mgm_grand", "label": "MGM GRAND", "key": "N", "region": "V4", "lat": 36.1024, "lon": -115.1695, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.allegiant", "label": "ALLEGIANT STADIUM", "key": "P", "region": "V4", "lat": 36.0908, "lon": -115.1833},
-    {"id": "vegas.poi.welcome_sign", "label": "WELCOME SIGN", "key": "P", "region": "V4", "lat": 36.082, "lon": -115.1728},
-    {"id": "vegas.poi.nyny", "label": "NEW YORK NEW YORK", "key": "N", "region": "V5", "lat": 36.1023, "lon": -115.1745, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.tmobile", "label": "T-MOBILE ARENA", "key": "P", "region": "V5", "lat": 36.1028, "lon": -115.1783, "note": "Just north of Tropicana Avenue, so the street-centerline polygon places it in V5."},
-    {"id": "vegas.poi.park_mgm", "label": "PARK MGM", "key": "N", "region": "V5", "lat": 36.1025, "lon": -115.1765, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.aria", "label": "ARIA", "key": "N", "region": "V5", "lat": 36.1074, "lon": -115.1766, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.bellagio", "label": "BELLAGIO", "key": "N", "region": "V5", "lat": 36.1129, "lon": -115.1765, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.paris", "label": "PARIS", "key": "N", "region": "V5", "lat": 36.1125, "lon": -115.1707, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.caesars", "label": "CAESARS PALACE", "key": "N", "region": "V5", "lat": 36.1162, "lon": -115.1745, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.flamingo", "label": "FLAMINGO", "key": "N", "region": "V5", "lat": 36.1162, "lon": -115.1707, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.linq", "label": "LINQ AND HIGH ROLLER", "key": "N", "region": "V5", "lat": 36.1176, "lon": -115.1682, "interiorCategory": "Showroom"},
-    {"id": "vegas.poi.harrahs", "label": "HARRAHS", "key": "N", "region": "V5", "lat": 36.1194, "lon": -115.1715, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.mirage", "label": "MIRAGE", "key": "N", "region": "V5", "lat": 36.1212, "lon": -115.174, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.sphere", "label": "SPHERE", "key": "P", "region": "V5", "lat": 36.1208, "lon": -115.1616},
-    {"id": "vegas.poi.venetian", "label": "VENETIAN", "key": "N", "region": "V5", "lat": 36.1212, "lon": -115.1697, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.wynn", "label": "WYNN", "key": "N", "region": "V6", "lat": 36.1267, "lon": -115.1656, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.encore", "label": "ENCORE", "key": "N", "region": "V6", "lat": 36.1294, "lon": -115.165, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.resorts_world", "label": "RESORTS WORLD", "key": "N", "region": "V6", "lat": 36.1335, "lon": -115.166, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.fontainebleau", "label": "FONTAINEBLEAU", "key": "N", "region": "V6", "lat": 36.1372, "lon": -115.16, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.circus_circus", "label": "CIRCUS CIRCUS", "key": "N", "region": "V6", "lat": 36.137, "lon": -115.1631, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.strat", "label": "STRAT", "key": "N", "region": "V6", "lat": 36.1475, "lon": -115.1556, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.lvcc", "label": "LAS VEGAS CONVENTION CENTER", "key": "P", "region": "V6", "lat": 36.1314, "lon": -115.1517},
-    {"id": "vegas.poi.fremont", "label": "FREMONT STREET", "key": "N", "region": "V7", "lat": 36.1708, "lon": -115.142, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.golden_nugget", "label": "GOLDEN NUGGET", "key": "N", "region": "V7", "lat": 36.1705, "lon": -115.1447, "interiorCategory": "Casino"},
-    {"id": "vegas.poi.container_park", "label": "CONTAINER PARK", "key": "B", "region": "V7", "lat": 36.1682, "lon": -115.1384, "interiorCategory": "Retail"},
-    {"id": "vegas.poi.chinatown", "label": "CHINATOWN", "key": "B", "region": "V7", "lat": 36.1261, "lon": -115.2045, "interiorCategory": "Restaurant"},
-    {"id": "vegas.poi.neon_boneyard", "label": "NEON BONEYARD", "key": "P", "region": "V7", "lat": 36.1767, "lon": -115.1352},
-    {"id": "vegas.poi.unlv", "label": "UNLV", "key": "P", "region": "V8", "lat": 36.107, "lon": -115.140},
-    {"id": "vegas.poi.strip_bank", "label": "STRIP BANK", "key": "$", "region": "V5", "lat": 36.1147, "lon": -115.1728, "interiorCategory": "Bank"},
-    {"id": "vegas.poi.downtown_bank", "label": "DOWNTOWN BANK", "key": "$", "region": "V7", "lat": 36.1695, "lon": -115.141, "interiorCategory": "Bank"},
-    {"id": "vegas.poi.strip_pawn", "label": "STRIP PAWN", "key": "!", "region": "V5", "lat": 36.12, "lon": -115.168, "interiorCategory": "PawnShop"},
-    {"id": "vegas.poi.downtown_pawn", "label": "DOWNTOWN PAWN", "key": "!", "region": "V7", "lat": 36.1688, "lon": -115.146, "interiorCategory": "PawnShop"},
-    {"id": "vegas.poi.fremont_club", "label": "FREMONT CLUB", "key": "N", "region": "V7", "lat": 36.1698, "lon": -115.1405, "interiorCategory": "Nightclub"},
-    {"id": "vegas.poi.airport_supply", "label": "AIRPORT SUPPLY", "key": "W", "region": "V10", "lat": 36.09, "lon": -115.145, "interiorCategory": "SupplyHub"},
-    {"id": "vegas.poi.downtown_homes", "label": "DOWNTOWN HOMES", "key": "H", "region": "V7", "lat": 36.168, "lon": -115.15, "home": {"buyable": true, "rentable": true}},
-    {"id": "vegas.poi.summerlin_homes", "label": "SUMMERLIN HOMES", "key": "H", "region": "V9", "lat": 36.168, "lon": -115.33, "home": {"buyable": true, "rentable": true}},
-    {"id": "vegas.poi.henderson_homes", "label": "HENDERSON HOMES", "key": "H", "region": "V10", "lat": 36.03, "lon": -115.05, "home": {"buyable": true, "rentable": true}},
-    {"id": "vegas.poi.north_lv_homes", "label": "NORTH LAS VEGAS HOMES", "key": "H", "region": "V11", "lat": 36.22, "lon": -115.14, "home": {"buyable": true, "rentable": true}},
-    {"id": "vegas.poi.east_homes", "label": "SUNRISE MANOR HOMES", "key": "H", "region": "V8", "lat": 36.18, "lon": -115.07, "home": {"buyable": true, "rentable": true}}
+    {
+      "id": "vegas.poi.mandalay_bay",
+      "label": "MANDALAY BAY",
+      "key": "N",
+      "region": "V4",
+      "lat": 36.0918,
+      "lon": -115.176,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.luxor",
+      "label": "LUXOR",
+      "key": "N",
+      "region": "V4",
+      "lat": 36.0955,
+      "lon": -115.1761,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.excalibur",
+      "label": "EXCALIBUR",
+      "key": "N",
+      "region": "V4",
+      "lat": 36.0988,
+      "lon": -115.1754,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.mgm_grand",
+      "label": "MGM GRAND",
+      "key": "N",
+      "region": "V4",
+      "lat": 36.1024,
+      "lon": -115.1695,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.allegiant",
+      "label": "ALLEGIANT STADIUM",
+      "key": "P",
+      "region": "V4",
+      "lat": 36.0908,
+      "lon": -115.1833
+    },
+    {
+      "id": "vegas.poi.welcome_sign",
+      "label": "WELCOME SIGN",
+      "key": "P",
+      "region": "V4",
+      "lat": 36.082,
+      "lon": -115.1728
+    },
+    {
+      "id": "vegas.poi.nyny",
+      "label": "NEW YORK NEW YORK",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1023,
+      "lon": -115.1745,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.tmobile",
+      "label": "T-MOBILE ARENA",
+      "key": "P",
+      "region": "V5",
+      "lat": 36.1028,
+      "lon": -115.1783,
+      "note": "Just north of Tropicana Avenue, so the street-centerline polygon places it in V5."
+    },
+    {
+      "id": "vegas.poi.park_mgm",
+      "label": "PARK MGM",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1025,
+      "lon": -115.1765,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.aria",
+      "label": "ARIA",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1074,
+      "lon": -115.1766,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.bellagio",
+      "label": "BELLAGIO",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1129,
+      "lon": -115.1765,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.paris",
+      "label": "PARIS",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1125,
+      "lon": -115.1707,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.caesars",
+      "label": "CAESARS PALACE",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1162,
+      "lon": -115.1745,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.flamingo",
+      "label": "FLAMINGO",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1162,
+      "lon": -115.1707,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.linq",
+      "label": "LINQ AND HIGH ROLLER",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1176,
+      "lon": -115.1682,
+      "interiorCategory": "Showroom"
+    },
+    {
+      "id": "vegas.poi.harrahs",
+      "label": "HARRAHS",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1194,
+      "lon": -115.1715,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.mirage",
+      "label": "MIRAGE",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1212,
+      "lon": -115.174,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.sphere",
+      "label": "SPHERE",
+      "key": "P",
+      "region": "V5",
+      "lat": 36.1208,
+      "lon": -115.1616
+    },
+    {
+      "id": "vegas.poi.venetian",
+      "label": "VENETIAN",
+      "key": "N",
+      "region": "V5",
+      "lat": 36.1212,
+      "lon": -115.1697,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.wynn",
+      "label": "WYNN",
+      "key": "N",
+      "region": "V6",
+      "lat": 36.1267,
+      "lon": -115.1656,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.encore",
+      "label": "ENCORE",
+      "key": "N",
+      "region": "V6",
+      "lat": 36.1294,
+      "lon": -115.165,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.resorts_world",
+      "label": "RESORTS WORLD",
+      "key": "N",
+      "region": "V6",
+      "lat": 36.1335,
+      "lon": -115.166,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.fontainebleau",
+      "label": "FONTAINEBLEAU",
+      "key": "N",
+      "region": "V6",
+      "lat": 36.1372,
+      "lon": -115.16,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.circus_circus",
+      "label": "CIRCUS CIRCUS",
+      "key": "N",
+      "region": "V6",
+      "lat": 36.137,
+      "lon": -115.1631,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.strat",
+      "label": "STRAT",
+      "key": "N",
+      "region": "V6",
+      "lat": 36.1475,
+      "lon": -115.1556,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.lvcc",
+      "label": "LAS VEGAS CONVENTION CENTER",
+      "key": "P",
+      "region": "V6",
+      "lat": 36.1314,
+      "lon": -115.1517
+    },
+    {
+      "id": "vegas.poi.fremont",
+      "label": "FREMONT STREET",
+      "key": "N",
+      "region": "V7",
+      "lat": 36.1708,
+      "lon": -115.142,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.golden_nugget",
+      "label": "GOLDEN NUGGET",
+      "key": "N",
+      "region": "V7",
+      "lat": 36.1705,
+      "lon": -115.1447,
+      "interiorCategory": "Casino"
+    },
+    {
+      "id": "vegas.poi.container_park",
+      "label": "CONTAINER PARK",
+      "key": "B",
+      "region": "V7",
+      "lat": 36.1682,
+      "lon": -115.1384,
+      "interiorCategory": "Retail"
+    },
+    {
+      "id": "vegas.poi.chinatown",
+      "label": "CHINATOWN",
+      "key": "B",
+      "region": "V7",
+      "lat": 36.1261,
+      "lon": -115.2045,
+      "interiorCategory": "Restaurant"
+    },
+    {
+      "id": "vegas.poi.neon_boneyard",
+      "label": "NEON BONEYARD",
+      "key": "P",
+      "region": "V7",
+      "lat": 36.1767,
+      "lon": -115.1352
+    },
+    {
+      "id": "vegas.poi.unlv",
+      "label": "UNLV",
+      "key": "P",
+      "region": "V8",
+      "lat": 36.107,
+      "lon": -115.14
+    },
+    {
+      "id": "vegas.poi.strip_bank",
+      "label": "STRIP BANK",
+      "key": "$",
+      "region": "V5",
+      "lat": 36.1147,
+      "lon": -115.1728,
+      "interiorCategory": "Bank"
+    },
+    {
+      "id": "vegas.poi.downtown_bank",
+      "label": "DOWNTOWN BANK",
+      "key": "$",
+      "region": "V7",
+      "lat": 36.1695,
+      "lon": -115.141,
+      "interiorCategory": "Bank"
+    },
+    {
+      "id": "vegas.poi.strip_pawn",
+      "label": "STRIP PAWN",
+      "key": "!",
+      "region": "V5",
+      "lat": 36.12,
+      "lon": -115.168,
+      "interiorCategory": "PawnShop"
+    },
+    {
+      "id": "vegas.poi.downtown_pawn",
+      "label": "DOWNTOWN PAWN",
+      "key": "!",
+      "region": "V7",
+      "lat": 36.1688,
+      "lon": -115.146,
+      "interiorCategory": "PawnShop"
+    },
+    {
+      "id": "vegas.poi.fremont_club",
+      "label": "FREMONT CLUB",
+      "key": "N",
+      "region": "V7",
+      "lat": 36.1698,
+      "lon": -115.1405,
+      "interiorCategory": "Nightclub"
+    },
+    {
+      "id": "vegas.poi.airport_supply",
+      "label": "AIRPORT SUPPLY",
+      "key": "W",
+      "region": "V10",
+      "lat": 36.09,
+      "lon": -115.145,
+      "interiorCategory": "SupplyHub"
+    },
+    {
+      "id": "vegas.poi.downtown_homes",
+      "label": "DOWNTOWN HOMES",
+      "key": "H",
+      "region": "V7",
+      "lat": 36.168,
+      "lon": -115.15,
+      "home": {
+        "buyable": true,
+        "rentable": true
+      }
+    },
+    {
+      "id": "vegas.poi.summerlin_homes",
+      "label": "SUMMERLIN HOMES",
+      "key": "H",
+      "region": "V9",
+      "lat": 36.168,
+      "lon": -115.33,
+      "home": {
+        "buyable": true,
+        "rentable": true
+      }
+    },
+    {
+      "id": "vegas.poi.henderson_homes",
+      "label": "HENDERSON HOMES",
+      "key": "H",
+      "region": "V10",
+      "lat": 36.03,
+      "lon": -115.05,
+      "home": {
+        "buyable": true,
+        "rentable": true
+      }
+    },
+    {
+      "id": "vegas.poi.north_lv_homes",
+      "label": "NORTH LAS VEGAS HOMES",
+      "key": "H",
+      "region": "V11",
+      "lat": 36.22,
+      "lon": -115.14,
+      "home": {
+        "buyable": true,
+        "rentable": true
+      }
+    },
+    {
+      "id": "vegas.poi.east_homes",
+      "label": "SUNRISE MANOR HOMES",
+      "key": "H",
+      "region": "V8",
+      "lat": 36.18,
+      "lon": -115.07,
+      "home": {
+        "buyable": true,
+        "rentable": true
+      }
+    }
   ],
   "resortRule": "A resort is one property. Only the ground floor and lobby are playable. Ownable slots sit on the lobby.",
-  "note": "Landmark reservations block generic buildings. SetA and SetB replace these footprints when those manifests land."
+  "note": "Landmark reservations block generic buildings. SetA and SetB replace these footprints when those manifests land.",
+  "targets": {
+    "ownableBusinesses": 3000,
+    "ownableHomes": 10000,
+    "rule": "Every Strip and Downtown storefront is ownable. Major corridors count toward the same totals: Spring Mountain, Sahara, Flamingo, Tropicana, Charleston, Maryland Parkway, Eastern, Rainbow, Boulder Highway, Henderson Water Street and the District, and the Summerlin centers. Every home can be bought or rented. Every other real OSM or Microsoft footprint is a detailed exterior with instancing, LODs, and impostors.",
+    "city": "vegas",
+    "excludeFromBuilds": [
+      "LA"
+    ]
+  },
+  "regionQuotas": {
+    "V4": {
+      "owner": "Ricky-bot-4",
+      "businesses": 420,
+      "homes": 200,
+      "corridors": [
+        "Las Vegas Boulevard South",
+        "Tropicana Avenue",
+        "Russell Road"
+      ]
+    },
+    "V5": {
+      "owner": "Ricky-bot-5",
+      "businesses": 620,
+      "homes": 400,
+      "corridors": [
+        "Las Vegas Boulevard",
+        "Flamingo Road",
+        "Tropicana Avenue",
+        "Spring Mountain Road"
+      ]
+    },
+    "V6": {
+      "owner": "Ricky-bot-6",
+      "businesses": 480,
+      "homes": 600,
+      "corridors": [
+        "Las Vegas Boulevard",
+        "Sahara Avenue",
+        "Spring Mountain Road"
+      ]
+    },
+    "V7": {
+      "owner": "Ricky-bot-7",
+      "businesses": 520,
+      "homes": 1400,
+      "corridors": [
+        "Fremont Street",
+        "Charleston Boulevard",
+        "Spring Mountain Road west of I-15"
+      ]
+    },
+    "V8": {
+      "owner": "Ricky-bot-8",
+      "businesses": 320,
+      "homes": 2800,
+      "corridors": [
+        "Maryland Parkway",
+        "Eastern Avenue",
+        "Boulder Highway",
+        "Sahara Avenue",
+        "Charleston Boulevard"
+      ]
+    },
+    "V9": {
+      "owner": "Ricky-bot-9",
+      "businesses": 280,
+      "homes": 2200,
+      "corridors": [
+        "Sahara Avenue",
+        "Charleston Boulevard",
+        "Rainbow Boulevard",
+        "Summerlin centers"
+      ]
+    },
+    "V10": {
+      "owner": "Ricky-bot-10",
+      "businesses": 220,
+      "homes": 1600,
+      "corridors": [
+        "Water Street",
+        "The District",
+        "Eastern Avenue",
+        "Maryland Parkway"
+      ]
+    },
+    "V11": {
+      "owner": "Ricky-bot-11",
+      "businesses": 140,
+      "homes": 800,
+      "corridors": [
+        "Lake Mead Boulevard",
+        "Craig Road"
+      ]
+    }
+  },
+  "actualCounts": {
+    "measuredFrom": "Existing Ring 0-2 layouts on this branch, assigned by vegas_regions.geojson",
+    "ownableBusinessRecordsEmitted": 0,
+    "ownableHomeRecordsEmitted": 0,
+    "note": "No BusinessProperty records have been emitted for the valley yet. Counts below are building stock, not purchased-ready records.",
+    "buildingStock": {
+      "V4": {
+        "buildings": 107,
+        "commercial": 85,
+        "residential": 0,
+        "resort": 12,
+        "tower": 2,
+        "enterable": 99
+      },
+      "V5": {
+        "buildings": 553,
+        "commercial": 372,
+        "residential": 54,
+        "resort": 82,
+        "tower": 17,
+        "enterable": 471
+      },
+      "V6": {
+        "buildings": 854,
+        "commercial": 570,
+        "residential": 164,
+        "resort": 35,
+        "tower": 5,
+        "enterable": 610
+      },
+      "V7": {
+        "buildings": 1920,
+        "commercial": 769,
+        "residential": 811,
+        "resort": 57,
+        "tower": 26,
+        "enterable": 852
+      },
+      "V8": {
+        "buildings": 3795,
+        "commercial": 412,
+        "residential": 2522,
+        "resort": 33,
+        "tower": 0,
+        "enterable": 445
+      },
+      "V9": {
+        "buildings": 1877,
+        "commercial": 307,
+        "residential": 1530,
+        "resort": 4,
+        "tower": 0,
+        "enterable": 311
+      },
+      "V10": {
+        "buildings": 7,
+        "commercial": 3,
+        "residential": 0,
+        "resort": 1,
+        "tower": 0,
+        "enterable": 4
+      },
+      "V11": {
+        "buildings": 0,
+        "commercial": 0,
+        "residential": 0,
+        "resort": 0,
+        "tower": 0,
+        "enterable": 0
+      }
+    },
+    "valleyBuildingStock": {
+      "buildings": 9113,
+      "commercial": 2518,
+      "residential": 5081,
+      "resort": 224,
+      "tower": 50,
+      "solid": 1240,
+      "enterable": 2792
+    }
+  }
 }
