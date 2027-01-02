@@ -1,0 +1,66 @@
+{
+  "id": "vegas",
+  "displayName": "Las Vegas Valley 1:1",
+  "crs": {
+    "geographic": "EPSG:4326",
+    "datum": "WGS84",
+    "local": "local tangent plane",
+    "unity": "+X east, +Z north, +Y up",
+    "units": "meters",
+    "metersPerUnit": 1
+  },
+  "originLat": 36.17005,
+  "originLon": -115.14155,
+  "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+  "south": 36.0,
+  "west": -115.38,
+  "north": 36.34,
+  "east": -115.02,
+  "cellSizeMeters": 128,
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "interiorClearZoneMeters": 1.5,
+  "sidewalkWidthDefault": 3.0,
+  "sourceConfig": "Tools/CityPipeline/vegas/config.json",
+  "sourceManifest": "Assets/_Project/City/Data/vegas_manifest.json",
+  "load": {
+    "upFront": true,
+    "runtimeCellStreaming": false
+  },
+  "existingContent": {
+    "doNotRegenerate": ["ring00", "ring01", "ring02"],
+    "note": "Extend Rings 0-2. Do not rebuild spawn plaza, Ring 1, Ring 2, facades, or sidewalks."
+  },
+  "regions": [
+    {
+      "id": "west",
+      "displayName": "West valley: Summerlin, Downtown Summerlin, Red Rock, The Lakes, Spring Valley, Rhodes Ranch",
+      "owner": "Ricky-bot-9",
+      "sceneRoot": "Assets/_Project/City/Vegas/West/",
+      "dataRoot": "Assets/_Project/City/Data/vegas/west/",
+      "south": 36.055,
+      "west": -115.42,
+      "north": 36.23,
+      "east": -115.195,
+      "borders": [
+        "Decatur Boulevard / I-15 west edge",
+        "Cheyenne Avenue",
+        "I-215 Bruce Woodbury Beltway south",
+        "Red Rock edge"
+      ]
+    }
+  ],
+  "sandbox": {
+    "everyStorefront": "lease_or_buy_deed",
+    "everyHome": "buy_or_rent"
+  },
+  "keys": {
+    "B": "business",
+    "N": "nightlife",
+    "W": "warehouse",
+    "$": "bank",
+    "!": "syndicate",
+    "H": "home",
+    "P": "park"
+  }
+}
