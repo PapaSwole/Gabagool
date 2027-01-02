@@ -196,4 +196,116 @@ namespace Gabagool.Casino.Math
             return (double)data.ReelWeights[(int)symbol] / TotalWeight(data);
         }
     }
+
+    /// <summary>
+    /// Kid-safe slot table from the R&amp;D design. Outcomes are drawn by category so the
+    /// chances match the design table exactly, then reels are filled to show that category.
+    /// Payouts are gross dollars returned on a $10 bet (scaled for other bets).
+    /// Three Chips stands in for "Three Gabagools" (no art changes).
+    /// </summary>
+    public static class KidSafeSlotTable
+    {
+        public const int ReferenceBet = 10;
+
+        // Cumulative chances out of 100: jackpot 2, sevens 5, fruit 10, two matching 33, none 50.
+        public const int JackpotChance = 2;
+        public const int SevensChance = 5;
+        public const int FruitChance = 10;
+        public const int TwoMatchingChance = 33;
+
+        public const int JackpotPayout = 200;
+        public const int SevensPayout = 80;
+        public const int FruitPayout = 40;
+        public const int TwoMatchingPayout = 15;
+
+        public enum Outcome { Jackpot = 0, ThreeSevens = 1, ThreeFruit = 2, TwoMatching = 3, NoMatch = 4 }
+
+        public static Outcome RollOutcome(Random rng)
+        {
+            if (rng == null) throw new ArgumentNullException(nameof(rng));
+            int r = rng.Next(100);
+            if (r < JackpotChance) return Outcome.Jackpot;
+            r -= JackpotChance;
+            if (r < SevensChance) return Outcome.ThreeSevens;
+            r -= SevensChance;
+            if (r < FruitChance) return Outcome.ThreeFruit;
+            r -= FruitChance;
+            if (r < TwoMatchingChance) return Outcome.TwoMatching;
+            return Outcome.NoMatch;
+        }
+
+        public static int PayoutFor(Outcome outcome, int bet)
+        {
+            int basePayout;
+            switch (outcome)
+            {
+                case Outcome.Jackpot: basePayout = JackpotPayout; break;
+                case Outcome.ThreeSevens: basePayout = SevensPayout; break;
+                case Outcome.ThreeFruit: basePayout = FruitPayout; break;
+                case Outcome.TwoMatching: basePayout = TwoMatchingPayout; break;
+                default: basePayout = 0; break;
+            }
+            if (bet == ReferenceBet) return basePayout;
+            return (int)System.Math.Round(basePayout * (double)bet / ReferenceBet);
+        }
+
+        private static readonly SlotSymbol[] Others =
+        {
+            SlotSymbol.Cherry, SlotSymbol.Bar, SlotSymbol.Seven, SlotSymbol.Dice, SlotSymbol.Chip
+        };
+
+        /// <summary>Rolls one kid-safe spin. Returns the gross payout in dollars.</summary>
+        public static int Spin(Random rng, int bet, SlotSymbol[] destination, out Outcome outcome)
+        {
+            if (destination == null || destination.Length < SlotPaytableData.ReelCount)
+                throw new ArgumentException("Destination must hold 3 reel results.", nameof(destination));
+
+            outcome = RollOutcome(rng);
+            switch (outcome)
+            {
+                case Outcome.Jackpot:
+                    Fill(destination, SlotSymbol.Chip, SlotSymbol.Chip, SlotSymbol.Chip);
+                    break;
+                case Outcome.ThreeSevens:
+                    Fill(destination, SlotSymbol.Seven, SlotSymbol.Seven, SlotSymbol.Seven);
+                    break;
+                case Outcome.ThreeFruit:
+                    Fill(destination, SlotSymbol.Cherry, SlotSymbol.Cherry, SlotSymbol.Cherry);
+                    break;
+                case Outcome.TwoMatching:
+                {
+                    SlotSymbol pair = Others[rng.Next(Others.Length)];
+                    SlotSymbol odd;
+                    do { odd = Others[rng.Next(Others.Length)]; } while (odd == pair);
+                    int oddPos = rng.Next(3);
+                    for (int i = 0; i < 3; i++) destination[i] = i == oddPos ? odd : pair;
+                    break;
+                }
+                default:
+                {
+                    // Three different symbols.
+                    int a = rng.Next(Others.Length);
+                    int b = (a + 1 + rng.Next(Others.Length - 1)) % Others.Length;
+                    int c;
+                    do { c = rng.Next(Others.Length); } while (c == a || c == b);
+                    int rot = rng.Next(3);
+                    SlotSymbol[] pick = { Others[a], Others[b], Others[c] };
+                    for (int i = 0; i < 3; i++) destination[i] = pick[(i + rot) % 3];
+                    break;
+                }
+            }
+            return PayoutFor(outcome, bet);
+        }
+
+        private static void Fill(SlotSymbol[] d, SlotSymbol a, SlotSymbol b, SlotSymbol c)
+        {
+            d[0] = a; d[1] = b; d[2] = c;
+        }
+
+        /// <summary>Exact expected gross return per $10 bet from the category table.</summary>
+        public static double ExpectedReturnPerTen()
+        {
+            return (JackpotChance * JackpotPayout + SevensChance * SevensPayout + FruitChance * FruitPayout + TwoMatchingChance * TwoMatchingPayout) / 100.0;
+        }
+    }
 }

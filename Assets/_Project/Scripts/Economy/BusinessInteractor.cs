@@ -140,7 +140,14 @@ namespace Gabagool.Economy
 
             if (FocusedBusiness.IsOwned)
             {
-                SetFeedback($"Already owned by {GameConfig.GetCompanyName(FocusedBusiness.OwnerCompanyId.Value)}");
+                if (_player.CompanyId.Value == FocusedBusiness.OwnerCompanyId.Value)
+                {
+                    TryUpgradeFocused();
+                }
+                else
+                {
+                    SetFeedback($"Already owned by {GameConfig.GetCompanyName(FocusedBusiness.OwnerCompanyId.Value)}");
+                }
                 return;
             }
 
@@ -159,7 +166,33 @@ namespace Gabagool.Economy
             FocusedBusiness.RequestPurchase();
         }
 
-        private void SetFeedback(string message)
+        private void TryUpgradeFocused()
+        {
+            BusinessProperty b = FocusedBusiness;
+            if (b.IsMaxTier)
+            {
+                SetFeedback($"{b.businessName} is at max Tier {EconomyCatalog.MaxTier}!");
+                return;
+            }
+
+            var economy = CompanyEconomyManager.Instance;
+            int companyId = _player.CompanyId.Value;
+            int cost = b.NextUpgradeCost;
+            if (economy != null)
+            {
+                int cash = economy.GetCash(companyId);
+                if (cash < cost)
+                {
+                    SetFeedback($"Need ${cost - cash:N0} more to upgrade {b.businessName} to Tier {b.CurrentTier + 1}");
+                    return;
+                }
+            }
+
+            SetFeedback($"Upgrading {b.businessName} to Tier {b.CurrentTier + 1}...");
+            b.RequestUpgrade();
+        }
+
+        public void SetFeedback(string message)
         {
             FeedbackMessage = message;
             _feedbackClearTime = Time.time + 2.5f;

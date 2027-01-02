@@ -32,6 +32,22 @@ namespace Gabagool.Economy
             NetworkVariableWritePermission.Server
         );
 
+        /// <summary>Upgrade tier 1..5 (server-authoritative, synced).</summary>
+        public NetworkVariable<int> Tier = new NetworkVariable<int>(
+            1,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
+        public int CurrentTier => Mathf.Clamp(Tier.Value, 1, EconomyCatalog.MaxTier);
+        public bool IsMaxTier => CurrentTier >= EconomyCatalog.MaxTier;
+        public int IncomePerDay => EconomyCatalog.IncomePerDay(businessIndex, CurrentTier, incomePerTick);
+        public int NextUpgradeCost => IsMaxTier ? 0 : EconomyCatalog.UpgradeCost(businessIndex, CurrentTier);
+        public int NextTierIncomePerDay => IsMaxTier ? IncomePerDay : EconomyCatalog.IncomePerDay(businessIndex, CurrentTier + 1, incomePerTick);
+
+        /// <summary>Average income per economy tick (income/day / 240), rounded for display.</summary>
+        public int CurrentIncomePerTick => Mathf.RoundToInt(IncomePerDay / (float)EconomyCatalog.TicksPerDay);
+
         public bool IsOwned => OwnerCompanyId.Value >= 0;
 
         private Material _beaconMaterial;
@@ -61,12 +77,16 @@ namespace Gabagool.Economy
         {
             base.OnNetworkSpawn();
             OwnerCompanyId.OnValueChanged += OnOwnerChanged;
+            Tier.OnValueChanged += OnTierChanged;
+            ApplyCatalogPrice();
+            RefreshIncomePerTick();
             ApplyOwnerVisual(OwnerCompanyId.Value);
         }
 
         public override void OnNetworkDespawn()
         {
             OwnerCompanyId.OnValueChanged -= OnOwnerChanged;
+            Tier.OnValueChanged -= OnTierChanged;
             base.OnNetworkDespawn();
         }
 
@@ -79,6 +99,33 @@ namespace Gabagool.Economy
         private void OnOwnerChanged(int previousValue, int newValue)
         {
             ApplyOwnerVisual(newValue);
+        }
+
+        private void OnTierChanged(int previousValue, int newValue)
+        {
+            RefreshIncomePerTick();
+        }
+
+        private void ApplyCatalogPrice()
+        {
+            EconomyCatalog.BusinessDef def = EconomyCatalog.Find(businessIndex);
+            if (def != null)
+            {
+                purchasePrice = def.BuyCost;
+            }
+        }
+
+        public void RefreshIncomePerTick()
+        {
+            incomePerTick = CurrentIncomePerTick;
+        }
+
+        /// <summary>Server only: set tier (used by upgrades and save restore).</summary>
+        public void SetTierServer(int tier)
+        {
+            if (!IsServer) return;
+            Tier.Value = Mathf.Clamp(tier, 1, EconomyCatalog.MaxTier);
+            RefreshIncomePerTick();
         }
 
         private void ApplyOwnerVisual(int ownerCompanyId)
@@ -187,11 +234,87 @@ namespace Gabagool.Economy
             }
 
             OwnerCompanyId.Value = buyerCompanyId;
+            SetTierServer(1);
             PurchaseSoundRpc(buyerCompanyId);
             int remainingCash = economy.GetCash(buyerCompanyId);
             Debug.Log($"[Gabagool][Economy] BusinessPurchased businessIndex={businessIndex} name=\"{businessName}\" companyId={buyerCompanyId} clientId={senderClientId} price={purchasePrice} incomePerTick={incomePerTick} remainingCash={remainingCash}");
-            NotifyPurchaseResultRpc(true, $"Purchased {businessName}! (+${incomePerTick}/5s)", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
+            if (economy is CompanyEconomyManager cem) cem.CheckMilestonesServer(buyerCompanyId);
+            NotifyPurchaseResultRpc(true, $"Purchased {businessName}! (+${IncomePerDay:N0} / day)", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
         }
+
+        public void RequestUpgrade()
+        {
+            if (!IsSpawned) return;
+            RequestUpgradeRpc();
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void RequestUpgradeRpc(RpcParams rpcParams = default)
+        {
+            if (!IsServer || !IsSpawned) return;
+
+            ulong senderClientId = rpcParams.Receive.SenderClientId;
+            var economy = CompanyEconomyManager.Instance;
+            if (economy == null || !economy.IsSpawned)
+            {
+                Debug.LogWarning($"[Gabagool][Economy] UpgradeRejected reason=NoEconomyManager business={businessName} clientId={senderClientId}");
+                return;
+            }
+
+            int companyId = -1;
+            Vector3 pos = Vector3.zero;
+            bool foundPlayer = false;
+            if (NetworkManager.Singleton != null &&
+                NetworkManager.Singleton.ConnectedClients.TryGetValue(senderClientId, out var client) &&
+                client.PlayerObject != null)
+            {
+                var pc = client.PlayerObject.GetComponent<PlayerController>();
+                if (pc != null)
+                {
+                    companyId = pc.CompanyId.Value;
+                    pos = pc.transform.position;
+                    foundPlayer = true;
+                }
+            }
+
+            if (!foundPlayer)
+            {
+                companyId = GabagoolNetworkController.Instance != null
+                    ? GabagoolNetworkController.Instance.GetAssignedSlot(senderClientId)
+                    : (int)(senderClientId % (ulong)GameConfig.MaxPlayers);
+            }
+            else if (!IsPlayerInRange(pos, 1.5f))
+            {
+                Debug.Log($"[Gabagool][Economy] UpgradeRejected reason=OutOfRange business={businessName} clientId={senderClientId} dist={HorizontalDistanceTo(pos):F2}");
+                return;
+            }
+
+            if (OwnerCompanyId.Value != companyId)
+            {
+                Debug.Log($"[Gabagool][Economy] UpgradeRejected reason=NotOwner business={businessName} owner={OwnerCompanyId.Value} companyId={companyId} clientId={senderClientId}");
+                return;
+            }
+
+            int tier = CurrentTier;
+            if (tier >= EconomyCatalog.MaxTier)
+            {
+                Debug.Log($"[Gabagool][Economy] UpgradeRejected reason=MaxTier business={businessName} companyId={companyId}");
+                return;
+            }
+
+            int cost = NextUpgradeCost;
+            if (cost <= 0 || !economy.TrySpendCashServer(companyId, cost))
+            {
+                Debug.Log($"[Gabagool][Economy] UpgradeRejected reason=InsufficientFunds business={businessName} companyId={companyId} cash={economy.GetCash(companyId)} cost={cost}");
+                return;
+            }
+
+            SetTierServer(tier + 1);
+            Debug.Log($"[Gabagool][Economy] BusinessUpgraded businessIndex={businessIndex} name=\"{businessName}\" companyId={companyId} clientId={senderClientId} tier={tier}->{CurrentTier} cost={cost} incomePerDay={IncomePerDay} remainingCash={economy.GetCash(companyId)}");
+            economy.CheckMilestonesServer(companyId);
+
+        }
+
 
         [Rpc(SendTo.SpecifiedInParams)]
         private void NotifyPurchaseResultRpc(bool success, string message, RpcParams rpcParams = default)

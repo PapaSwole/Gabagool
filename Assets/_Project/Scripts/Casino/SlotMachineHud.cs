@@ -70,7 +70,7 @@ namespace Gabagool.Casino
                 if (nearby.IsSpinning.Value)
                     prompt = "Spinning...";
                 else
-                    prompt = $"Press E to spin (${nearby.BetAmount} bet)";
+                    prompt = $"Press E to spin (${nearby.BetAmount} bet)  -  Just for fun, it's all play money!";
 
                 GUILayout.BeginArea(new Rect(Screen.width * 0.5f - 180f, Screen.height - 92f, 360f, 70f), _boxStyle);
                 GUILayout.Label(prompt, _promptStyle);
