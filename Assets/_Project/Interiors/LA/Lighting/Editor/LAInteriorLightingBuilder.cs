@@ -20,7 +20,8 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
         static readonly string[] Categories =
         {
             "Bank", "SyndicateBackroom", "Nightclub", "Bar", "Restaurant",
-            "Retail", "Office", "Warehouse", "SupplyHub"
+            "Retail", "Office", "Warehouse", "SupplyHub",
+            "Casino", "Showroom", "Buffet", "WeddingChapel", "PawnShop"
         };
 
         [MenuItem("Tools/Gabagool/LA Interiors/Build Lighting Presets")]
@@ -40,6 +41,9 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
             BuildRig("S", new Vector3(6f, 3.6f, 8f), 2);
             BuildRig("M", new Vector3(10f, 3.6f, 14f), 3);
             BuildRig("L", new Vector3(16f, 7.2f, 24f), 4);
+            BuildCasinoRig("S", new Vector3(6f, 3.6f, 8f), 4, 3);
+            BuildCasinoRig("M", new Vector3(10f, 3.6f, 14f), 8, 4);
+            BuildCasinoRig("L", new Vector3(16f, 3.6f, 24f), 12, 6);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -150,10 +154,10 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
             preset.bakedLightColor = FilterFor(category);
             preset.bakedLightIntensity = category == "Retail" || category == "Office" || category == "Bank" ? 1.55f : 1.25f;
             preset.bakedLightTemperature = 6500f + TemperatureFor(category) * 40f;
-            preset.maxRealtimeLights = category == "Nightclub" ? 4 : category == "Bar" ? 3 : 2;
-            preset.reflectionIntensity = category == "Bank" || category == "Retail" ? 1.05f : 0.9f;
-            preset.probeSpacing = 2f;
-            preset.ceilingHeight = 3.6f;
+            preset.maxRealtimeLights = RealtimeCap(category);
+            preset.reflectionIntensity = category == "Bank" || category == "Retail" || category == "Showroom" ? 1.05f : 0.9f;
+            preset.probeSpacing = category == "Casino" ? 1.6f : 2f;
+            preset.ceilingHeight = category == "Casino" ? 3.2f : 3.6f;
             preset.ambientSkyColor = FilterFor(category) * 0.45f;
             preset.ambientEquatorColor = FilterFor(category) * 0.32f;
             preset.ambientGroundColor = new Color(0.14f, 0.13f, 0.12f);
@@ -164,6 +168,7 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
             switch (category)
             {
                 case "Nightclub": return -0.12f;
+                case "Casino": return -0.06f;
                 case "SyndicateBackroom": return -0.08f;
                 case "Warehouse":
                 case "SupplyHub": return 0.02f;
@@ -176,12 +181,12 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
 
         static float ContrastFor(string category)
         {
-            return category == "Nightclub" ? 14f : 8f;
+            return category == "Nightclub" || category == "Casino" ? 12f : 8f;
         }
 
         static float SaturationFor(string category)
         {
-            return category == "Nightclub" ? 16f : category == "Bar" ? 10f : 4f;
+            return category == "Nightclub" ? 16f : category == "Casino" || category == "Bar" ? 10f : 4f;
         }
 
         static Color FilterFor(string category)
@@ -196,6 +201,11 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
                 case "Office": return new Color(0.94f, 0.97f, 1f);
                 case "Warehouse": return new Color(0.90f, 0.93f, 0.96f);
                 case "SupplyHub": return new Color(0.96f, 0.94f, 0.86f);
+                case "Casino": return new Color(1f, 0.86f, 0.68f);
+                case "Showroom": return new Color(1f, 0.94f, 0.86f);
+                case "Buffet": return new Color(1f, 0.92f, 0.78f);
+                case "WeddingChapel": return new Color(1f, 0.93f, 0.84f);
+                case "PawnShop": return new Color(1f, 0.90f, 0.76f);
                 default: return new Color(1f, 0.97f, 0.92f);
             }
         }
@@ -210,11 +220,40 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
                 case "Bar":
                 case "SyndicateBackroom": return 14f;
                 case "Restaurant": return 10f;
+                case "Casino": return 16f;
+                case "Buffet":
+                case "WeddingChapel": return 10f;
+                case "PawnShop": return 8f;
                 default: return 2f;
             }
         }
 
+        static int RealtimeCap(string category)
+        {
+            switch (category)
+            {
+                case "Casino": return 6;
+                case "Showroom":
+                case "Nightclub": return 4;
+                case "Bar":
+                case "Buffet":
+                case "WeddingChapel": return 3;
+                default: return 2;
+            }
+        }
+
+        static void BuildCasinoRig(string sizeId, Vector3 footprint, int bakedCount, int realtimeCap)
+        {
+            BuildRig("Casino_" + sizeId, footprint, realtimeCap, bakedCount, 2.9f);
+        }
+
         static void BuildRig(string sizeId, Vector3 footprint, int realtimeCap)
+        {
+            int bakedCount = sizeId == "S" ? 2 : sizeId == "M" ? 4 : 6;
+            BuildRig(sizeId, footprint, realtimeCap, bakedCount, Mathf.Min(3.3f, footprint.y - 0.3f));
+        }
+
+        static void BuildRig(string sizeId, Vector3 footprint, int realtimeCap, int bakedCount, float lightY)
         {
             string path = Root + "/Prefabs/LA_InteriorLightRig_" + sizeId + ".prefab";
             var root = new GameObject("LA_InteriorLightRig_" + sizeId);
@@ -246,21 +285,32 @@ namespace Gabagool.Interiors.LA.Lighting.Editor
                 reflection.mode = UnityEngine.Rendering.ReflectionProbeMode.Baked;
                 reflection.size = footprint;
                 reflection.boxProjection = true;
-                reflection.resolution = sizeId == "L" ? 256 : 128;
+                reflection.resolution = sizeId.EndsWith("L") ? 256 : 128;
                 reflection.intensity = 1f;
 
-                int bakedCount = sizeId == "S" ? 2 : sizeId == "M" ? 4 : 6;
+                bool casino = sizeId.StartsWith("Casino_");
                 for (int i = 0; i < bakedCount; i++)
                 {
-                    var lightGo = new GameObject("BakedCeiling_" + i);
+                    var lightGo = new GameObject((casino ? "BakedPool_" : "BakedCeiling_") + i);
                     lightGo.transform.SetParent(root.transform, false);
                     float z = footprint.z * ((i + 1f) / (bakedCount + 1f));
-                    lightGo.transform.localPosition = new Vector3(0f, Mathf.Min(3.3f, footprint.y - 0.3f), z);
+                    float x = 0f;
+                    if (casino)
+                    {
+                        int cols = sizeId.EndsWith("S") ? 2 : sizeId.EndsWith("M") ? 3 : 4;
+                        int col = i % cols;
+                        int row = i / cols;
+                        int rows = Mathf.Max(1, (bakedCount + cols - 1) / cols);
+                        x = ((col + 0.5f) / cols - 0.5f) * (footprint.x - 1.2f);
+                        z = 0.8f + (footprint.z - 1.6f) * ((row + 0.5f) / rows);
+                    }
+
+                    lightGo.transform.localPosition = new Vector3(x, lightY, z);
                     Light light = lightGo.AddComponent<Light>();
                     light.type = LightType.Point;
                     light.lightmapBakeType = LightmapBakeType.Baked;
-                    light.range = sizeId == "S" ? 6f : 8f;
-                    light.intensity = 1.4f;
+                    light.range = casino ? 4.2f : sizeId.EndsWith("S") ? 6f : 8f;
+                    light.intensity = casino ? 1.85f : 1.4f;
                     light.shadows = LightShadows.Soft;
                     lightGo.isStatic = true;
                 }

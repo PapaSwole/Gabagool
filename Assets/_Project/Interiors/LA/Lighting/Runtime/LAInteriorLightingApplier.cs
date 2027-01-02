@@ -124,7 +124,11 @@ namespace Gabagool.Interiors.LA.Lighting
                 if (light == null)
                     continue;
 
-                if (light.lightmapBakeType == LightmapBakeType.Baked)
+                // Unity 6000.7 player builds expose bake state on bakingOutput.
+                if (light.bakingOutput.isBaked &&
+                    light.bakingOutput.lightmapBakeType == LightmapBakeType.Baked)
+                    continue;
+                if (light.name.IndexOf("Baked", System.StringComparison.OrdinalIgnoreCase) >= 0)
                     continue;
 
                 if (realtimeKept < cap)

@@ -54,6 +54,7 @@ namespace Gabagool.Interiors.LA.QA.Editor
             }
 
             EnforceHierarchy(selected);
+            EnforceCasinoSlotBanks(selected);
             EditorUtility.SetDirty(selected);
         }
 
@@ -63,6 +64,7 @@ namespace Gabagool.Interiors.LA.QA.Editor
             try
             {
                 EnforceHierarchy(root);
+                EnforceCasinoSlotBanks(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
                 return true;
             }
@@ -86,7 +88,6 @@ namespace Gabagool.Interiors.LA.QA.Editor
                     continue;
 
                 GameObjectUtility.SetStaticEditorFlags(go, ArchitectureFlags);
-                renderer.receiveGI = ReceiveGI.Lightmaps;
                 renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
                 renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
                 renderer.shadowCastingMode = ShadowCastingMode.On;
@@ -122,7 +123,8 @@ namespace Gabagool.Interiors.LA.QA.Editor
             {
                 InteriorsRoot,
                 "Assets/_Project/Interiors/Materials",
-                "Assets/_Project/Art/Materials"
+                "Assets/_Project/Art/Materials",
+                "Assets/_Project/Casino/Materials"
             };
 
             for (int f = 0; f < folders.Length; f++)
@@ -160,6 +162,72 @@ namespace Gabagool.Interiors.LA.QA.Editor
                 material.enableInstancing = true;
                 EditorUtility.SetDirty(material);
             }
+        }
+
+        static void EnforceCasinoSlotBanks(GameObject root)
+        {
+            // Huge casino floors stay cheap when every slot cabinet shares one
+            // instanced material set instead of a unique material per machine.
+            var shared = new Dictionary<string, Material>();
+            MeshRenderer[] renderers = root.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                MeshRenderer renderer = renderers[i];
+                if (renderer == null || !IsSlotPart(renderer.gameObject))
+                    continue;
+
+                Material[] materials = renderer.sharedMaterials;
+                bool changed = false;
+                for (int m = 0; m < materials.Length; m++)
+                {
+                    Material material = materials[m];
+                    if (material == null)
+                        continue;
+                    string key = material.name.Replace(" (Instance)", string.Empty);
+                    if (!shared.TryGetValue(key, out Material canonical))
+                    {
+                        shared[key] = material;
+                        canonical = material;
+                    }
+
+                    if (canonical != material)
+                    {
+                        materials[m] = canonical;
+                        changed = true;
+                    }
+
+                    if (!canonical.enableInstancing)
+                    {
+                        canonical.enableInstancing = true;
+                        EditorUtility.SetDirty(canonical);
+                    }
+                }
+
+                if (changed)
+                    renderer.sharedMaterials = materials;
+
+                if (!IsDynamic(renderer.gameObject) &&
+                    renderer.gameObject.name.IndexOf("Reel", System.StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(
+                        renderer.gameObject,
+                        ArchitectureFlags);
+                }
+            }
+        }
+
+        static bool IsSlotPart(GameObject go)
+        {
+            Transform current = go.transform;
+            while (current != null)
+            {
+                string name = current.name ?? string.Empty;
+                if (name.IndexOf("Slot", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+                current = current.parent;
+            }
+
+            return false;
         }
 
         static bool IsDynamic(GameObject go)

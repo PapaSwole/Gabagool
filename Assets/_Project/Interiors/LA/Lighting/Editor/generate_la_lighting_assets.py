@@ -36,6 +36,19 @@ CATEGORIES = {
     "Office": dict(exposure=0.12, contrast=7, saturation=2, temperature=-8, bloom=0.14, vignette=0.10, filt=(0.94, 0.97, 1.0), realtime=2, baked=1.55),
     "Warehouse": dict(exposure=0.02, contrast=9, saturation=2, temperature=-4, bloom=0.16, vignette=0.12, filt=(0.90, 0.93, 0.96), realtime=2, baked=1.30),
     "SupplyHub": dict(exposure=0.04, contrast=8, saturation=3, temperature=2, bloom=0.16, vignette=0.12, filt=(0.96, 0.94, 0.86), realtime=2, baked=1.35),
+    # Vegas categories appended by Fabio-LA-int-6. Casino floors have no windows,
+    # warm low ceilings, and bright table/slot pools rather than a wash of realtime lights.
+    "Casino": dict(exposure=-0.06, contrast=12, saturation=10, temperature=16, bloom=0.36, vignette=0.18, filt=(1.0, 0.86, 0.68), realtime=6, baked=1.10),
+    "Showroom": dict(exposure=0.10, contrast=10, saturation=8, temperature=4, bloom=0.28, vignette=0.12, filt=(1.0, 0.94, 0.86), realtime=4, baked=1.50),
+    "Buffet": dict(exposure=0.08, contrast=8, saturation=6, temperature=12, bloom=0.22, vignette=0.12, filt=(1.0, 0.92, 0.78), realtime=3, baked=1.40),
+    "WeddingChapel": dict(exposure=0.06, contrast=7, saturation=4, temperature=10, bloom=0.20, vignette=0.14, filt=(1.0, 0.93, 0.84), realtime=3, baked=1.30),
+    "PawnShop": dict(exposure=0.02, contrast=11, saturation=5, temperature=8, bloom=0.18, vignette=0.16, filt=(1.0, 0.90, 0.76), realtime=2, baked=1.25),
+}
+
+CASINO_SIZES = {
+    "S": dict(footprint=(6.0, 3.6, 8.0), baked=4, realtime=3, probe_h=(1.0, 2.2), ceiling_y=2.9),
+    "M": dict(footprint=(10.0, 3.6, 14.0), baked=8, realtime=4, probe_h=(1.0, 2.2), ceiling_y=2.9),
+    "L": dict(footprint=(16.0, 3.6, 24.0), baked=12, realtime=6, probe_h=(1.0, 2.2), ceiling_y=2.9),
 }
 
 SIZES = {
@@ -381,8 +394,8 @@ MonoBehaviour:
   bakedLightTemperature: {6500 + tune["temperature"] * 40}
   maxRealtimeLights: {tune["realtime"]}
   reflectionIntensity: {1.05 if name in ("Bank", "Retail") else 0.9}
-  probeSpacing: 2
-  ceilingHeight: 3.6
+  probeSpacing: {1.6 if name == "Casino" else 2}
+  ceilingHeight: {3.2 if name == "Casino" else 3.6}
 """
 
 
@@ -780,17 +793,36 @@ ReflectionProbe:
     )
 
     rng = 6.0 if size_id == "S" else 8.0
+    ceiling_y = spec.get("ceiling_y", min(3.3, fy - 0.3))
+    casino = "ceiling_y" in spec
     for go, tr, light, ura, i in baked_ids:
-        z = fz * ((i + 1) / (spec["baked"] + 1))
-        y = min(3.3, fy - 0.3)
-        parts.append(go_block(go, f"BakedCeiling_{i}", [tr, light, ura], static_flags=127))
-        parts.append(transform_block(tr, go, (0, y, z), [], root_tr))
-        parts.append(light_block(light, go, True, rng, 1.4))
+        if casino:
+            cols = 2 if size_id == "S" else 3 if size_id == "M" else 4
+            col = i % cols
+            row = i // cols
+            rows = max(1, (spec["baked"] + cols - 1) // cols)
+            x = ((col + 0.5) / cols - 0.5) * (fx - 1.2)
+            z = 0.8 + (fz - 1.6) * ((row + 0.5) / rows)
+            y = ceiling_y
+            intensity = 1.85
+            light_range = 4.2
+            light_name = f"BakedPool_{i}"
+        else:
+            x = 0.0
+            z = fz * ((i + 1) / (spec["baked"] + 1))
+            y = ceiling_y
+            intensity = 1.4
+            light_range = rng
+            light_name = f"BakedCeiling_{i}"
+        parts.append(go_block(go, light_name, [tr, light, ura], static_flags=127))
+        parts.append(transform_block(tr, go, (x, y, z), [], root_tr))
+        parts.append(light_block(light, go, True, light_range, intensity))
         parts.append(uralight_block(ura, go))
 
-    parts.append(go_block(fill_go, "RealtimeFill", [fill_tr, fill_light, fill_ura]))
-    parts.append(transform_block(fill_tr, fill_go, (0, 2.4, fz * 0.35), [], root_tr))
-    parts.append(light_block(fill_light, fill_go, False, 7.0, 0.85))
+    fill_name = "RealtimePool" if casino else "RealtimeFill"
+    parts.append(go_block(fill_go, fill_name, [fill_tr, fill_light, fill_ura]))
+    parts.append(transform_block(fill_tr, fill_go, (0, 2.2 if casino else 2.4, fz * 0.35), [], root_tr))
+    parts.append(light_block(fill_light, fill_go, False, 5.5 if casino else 7.0, 1.15 if casino else 0.85))
     parts.append(uralight_block(fill_ura, fill_go))
     return "".join(parts)
 
@@ -863,6 +895,12 @@ def main() -> None:
     for size_id, spec in SIZES.items():
         rig_path = LIGHTING / "Prefabs" / f"LA_InteriorLightRig_{size_id}.prefab"
         write(rig_path, rig_yaml(size_id, spec, catalog_guid, retail_profile))
+        prefab_meta(rig_path)
+
+    casino_profile = guid_for((LIGHTING / "Profiles" / "LA_Interior_Casino.asset").relative_to(ROOT).as_posix())
+    for size_id, spec in CASINO_SIZES.items():
+        rig_path = LIGHTING / "Prefabs" / f"LA_InteriorLightRig_Casino_{size_id}.prefab"
+        write(rig_path, rig_yaml(size_id, spec, catalog_guid, casino_profile))
         prefab_meta(rig_path)
 
     for extra in [
