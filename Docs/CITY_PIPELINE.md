@@ -29,6 +29,7 @@ Draft up-front budget, to be replaced by measured Ring totals:
 | Resident memory | 6 GB |
 
 Bot-18 owns the measured budget. Bot-19 owns the aggregate validator.
+Existing content already on this branch: Ring 0 has 614 buildings, Ring 1 has 5650. Those cells stay and count against the up-front budget.
 
 ## Interiors
 
@@ -56,6 +57,17 @@ Towers and resorts: only the ground floor and lobby are playable. A resort is on
 
 Stable unique `businessIndex` values. Do not reuse Block01 indices 0-3. Saves use `economy.companies` and `rivals.tycoons`.
 `RivalDirector` packs asking prices with a 10-bit index, so ids must stay in `0..1023` until Kota widens that pack. Put any Scripts change under For Kota.
+
+## Quality
+
+Hyper-real is the bar. Shared facade kits live in `Tools/CityPipeline/city/preview_facades.py`.
+Materials are CC0 PBR from `Assets/_Project/Art/CC0` (Poly Haven, ambientCG, and the #61 pack). No flat-color surfaces.
+Kits: Strip resort tower, mid-century Downtown, Fremont vintage, stucco strip mall, Summerlin Mediterranean, industrial tilt-up.
+Each kit has recessed windows, frames, sills, mullions, cornices, parapets, and rooftop plant. Neighboring buildings vary by seed.
+Hero resorts and the reserved landmarks are modeled to reference, not from the procedural kit.
+Previews: `Assets/_Project/City/Vegas/Coordinator/Previews/`.
+Editor checks: `Docs/visual-checklist-vegas-coordinator.md`.
+Licenses: `Assets/_Project/City/Vegas/LICENSES.md`.
 
 ## Commands
 
