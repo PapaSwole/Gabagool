@@ -14,6 +14,7 @@ namespace Gabagool.Player
 
         private CinemachineCamera _thirdPersonCam;
         private CinemachineCamera _firstPersonCam;
+        private Transform _bodyTransform;
         private Transform _cameraPivot;
         private Renderer[] _localBodyRenderers = System.Array.Empty<Renderer>();
 
@@ -22,6 +23,7 @@ namespace Gabagool.Player
         public void BindToLocalPlayer(Transform bodyTransform, Transform cameraPivot, Renderer[] localBodyRenderers)
         {
             LocalInstance = this;
+            _bodyTransform = bodyTransform;
             _cameraPivot = cameraPivot != null ? cameraPivot : bodyTransform;
             _localBodyRenderers = localBodyRenderers ?? System.Array.Empty<Renderer>();
 
@@ -59,7 +61,9 @@ namespace Gabagool.Player
             if (_firstPersonCam != null)
                 _firstPersonCam.Priority = firstPerson ? 20 : 10;
 
-            // Hide own body mesh for the local owner only in First-Person so it never clips the camera
+            // Refresh renderers so asynchronously attached modular character meshes are hidden in First-Person
+            if (_bodyTransform != null)
+                _localBodyRenderers = _bodyTransform.GetComponentsInChildren<Renderer>(true);
             SetLocalBodyVisible(!firstPerson);
 
             if (log)
