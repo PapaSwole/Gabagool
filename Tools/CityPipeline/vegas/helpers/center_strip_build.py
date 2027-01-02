@@ -52,7 +52,7 @@ from build import build_facade_lods  # noqa: E402
 from params import params_for  # noqa: E402
 
 CACHE = PIPELINE / ".cache" / "vegas" / "center_strip"
-DATA = ROOT / "Assets/_Project/City/Data/vegas/center_strip"
+DATA = ROOT / "Assets/_Project/City/Data/vegas/centerstrip"
 SCENE_ROOT = "Assets/_Project/City/Vegas/CenterStrip"
 CELL = 128.0
 ORIGIN = (36.17005, -115.14155)
@@ -77,13 +77,26 @@ PBR = {
     "roof": "650119aced7ca9cc2ab898221efa85ba",
     "asphalt": "78d58754d4ec5ee34f1e13bcdf6ff8e0",
     "sidewalk": "8ca0981ca70545dca7a9291b74c1e24d",
-    "marble": "b4eaee4374729bdf44e932fd7ee9fb47",
-    "goldglass": "650d0bd23eb1a969bae50198eb8183ed",
+        "goldglass": "650d0bd23eb1a969bae50198eb8183ed",
     "bronze": "8e6a7b8d1f9b25d0a89267b3b1e6eb68",
     "neon": "81c6de712852a410f616ccd2f406e2ad",
     "sign": "4a350473ff5a339495f44bc2ca8dcd88",
     "interior": "05728632984428c33e69365fdf3b1bea",
+    "interiormap": "3a72e6cf86ba16f32d78271aae6a753d",
+    "lobbyglass": "33450df3a9c8c0499bafa786fb8222e1",
+    "marble": "b4eaee4374729bdf44e932fd7ee9fb47",
 }
+
+REGISTRY_GUID = "3b2fa8e7aaa14c85cd77da39f098a1bf"
+HOME_PREFABS = [
+    ("Home_Ranch_A", "8844bc1a4eca5a088a4efeeae88fa03d", 100001, 100002),
+    ("Home_Ranch_B", "4b52aef1979e5616a3112a14194f5bb7", 100001, 100002),
+    ("Home_Summerlin_A", "c5839327483d594a8e6f5286cba97351", 100001, 100002),
+    ("Home_Summerlin_B", "a5e7867ce3c35069bd65e9689bcfa5c6", 100001, 100002),
+    ("Home_Summerlin_C", "d396f95a714f501e9a7693e722f294b3", 100001, 100002),
+    ("Home_Henderson_A", "43dfbcb905aa59b6b65ae4df718f1328", 100001, 100002),
+    ("Home_Henderson_B", "bf9759113ce150289720b1f956c5acf7", 100001, 100002),
+]
 
 # Public architectural heights used when OSM tags are missing or clearly wrong.
 HEROES = {
@@ -178,12 +191,14 @@ def classify(tags: dict, name: str, height: float) -> tuple[str, str, str, bool]
     if hero:
         key = hero["key"]
         interior = hero["interior"]
+        if interior == "Nightclub" and key == "N":
+            interior = "Casino"
         arch = "resort" if key == "N" else ("tower" if height >= 40 else "commercial")
         return arch, key, interior, True
     if amenity == "bank" or "bank" in name.lower():
         return "commercial", "$", "Bank", True
     if amenity in ("nightclub", "casino") or tourism in ("casino",):
-        return "resort" if height >= 24 else "commercial", "N", "Nightclub", True
+        return "resort" if height >= 24 else "commercial", "N", "Casino", True
     if amenity in ("bar", "pub", "biergarten"):
         return "commercial", "N", "Bar", True
     if amenity in ("restaurant", "cafe", "fast_food", "food_court"):
@@ -192,8 +207,11 @@ def classify(tags: dict, name: str, height: float) -> tuple[str, str, str, bool]
         return "commercial", "B", "Retail", True
     if building in ("warehouse", "industrial") or amenity == "warehouse":
         return "solid", "W", "Warehouse", True
-    if building in ("apartments", "residential", "hotel", "dormitory") or tourism in ("hotel", "motel", "apartment"):
-        return "tower" if height >= 36 else "residential", "H", "Office", True
+    if building in ("apartments", "residential", "house", "detached", "semidetached_house", "terrace", "dormitory", "bungalow") or tourism == "apartment":
+        # emit_ownables counts archetype "residential" as a buy/rent home, including apartment towers.
+        return "residential", "H", "Office", True
+    if building in ("hotel",) or tourism in ("hotel", "motel"):
+        return "tower" if height >= 36 else "resort", "N", "Casino", True
     if leisure in ("park", "stadium", "sports_centre") or tourism in ("attraction", "theme_park", "museum"):
         return "commercial", "P", "Retail", True
     if building in ("commercial", "retail", "office", "yes") or height >= 12:
@@ -635,6 +653,12 @@ def fit_building(src: dict, region: Polygon, roads_geom, clark) -> dict | None:
             if recovered is None:
                 return None
             cx, cz, width, depth, yaw = recovered
+    if roads_geom is not None:
+        yaw_r = math.radians(yaw)
+        fx, fz = math.sin(yaw_r), -math.cos(yaw_r)
+        door = Point(cx + fx * depth * 0.5, cz + fz * depth * 0.5)
+        if roads_geom.contains(door):
+            return None
     tags = src.get("tags") or {}
     name = src.get("name") or ""
     hero = hero_for(name)
@@ -729,6 +753,22 @@ def dedup_buildings(buildings: list[dict]) -> list[dict]:
 
 
 def load_surveyed_region(plane: LocalTangentPlane) -> Polygon | None:
+    regions_path = ROOT / "Assets/_Project/City/Data/vegas/vegas_regions.geojson"
+    if regions_path.exists():
+        data = json.loads(regions_path.read_text())
+        feature = next((f for f in data["features"] if f.get("properties", {}).get("id") == "V5"), None)
+        if feature:
+            geom = feature["geometry"]
+            rings = geom["coordinates"] if geom["type"] == "Polygon" else geom["coordinates"][0]
+            ring = rings[0]
+            pts = [plane.to_local(lat, lon) for lon, lat in ring]
+            poly = Polygon(pts)
+            if not poly.is_valid:
+                poly = poly.buffer(0)
+            if poly.geom_type == "MultiPolygon":
+                poly = max(poly.geoms, key=lambda g: g.area)
+            if poly.area > 500_000:
+                return poly
     path = Path("/tmp/vegas_cs/center_strip_region.geojson")
     if not path.exists():
         return None
@@ -741,6 +781,24 @@ def load_surveyed_region(plane: LocalTangentPlane) -> Polygon | None:
     if poly.geom_type == "MultiPolygon":
         poly = max(poly.geoms, key=lambda g: g.area)
     return poly if poly.area > 500_000 else None
+
+
+def residential_landuse(osm: dict, plane: LocalTangentPlane):
+    polys = []
+    for el in osm["elements"]:
+        tags = el.get("tags") or {}
+        if tags.get("landuse") != "residential":
+            continue
+        geom = el.get("geometry") or []
+        if len(geom) < 4:
+            continue
+        pts = footprint_local(geom, plane)
+        poly = Polygon(pts)
+        if not poly.is_valid:
+            poly = poly.buffer(0)
+        if not poly.is_empty and poly.area > 40:
+            polys.append(poly)
+    return polys
 
 
 def add_hero_detail(mesh: MeshBuf, building: dict) -> None:
@@ -807,6 +865,59 @@ def add_hero_detail(mesh: MeshBuf, building: dict) -> None:
         mesh.add_cylinder("metal", 0.0, h + 0.2, d * 0.2, 1.3, 2.4, 10, 1.0)
 
 
+def furnish_lobby(mesh: MeshBuf, building: dict) -> None:
+    """Ground-floor lobby visible through the glass. Not a black void."""
+    if not building.get("enterable"):
+        return
+    w, d = building["width"], building["depth"]
+    lobby_d = min(d * 0.72, 16.0)
+    lobby_w = max(4.0, w - 1.2)
+    # Floor, ceiling, back wall, side walls.
+    mesh.add_box("interior", 0.0, 0.04, -d * 0.5 + lobby_d * 0.5, lobby_w, 0.08, lobby_d, 1.6)
+    mesh.add_box("interior", 0.0, 3.55, -d * 0.5 + lobby_d * 0.5, lobby_w, 0.08, lobby_d, 2.0)
+    mesh.add_box("wall", 0.0, 1.8, -d * 0.5 + lobby_d, lobby_w, 3.5, 0.12, 2.0)
+    mesh.add_box("wall", -lobby_w * 0.5, 1.8, -d * 0.5 + lobby_d * 0.5, 0.12, 3.5, lobby_d, 2.0)
+    mesh.add_box("wall", lobby_w * 0.5, 1.8, -d * 0.5 + lobby_d * 0.5, 0.12, 3.5, lobby_d, 2.0)
+    # Reception desk and two columns, kept clear of the 2.4 m door.
+    mesh.add_box("trim", 0.0, 0.55, -d * 0.5 + 3.4, min(3.2, lobby_w * 0.4), 1.1, 0.7, 1.0)
+    for sx in (-lobby_w * 0.28, lobby_w * 0.28):
+        mesh.add_cylinder("trim", sx, 0.0, -d * 0.5 + lobby_d * 0.55, 0.28, 3.4, 10, 1.0)
+    # Warm ceiling panels so the lobby reads lit from the street.
+    mesh.add_box("neon", 0.0, 3.42, -d * 0.5 + lobby_d * 0.45, min(2.4, lobby_w * 0.3), 0.06, 0.4, 1.0)
+    if building.get("interiorCategory") == "Casino":
+        for i, sx in enumerate((-2.4, 0.0, 2.4)):
+            if abs(sx) < lobby_w * 0.4:
+                mesh.add_cylinder("trim", sx, 0.0, -d * 0.5 + 6.2, 0.7, 0.78, 12, 1.0)
+
+
+def split_lobby_glass(mesh: MeshBuf, lobby_top: float = 4.2) -> None:
+    """Ground-floor glass stays transparent. Upper windows use interior mapping."""
+    glass = mesh.groups.get("glass")
+    if not glass:
+        return
+    lobby = mesh._g("lobbyglass")
+    keep_f = []
+    for a, b, c in glass["f"]:
+        ys = (glass["v"][a][1], glass["v"][b][1], glass["v"][c][1])
+        target = lobby if (sum(ys) / 3.0) <= lobby_top else None
+        if target is None:
+            keep_f.append((a, b, c))
+            continue
+        base = len(target["v"])
+        for idx in (a, b, c):
+            target["v"].append(glass["v"][idx])
+            target["n"].append(glass["n"][idx])
+            target["uv"].append(glass["uv"][idx])
+        target["f"].append((base, base + 1, base + 2))
+    # Compact the remaining upper-floor glass.
+    used = sorted({i for face in keep_f for i in face})
+    remap = {old: new for new, old in enumerate(used)}
+    glass["v"] = [glass["v"][i] for i in used]
+    glass["n"] = [glass["n"][i] for i in used]
+    glass["uv"] = [glass["uv"][i] for i in used]
+    glass["f"] = [(remap[a], remap[b], remap[c]) for a, b, c in keep_f]
+
+
 def facade_params(building: dict):
     style = building.get("heroStyle") or ""
     arch = building["archetype"]
@@ -852,12 +963,14 @@ def material_list(building: dict, slots: list[str]) -> list[str]:
     mapping = {
         "wall": wall,
         "trim": trim,
-        "glass": glass,
+        "glass": PBR["interiormap"],
+        "lobbyglass": PBR["lobbyglass"],
         "metal": PBR["aluminum"],
         "roof": PBR["roof"],
         "neon": PBR["neon"],
         "sign": PBR["sign"],
-        "interior": PBR["interior"],
+        "interior": PBR["marble"],
+        "marble": PBR["marble"],
     }
     return [mapping.get(slot, wall) for slot in slots]
 
@@ -888,6 +1001,11 @@ def append_interior_slot(yaml: str, building: dict) -> str:
         "Office": 6,
         "Warehouse": 7,
         "SupplyHub": 8,
+        "Casino": 9,
+        "Showroom": 10,
+        "Buffet": 11,
+        "WeddingChapel": 12,
+        "PawnShop": 13,
     }.get(building["interiorCategory"], 5)
     yaml += (
         f"--- !u!114 &{slot_id}\n"
@@ -905,7 +1023,7 @@ def append_interior_slot(yaml: str, building: dict) -> str:
         f"  category: {category}\n"
         f"  availableFootprint: {{x: {fw}, y: 3.6, z: {fd}}}\n"
         f"  seed: {building['seed']}\n"
-        "  registry: {fileID: 0}\n"
+        f"  registry: {{fileID: 11400000, guid: {REGISTRY_GUID}, type: 2}}\n"
         "  interiorParent: {fileID: 0}\n"
         "  snapOnLoad: 1\n"
     )
@@ -916,11 +1034,14 @@ def emit_building(building: dict) -> tuple[str, int, int, dict]:
     params = facade_params(building)
     lods = build_facade_lods(building, params, DOOR_W, DOOR_H)
     add_hero_detail(lods[0], building)
+    furnish_lobby(lods[0], building)
+    for lod in (0, 1, 2):
+        split_lobby_glass(lods[lod])
     # LOD2 stays a readable shell; add a simple impostor mass so distant towers keep their silhouette.
     lods[2].add_box("wall", 0, building["height"] * 0.5, 0, building["width"], building["height"], building["depth"], 4.0)
     mesh_info = {}
     folder = f"{SCENE_ROOT}/Meshes"
-    slots_order = ["wall", "trim", "glass", "metal", "roof", "neon", "sign", "interior"]
+    slots_order = ["wall", "trim", "glass", "lobbyglass", "metal", "roof", "neon", "sign", "interior", "marble"]
     for lod, mesh in lods.items():
         rel = f"{folder}/Bld_{building['id']}_LOD{lod}.obj"
         guid = mesh.write_obj(rel, slots_order)
@@ -1150,6 +1271,19 @@ def main() -> None:
             if covered:
                 continue
         sources.append(src)
+    home_zones = residential_landuse(osm, plane)
+    if home_zones:
+        zone_tree = STRtree(home_zones)
+        for src in sources:
+            if src.get("tags", {}).get("building") in ("apartments", "residential", "house"):
+                continue
+            if src["source"] != "ms" and (src.get("tags") or {}).get("building") not in (None, "", "yes"):
+                continue
+            centroid = src["poly"].centroid
+            for idx in zone_tree.query(centroid):
+                if home_zones[int(idx)].contains(centroid):
+                    src.setdefault("tags", {})["building"] = "residential"
+                    break
     roads = road_records(osm, plane, region)
     roads_geom = road_union(roads)
     fitted = []
@@ -1206,7 +1340,7 @@ def main() -> None:
         f"{SCENE_ROOT}/Prefabs",
         f"{SCENE_ROOT}/Meshes",
         "Assets/_Project/City/Data/vegas",
-        "Assets/_Project/City/Data/vegas/center_strip",
+        "Assets/_Project/City/Data/vegas/centerstrip",
     ):
         ensure_folder(folder)
 
@@ -1214,8 +1348,14 @@ def main() -> None:
     prefabs = {}
     tri_lod0 = tri_lod1 = tri_lod2 = 0
     for i, b in enumerate(buildings):
-        guid, go, tr, info = emit_building(b)
-        prefabs[b["id"]] = (guid, go, tr)
+        if b["archetype"] == "residential" and b["height"] <= 9.5 and b["width"] >= 8 and b["depth"] >= 8:
+            home = HOME_PREFABS[b["seed"] % len(HOME_PREFABS)]
+            b["homePrefab"] = home[0]
+            prefabs[b["id"]] = (home[1], home[2], home[3])
+            guid, go, tr, info = home[1], home[2], home[3], {0: {"tris": 258}, 1: {"tris": 138}, 2: {"tris": 24}}
+        else:
+            guid, go, tr, info = emit_building(b)
+            prefabs[b["id"]] = (guid, go, tr)
         tri_lod0 += info[0]["tris"]
         tri_lod1 += info[1]["tris"]
         tri_lod2 += info[2]["tris"]
