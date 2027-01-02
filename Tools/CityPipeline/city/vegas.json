@@ -1,0 +1,160 @@
+{
+  "id": "vegas",
+  "displayName": "Las Vegas Valley 1:1",
+  "south": 36.0,
+  "west": -115.38,
+  "north": 36.34,
+  "east": -115.02,
+  "originLat": 36.17005,
+  "originLon": -115.14155,
+  "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
+  "projection": "WGS84 local tangent plane, east = +X meters, north = +Z meters, up = +Y",
+  "units": "meters",
+  "cellSizeMeters": 128,
+  "regionSizeMeters": 512,
+  "doorWidth": 2.4,
+  "doorHeight": 2.8,
+  "sidewalkWidthDefault": 3.0,
+  "sidewalkHeight": 0.15,
+  "osmTileDegrees": 0.03,
+  "worldOffset": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "rings": [
+    {
+      "id": "ring00",
+      "index": 0,
+      "displayName": "Downtown / Fremont core",
+      "status": "generated",
+      "shape": "radius",
+      "radiusMeters": 768,
+      "south": 36.1626,
+      "west": -115.1508,
+      "north": 36.1775,
+      "east": -115.1323,
+      "helperHint": "Finish Ring 0 before expanding. Helpers may take one named street or one 128 m cell."
+    },
+    {
+      "id": "ring01",
+      "index": 1,
+      "displayName": "Surrounding Downtown, Arts District, Medical District",
+      "status": "generated",
+      "shape": "cell_grid",
+      "cellMinX": -14,
+      "cellMaxX": 13,
+      "cellMinZ": -14,
+      "cellMaxZ": 13,
+      "south": 36.1538,
+      "west": -115.1616,
+      "north": 36.1863,
+      "east": -115.1215,
+      "helperHint": "Ten 36-degree sectors by cell-center angle. Cells x,z in [-14, 13] minus Ring 0."
+    },
+    {
+      "id": "ring02",
+      "index": 2,
+      "displayName": "North Strip and Stratosphere / Sky-needle area",
+      "status": "planned",
+      "shape": "cell_grid",
+      "cellMinX": -24,
+      "cellMaxX": -10,
+      "cellMinZ": -37,
+      "cellMaxZ": -15,
+      "south": 36.128,
+      "west": -115.175,
+      "north": 36.1538,
+      "east": -115.155,
+      "helperHint": "Ten south-to-north cell bands. Skip cells already in rings 0-1."
+    },
+    {
+      "id": "ring03",
+      "index": 3,
+      "displayName": "Central Strip",
+      "status": "planned",
+      "shape": "bbox",
+      "south": 36.108,
+      "west": -115.182,
+      "north": 36.128,
+      "east": -115.155,
+      "helperHint": "Split by resort frontage along Las Vegas Blvd."
+    },
+    {
+      "id": "ring04",
+      "index": 4,
+      "displayName": "South Strip",
+      "status": "planned",
+      "shape": "bbox",
+      "south": 36.088,
+      "west": -115.185,
+      "north": 36.108,
+      "east": -115.158,
+      "helperHint": "Split by resort property, one helper per resort block."
+    },
+    {
+      "id": "ring05",
+      "index": 5,
+      "displayName": "Near valley: west Downtown, east Las Vegas, airport edge",
+      "status": "planned",
+      "shape": "bbox",
+      "south": 36.07,
+      "west": -115.22,
+      "north": 36.2,
+      "east": -115.1,
+      "helperHint": "Generate remaining cells inside this bbox that are not already in rings 0-4."
+    },
+    {
+      "id": "ring06",
+      "index": 6,
+      "displayName": "City of Las Vegas limits remainder",
+      "status": "planned",
+      "shape": "bbox",
+      "south": 36.12,
+      "west": -115.36,
+      "north": 36.33,
+      "east": -115.05,
+      "helperHint": "Residential rings. Houses stay solid facades."
+    },
+    {
+      "id": "ring07",
+      "index": 7,
+      "displayName": "North Las Vegas, Henderson, and valley edges",
+      "status": "planned",
+      "shape": "bbox",
+      "south": 36.0,
+      "west": -115.38,
+      "north": 36.34,
+      "east": -115.02,
+      "helperHint": "Fill remaining cells in the valley bbox."
+    }
+  ],
+  "fastTravel": {
+    "id": "downtown_taxi_stand",
+    "kind": "taxi",
+    "name": "Downtown Taxi Stand",
+    "lat": 36.1706,
+    "lon": -115.1435
+  },
+  "transitStop": {
+    "id": "downtown_transit_stop",
+    "kind": "monorail",
+    "name": "Downtown Transit Stop",
+    "lat": 36.1694,
+    "lon": -115.1402
+  },
+  "spawn": {
+    "id": "downtown_spawn",
+    "lat": 36.1702,
+    "lon": -115.1424
+  },
+  "notes": "True 1:1 Las Vegas. World origin is the geographic anchor. Reserved 4000 m district offsets are not used. Generate one ring or one cell at a time from this manifest.",
+  "crs": {
+    "geographic": "EPSG:4326",
+    "datum": "WGS84",
+    "local": "local tangent plane",
+    "unity": "+X east, +Z north, +Y up",
+    "units": "meters",
+    "metersPerUnit": 1
+  }
+}
