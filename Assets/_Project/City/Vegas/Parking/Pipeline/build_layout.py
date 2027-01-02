@@ -134,6 +134,8 @@ def classify(tags: dict) -> str:
     building = (tags.get("building") or "").lower()
     if parking == "underground":
         return "underground"
+    if parking in {"street_side", "lane", "on_street", "shoulder"}:
+        return "skip"
     if parking in {"multi-storey", "multi-story", "rooftop"} or building == "parking":
         return "garage"
     return "surface"
@@ -313,7 +315,7 @@ def build() -> dict:
 
     def consider_parking(oid, tags, poly, source):
         kind = classify(tags)
-        if kind == "underground":
+        if kind in {"underground", "skip"}:
             return
         cleared = poly
         if building_union and kind != "garage":
