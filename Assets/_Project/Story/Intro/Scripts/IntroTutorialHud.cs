@@ -44,10 +44,10 @@ namespace Gabagool.Story.Intro
             border.GetComponent<Image>().raycastTarget = false;
 
             _speaker = VegasUi.CreateText(_panel, "Speaker", IntroTutorialIds.MentorName, 22, VegasUi.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
-            StretchBand(_speaker.rectTransform, 18f, 16f, 200f, 32f, top: true);
+            StretchBand(_speaker.rectTransform, 18f, 16f, 200f, 32f, topAnchor: true);
 
             _progress = VegasUi.CreateText(_panel, "Progress", "", 16, VegasUi.Muted, TextAnchor.UpperRight);
-            StretchBand(_progress.rectTransform, 18f, 16f, 200f, 32f, top: true);
+            StretchBand(_progress.rectTransform, 18f, 16f, 200f, 32f, topAnchor: true);
 
             _body = VegasUi.CreateText(_panel, "Body", "", 20, VegasUi.Cream, TextAnchor.UpperLeft);
             var bodyRect = _body.rectTransform;

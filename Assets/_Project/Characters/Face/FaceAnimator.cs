@@ -80,7 +80,7 @@ namespace Gabagool.Characters
             _signal = GetComponent<FaceSpeakingSignal>();
             _walker = GetComponent<PedestrianWalker>();
             _audio = GetComponent<AudioSource>();
-            _frameOffset = Mathf.Abs(GetInstanceID()) % 4;
+            _frameOffset = Mathf.Abs(GetHashCode()) % 4;
             _blinkTimer = Random.Range(0.4f, 2.8f);
             FaceRuntimeBootstrap.Register(this);
         }

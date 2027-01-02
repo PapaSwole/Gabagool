@@ -17,7 +17,7 @@ public static class CityOverlapValidator
     {
         string report = Validate();
         EditorUtility.DisplayDialog("Gabagool building overlaps", report, "OK");
-        Debug.Log(report);
+        UnityEngine.Debug.Log(report);
     }
 
     public static string Validate()

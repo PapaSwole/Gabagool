@@ -264,7 +264,7 @@ namespace Gabagool.Art.Weathering
         {
             EnsureShader();
             if (_litWeathering == null) return null;
-            int id = source.GetInstanceID();
+            int id = source.GetHashCode();
             if (WeatheredBySource.TryGetValue(id, out Material cached) && cached != null)
                 return cached;
             Material copy = WeatheringLayer.MakeWeatheredCopy(source, _litWeathering);

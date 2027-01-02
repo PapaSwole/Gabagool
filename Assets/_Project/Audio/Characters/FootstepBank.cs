@@ -151,7 +151,7 @@ namespace Gabagool.Audio
                     archetype != null && archetype.appearance != null && archetype.appearance.shoes != null &&
                     archetype.appearance.shoes.Length > 0)
                 {
-                    int seed = look.Seed != 0 ? look.Seed : walker.GetInstanceID();
+                    int seed = look.Seed != 0 ? look.Seed : walker.GetHashCode();
                     hint = archetype.appearance.shoes[CharacterSeed.PickIndex(seed, 61, archetype.appearance.shoes.Length)];
                 }
             }

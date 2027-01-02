@@ -159,7 +159,7 @@ namespace Gabagool.Characters.Lod
             if (host == null || host.Appearance == null)
                 return;
 
-            int key = go.GetInstanceID();
+            int key = go.GetHashCode();
             if (!_controllers.TryGetValue(key, out CharacterLodController lod) || lod == null)
             {
                 lod = go.GetComponent<CharacterLodController>();

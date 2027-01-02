@@ -152,7 +152,7 @@ namespace Gabagool.Audio
 
             FootstepSurface surface = FootstepBank.DetectSurface(transform, groundProbeDistance);
             _stepIndex++;
-            int salt = _stepIndex * 17 + GetInstanceID();
+            int salt = _stepIndex * 17 + GetHashCode();
             AudioClip clip = FootstepBank.Pick(surface, _shoe, salt);
             float pitch = FootstepBank.PitchFor(_shoe, salt);
             float gain = FootstepBank.GainFor(surface, _shoe);
