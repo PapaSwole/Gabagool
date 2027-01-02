@@ -159,7 +159,7 @@ def default_meta(path: Path) -> None:
 
 def profile_yaml(name: str, tune: dict) -> str:
     r, g, b = tune["filt"]
-    bloom_threshold = 0.82 if name in ("Nightclub", "Bar") else 0.95
+    bloom_threshold = 0.72 if name == "Casino" else 0.82 if name in ("Nightclub", "Bar", "Showroom") else 0.95
     return f"""%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000

@@ -65,3 +65,12 @@ Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-r
 ## Lighting / QA (Fabio-LA-int-8)
 
 Lighting profiles, probe rigs, and the QA validator reuse the project's existing URP Volume scripts, casino slot materials, and interior art. No new third-party packs were added. Vegas category presets cover Casino, Showroom, Buffet, WeddingChapel, and PawnShop.
+
+Blender preview renders in `Docs/Renders/` use the existing CC0 maps already credited above:
+
+| Map | Source | Use in previews |
+| --- | --- | --- |
+| `painted_plaster_wall`, `clay_plaster`, `brick_wall_001`, `terracotta_floor_tiles`, `brushed_concrete` | Poly Haven, CC0 | walls and floors |
+| `Plaster001`, `Plaster007`, `Concrete034`, `Metal009` | ambientCG, CC0 | wood/marble stand-ins, carpet, metal trim |
+
+No ripped, paid, or Google 3D Tiles assets were used.

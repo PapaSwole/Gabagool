@@ -838,6 +838,27 @@ def validate_lighting_assets(report: Report) -> None:
     report.check(settings.exists(), "baked lighting settings asset")
     catalog = lighting / "Presets" / "LAInteriorLightingCatalog.asset"
     report.check(catalog.exists(), "lighting catalog")
+    casino_profile = lighting / "Profiles" / "LA_Interior_Casino.asset"
+    if casino_profile.exists():
+        casino_text = casino_profile.read_text(encoding="utf-8", errors="replace")
+        report.check("m_Value: 0.72" in casino_text, "casino profile bloom threshold is emissive-friendly")
+    renders = LA_ROOT / "Docs" / "Renders"
+    for name in (
+        "Bank",
+        "SyndicateBackroom",
+        "Bar",
+        "Restaurant",
+        "Retail",
+        "Casino",
+        "Showroom",
+        "Buffet",
+        "WeddingChapel",
+        "PawnShop",
+    ):
+        path = renders / f"LV_Preview_{name}.jpg"
+        report.check(path.exists(), f"Blender preview {name}")
+        if path.exists():
+            report.check(path.stat().st_size < 400_000, f"Blender preview {name} under 400 KB")
 
 
 def run_self_test(report: Report) -> None:
