@@ -1,0 +1,40 @@
+name: City validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-city:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependencies
+        run: python3 -m pip install shapely
+      - name: Overlap audit
+        run: python3 Tools/CityPipeline/vegas/audit_overlap.py
+      - name: Roads through buildings
+        run: python3 Tools/CityPipeline/vegas/validate_road_buildings.py
+      - name: Spawn plaza
+        run: python3 Tools/CityPipeline/vegas/validate_spawn.py
+      - name: Ring validators
+        run: |
+          python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring00
+          python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01
+          python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring02
+      - name: Ring fragments
+        run: |
+          for frag in Assets/_Project/City/Data/ring01/s*_layout.json; do
+            python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01 --layout "$frag" --fragment
+          done
+          for frag in Assets/_Project/City/Data/ring02/*_layout.json; do
+            python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring02 --layout "$frag" --fragment
+          done
+      - name: Road seams
+        run: python3 Tools/CityPipeline/vegas/audit_roads.py --scenes

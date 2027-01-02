@@ -499,6 +499,17 @@ def main() -> int:
     print(text)
     if args.json_out:
         Path(args.json_out).write_text(text + "\n")
+    if args.scenes:
+        totals = (report.get("scenes") or {}).get("totals") or {}
+        bad = (
+            totals.get("overlappingRoadPairs", 0)
+            or totals.get("coplanarOverlaps", 0)
+            or totals.get("piecesOutsideCell", 0)
+            or totals.get("edgeGaps", 0)
+            or totals.get("widthMismatches", 0)
+            or totals.get("heightMismatches", 0)
+        )
+        return 1 if bad else 0
     return 0
 
 

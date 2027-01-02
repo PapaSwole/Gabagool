@@ -34,8 +34,10 @@ MAT_SIDEWALK = "834cc327ff0a698e71c7d0bfd9a27236"
 MAT_LANE = "d6bb474300a122f11851d6c7c7494da0"
 MAT_CURB = "7ee495872d5135011d5f842283f44372"
 
+# Sidewalk_ and Curb_ stay in the scene. Fabio-bot-18 (#56) rebuilds those
+# boxes at runtime from transform scale, and its offline validator counts them.
 ROAD_NAME_RE = re.compile(
-    r"^(Street_|Street_Area_|Sidewalk_|Curb_|Lane_|Junction_|Crosswalk_)"
+    r"^(Street_|Street_Area_|Lane_|Junction_|Crosswalk_)"
 )
 RING_CAPS = {"ring00": "Vegas_R00", "ring01": "Vegas_R01", "ring02": "Vegas_R02"}
 
@@ -269,8 +271,6 @@ def emit_cell(network, ring: str, cell: tuple[int, int]) -> bool:
     meshes = {}
     specs = (
         ("road", geom["roads"], ROAD_Y, f"Street_{cx}_{cz}"),
-        ("sidewalk", geom["sidewalks"], WALK_Y, f"Sidewalk_{cx}_{cz}"),
-        ("curb", geom["curbs"], CURB_Y, f"Curb_{cx}_{cz}"),
         ("lane", geom["lanes"], MARK_Y, f"Lane_{cx}_{cz}"),
         ("crosswalk", geom["crosswalks"], MARK_Y, f"Crosswalk_{cx}_{cz}"),
     )
