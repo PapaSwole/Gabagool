@@ -11,6 +11,7 @@ using Gabagool.Networking;
 using Gabagool.Player;
 using Gabagool.Save;
 using Gabagool.UI;
+using Gabagool.Writing;
 using Gabagool.World;
 
 namespace Gabagool.Phone
@@ -285,7 +286,8 @@ namespace Gabagool.Phone
                 int col = i % 3;
                 int row = i / 3;
                 PhoneAppId id = ids[i];
-                var btn = CreateButton(parent, "App_" + names[i], names[i], () => ShowApp(id), colors[i]);
+                string displayName = TextDB.Get(AppTextKey(id), names[i]);
+                var btn = CreateButton(parent, "App_" + names[i], displayName, () => ShowApp(id), colors[i]);
                 var rect = btn.GetComponent<RectTransform>();
                 rect.anchorMin = new Vector2(0f, 1f);
                 rect.anchorMax = new Vector2(0f, 1f);
@@ -304,7 +306,7 @@ namespace Gabagool.Phone
 
         private void BuildAppChrome(RectTransform parent)
         {
-            var back = CreateButton(parent, "Back", "Back", () => ShowApp(PhoneAppId.Home), Card);
+            var back = CreateButton(parent, "Back", TextDB.Get("common_back", "Back"), () => ShowApp(PhoneAppId.Home), Card);
             var backRect = back.GetComponent<RectTransform>();
             backRect.anchorMin = new Vector2(0f, 1f);
             backRect.anchorMax = new Vector2(0f, 1f);
@@ -335,7 +337,7 @@ namespace Gabagool.Phone
             var mapBg = CreateImage(_mapRoot, "MapBg", PhoneSprites.Round16, new Color(0.12f, 0.16f, 0.14f, 1f));
             Stretch(mapBg.rectTransform, 0f, 24f);
             mapBg.rectTransform.offsetMax = new Vector2(0f, 0f);
-            var mapHint = CreateLabel(_mapRoot, "MapHint", "Players, businesses, spawns, taxi markers", 13, Muted, TextAnchor.LowerCenter);
+            var mapHint = CreateLabel(_mapRoot, "MapHint", TextDB.Get("map_hint", "Players, businesses, spawns, taxi markers"), 12, Muted, TextAnchor.LowerCenter);
             var hintRect = mapHint.rectTransform;
             hintRect.anchorMin = new Vector2(0f, 0f);
             hintRect.anchorMax = new Vector2(1f, 0f);
@@ -356,54 +358,54 @@ namespace Gabagool.Phone
         {
             GameSettings.EnsureLoaded();
             float y = -4f;
-            _qualityLabel = AddSettingsLabel(parent, "Graphics", ref y);
-            AddQualityButton(parent, "Potato", CityQualityTier.Potato, ref y);
-            AddQualityButton(parent, "Low", CityQualityTier.Low, ref y);
-            AddQualityButton(parent, "Medium", CityQualityTier.Medium, ref y);
-            AddQualityButton(parent, "High", CityQualityTier.High, ref y);
+            _qualityLabel = AddSettingsLabel(parent, "Graphics", ref y, "settings_graphics");
+            AddQualityButton(parent, "Potato", CityQualityTier.Potato, ref y, "settings_value_potato");
+            AddQualityButton(parent, "Low", CityQualityTier.Low, ref y, "value_low");
+            AddQualityButton(parent, "Medium", CityQualityTier.Medium, ref y, "value_medium");
+            AddQualityButton(parent, "High", CityQualityTier.High, ref y, "value_high");
 
-            AddSettingsLabel(parent, "Master volume", ref y);
+            AddSettingsLabel(parent, "Master volume", ref y, "audio_master_volume");
             _masterSlider = AddSlider(parent, GameSettings.MasterVolume, v =>
             {
                 GameSettings.SetMasterVolume(v);
                 PlayerPrefs.SetFloat(AudioVolumeKeys.Master, v);
             }, ref y);
 
-            AddSettingsLabel(parent, "Music volume", ref y);
+            AddSettingsLabel(parent, "Music volume", ref y, "audio_music_volume");
             _musicSlider = AddSlider(parent, GameSettings.MusicVolume, v =>
             {
                 GameSettings.SetMusicVolume(v);
                 PlayerPrefs.SetFloat(AudioVolumeKeys.Music, v);
             }, ref y);
 
-            AddSettingsLabel(parent, "SFX volume", ref y);
+            AddSettingsLabel(parent, "SFX volume", ref y, "audio_sfx_volume");
             _sfxSlider = AddSlider(parent, GameSettings.SfxVolume, v =>
             {
                 GameSettings.SetSfxVolume(v);
                 PlayerPrefs.SetFloat(AudioVolumeKeys.Sfx, v);
             }, ref y);
 
-            var glance = CreateButton(parent, "GlanceToggle", "Toggle glance strip", () =>
+            var glance = CreateButton(parent, "GlanceToggle", TextDB.Get("settings_toggle_glance", "Toggle glance strip"), () =>
             {
                 PhoneHudGate.ShowGlanceStrip = !PhoneHudGate.ShowGlanceStrip;
             }, Card);
             PlaceTop(glance.GetComponent<RectTransform>(), ref y, 34f);
 
-            var save = CreateButton(parent, "Save", "Save (host, F5)", () =>
+            var save = CreateButton(parent, "Save", TextDB.Get("settings_save_host", "Save (host, F5)"), () =>
             {
                 if (SaveManager.Instance != null)
                     SaveManager.Instance.SaveQuicksave();
             }, new Color(0.20f, 0.46f, 0.32f));
             PlaceTop(save.GetComponent<RectTransform>(), ref y, 34f);
 
-            var load = CreateButton(parent, "Load", "Load latest (host, F9)", () =>
+            var load = CreateButton(parent, "Load", TextDB.Get("settings_load_host", "Load latest (host, F9)"), () =>
             {
                 if (SaveManager.Instance != null)
                     SaveManager.Instance.LoadMostRecent();
             }, new Color(0.28f, 0.34f, 0.52f));
             PlaceTop(load.GetComponent<RectTransform>(), ref y, 34f);
 
-            var disconnect = CreateButton(parent, "Disconnect", "Disconnect", () =>
+            var disconnect = CreateButton(parent, "Disconnect", TextDB.Get("settings_disconnect", "Disconnect"), () =>
             {
                 var net = GabagoolNetworkController.Instance;
                 if (net == null)
@@ -415,16 +417,16 @@ namespace Gabagool.Phone
             PlaceTop(disconnect.GetComponent<RectTransform>(), ref y, 34f);
         }
 
-        private Text AddSettingsLabel(RectTransform parent, string text, ref float y)
+        private Text AddSettingsLabel(RectTransform parent, string text, ref float y, string key = null)
         {
-            var label = CreateLabel(parent, text, text, 14, Muted, TextAnchor.MiddleLeft);
+            var label = CreateLabel(parent, text, TextDB.Get(key, text), 14, Muted, TextAnchor.MiddleLeft);
             PlaceTop(label.rectTransform, ref y, 22f);
             return label;
         }
 
-        private void AddQualityButton(RectTransform parent, string name, CityQualityTier tier, ref float y)
+        private void AddQualityButton(RectTransform parent, string name, CityQualityTier tier, ref float y, string key = null)
         {
-            var btn = CreateButton(parent, "Q_" + name, name, () => CityQualityPresets.Apply(tier), Card);
+            var btn = CreateButton(parent, "Q_" + name, TextDB.Get(key, name), () => CityQualityPresets.Apply(tier), Card);
             PlaceTop(btn.GetComponent<RectTransform>(), ref y, 30f);
         }
 
@@ -486,7 +488,8 @@ namespace Gabagool.Phone
         private void RefreshApp(PhoneFeed feed)
         {
             if (_qualityLabel != null)
-                _qualityLabel.text = "Graphics  ·  " + CityQualityPresets.Current;
+                _qualityLabel.text = TextDB.Get("settings_graphics", "Graphics") + "  ·  " +
+                    QualityText(CityQualityPresets.Current.ToString());
 
             switch (_app)
             {
@@ -522,14 +525,15 @@ namespace Gabagool.Phone
 
             var sb = new StringBuilder();
             sb.AppendLine(companyId >= 0 ? GameConfig.GetCompanyName(companyId) : "Spawning...");
-            sb.AppendLine("Balance  $" + cash.ToString("N0"));
-            sb.AppendLine("Owned businesses  " + owned);
-            sb.AppendLine("Income  +$" + income.ToString("N0") + " / " + GameConfig.IncomeTickIntervalSeconds.ToString("0") + "s");
+            sb.AppendLine(TextDB.Format("bank_balance_value", "Balance  ${amount}", "amount", cash.ToString("N0")));
+            sb.AppendLine(TextDB.Format("businesses_owned_count", "Owned businesses  {count}", "count", owned.ToString()));
+            sb.AppendLine(TextDB.Format("businesses_income_tick", "Income  +${amount} / {seconds}s",
+                    "amount", income.ToString("N0"), "seconds", GameConfig.IncomeTickIntervalSeconds.ToString("0")));
             sb.AppendLine();
-            sb.AppendLine("Recent activity");
+            sb.AppendLine(TextDB.Get("bank_recent_activity", "Recent activity"));
             if (feed == null || feed.Ledger.Count == 0)
             {
-                sb.AppendLine("No transactions yet.");
+                sb.AppendLine(TextDB.Get("bank_empty", "No transactions yet."));
             }
             else
             {
@@ -553,11 +557,11 @@ namespace Gabagool.Phone
             var businesses = BusinessProperty.All;
             if (businesses.Count == 0)
             {
-                sb.AppendLine("No businesses spawned yet.");
+                sb.AppendLine(TextDB.Get("businesses_none_spawned", "No businesses spawned yet."));
                 return sb.ToString();
             }
 
-            sb.AppendLine("Walk up and press E to buy.");
+            sb.AppendLine(TextDB.Get("businesses_buy_hint", "Walk up and press E to buy."));
             sb.AppendLine("Hire / upgrade hooks will land here later.");
             sb.AppendLine();
             for (int i = 0; i < businesses.Count; i++)
@@ -566,8 +570,10 @@ namespace Gabagool.Phone
                 if (b == null)
                     continue;
                 int owner = b.OwnerCompanyId.Value;
-                string ownerLabel = owner < 0 ? "For sale  $" + b.purchasePrice.ToString("N0") :
-                    (owner == companyId ? "Owned by you" : GameConfig.GetCompanyName(owner));
+                string ownerLabel = owner < 0
+                    ? TextDB.Format("businesses_for_sale", "For sale  ${amount}", "amount", b.purchasePrice.ToString("N0")) :
+                    (owner == companyId ? TextDB.Get("businesses_owned_by_you", "Owned by you") :
+                    TextDB.Format("businesses_owned_by_other", "{name}", "name", GameConfig.GetCompanyName(owner)));
                 sb.AppendLine(b.businessName);
                 sb.AppendLine("  " + ownerLabel + "   +$" + b.incomePerTick.ToString("N0") + " / tick");
             }
@@ -805,14 +811,38 @@ namespace Gabagool.Phone
         {
             switch (app)
             {
-                case PhoneAppId.Wallet: return "Wallet";
-                case PhoneAppId.Businesses: return "Businesses";
-                case PhoneAppId.Map: return "Map";
+                case PhoneAppId.Wallet: return TextDB.Get("bank_title", "Wallet");
+                case PhoneAppId.Businesses: return TextDB.Get("pause_businesses", "Businesses");
+                case PhoneAppId.Map: return TextDB.Get("pause_map", "Map");
                 case PhoneAppId.Clock: return "Clock";
                 case PhoneAppId.Players: return "Players";
                 case PhoneAppId.Messages: return "Messages";
-                case PhoneAppId.Settings: return "Settings";
+                case PhoneAppId.Settings: return TextDB.Get("settings_title", "Settings");
                 default: return "Home";
+            }
+        }
+
+        private static string AppTextKey(PhoneAppId id)
+        {
+            switch (id)
+            {
+                case PhoneAppId.Wallet: return "bank_title";
+                case PhoneAppId.Businesses: return "pause_businesses";
+                case PhoneAppId.Map: return "pause_map";
+                case PhoneAppId.Settings: return "settings_title";
+                default: return null;
+            }
+        }
+
+        private static string QualityText(string quality)
+        {
+            switch (quality)
+            {
+                case "Potato": return TextDB.Get("settings_value_potato", quality);
+                case "Low": return TextDB.Get("value_low", quality);
+                case "Medium": return TextDB.Get("value_medium", quality);
+                case "High": return TextDB.Get("value_high", quality);
+                default: return quality;
             }
         }
 

@@ -20,6 +20,7 @@ namespace Gabagool.Phone
         public int Delta;
         public int Balance;
         public string Label;
+        public bool HasDescription;
     }
 
     /// <summary>
@@ -44,8 +45,63 @@ namespace Gabagool.Phone
         public IReadOnlyList<PhoneLedgerEntry> Ledger => _ledger;
         public int NoticeSerial => _noticeSerial;
 
+        private static PhoneFeed _active;
+        private struct TransactionDescription
+        {
+            public int Company;
+            public int Delta;
+            public string Text;
+            public float Time;
+        }
+        private readonly List<TransactionDescription> _descriptions = new List<TransactionDescription>();
+
+        /// <summary>
+        /// Labels a cash change before or shortly after it appears in the phone ledger.
+        /// Delta is negative for expenses. Unmatched changes keep their generic label.
+        /// </summary>
+        public static void DescribeTransaction(int company, int delta, string description)
+        {
+            if (_active != null) _active.SetTransactionDescription(company, delta, description);
+        }
+
+        public void SetTransactionDescription(int company, int delta, string description)
+        {
+            PlayerController local = PlayerController.LocalPlayer;
+            if (local == null || local.CompanyId.Value != company || delta == 0 ||
+                string.IsNullOrWhiteSpace(description)) return;
+
+            PruneDescriptions();
+            for (int i = 0; i < _ledger.Count; i++)
+            {
+                PhoneLedgerEntry entry = _ledger[i];
+                if (Time.unscaledTime - entry.Time > 3f) break;
+                if (!entry.HasDescription && entry.Delta == delta)
+                {
+                    entry.Label = description;
+                    entry.HasDescription = true;
+                    _ledger[i] = entry;
+                    return;
+                }
+            }
+            if (_descriptions.Count >= MaxLedger) _descriptions.RemoveAt(0);
+            _descriptions.Add(new TransactionDescription
+            {
+                Company = company, Delta = delta, Text = description, Time = Time.unscaledTime
+            });
+        }
+
+        private void PruneDescriptions()
+        {
+            for (int i = _descriptions.Count - 1; i >= 0; i--)
+                if (Time.unscaledTime - _descriptions[i].Time > 3f) _descriptions.RemoveAt(i);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetActiveFeed() { _active = null; }
+
         public void Tick()
         {
+            _active = this;
             TrackCash();
             TrackSave();
             TrackBuyFeedback();
@@ -95,13 +151,27 @@ namespace Gabagool.Phone
                 return;
 
             int delta = cash - previous;
-            string label = delta > 0 ? "Income" : "Expense";
+            string label = delta > 0
+                ? Gabagool.Writing.TextDB.Get("bank_tx_generic_income", "Income")
+                : Gabagool.Writing.TextDB.Get("bank_tx_generic_expense", "Expense");
+            bool described = false;
+            PruneDescriptions();
+            for (int i = 0; i < _descriptions.Count; i++)
+            {
+                TransactionDescription d = _descriptions[i];
+                if (d.Company != companyId || d.Delta != delta) continue;
+                label = d.Text;
+                described = true;
+                _descriptions.RemoveAt(i);
+                break;
+            }
             _ledger.Insert(0, new PhoneLedgerEntry
             {
                 Time = Time.unscaledTime,
                 Delta = delta,
                 Balance = cash,
-                Label = label
+                Label = label,
+                HasDescription = described
             });
             if (_ledger.Count > MaxLedger)
                 _ledger.RemoveAt(_ledger.Count - 1);
