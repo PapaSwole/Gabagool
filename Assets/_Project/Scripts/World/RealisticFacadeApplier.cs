@@ -23,7 +23,7 @@ namespace Gabagool.Art
         const string LibraryResource = "RealisticFacadeLibrary";
         static RealisticFacadeLibrary _lib;
         static bool _hooked;
-        static readonly HashSet<int> _doneScenes = new HashSet<int>();
+        static readonly HashSet<string> _doneScenes = new HashSet<string>();
 
         public static int BuildingsTouched { get; private set; }
         public static int RenderersTouched { get; private set; }
@@ -37,6 +37,7 @@ namespace Gabagool.Art
             }
             if (_hooked) return;
             SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
             _hooked = true;
         }
 
@@ -50,6 +51,12 @@ namespace Gabagool.Art
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             ApplyToScene(scene);
+        }
+
+        static void OnSceneUnloaded(Scene scene)
+        {
+            if (scene.IsValid())
+                _doneScenes.Remove(scene.name);
         }
 
         public static bool IsVegasScene(Scene scene)
@@ -70,8 +77,13 @@ namespace Gabagool.Art
         public static void ApplyToScene(Scene scene)
         {
             if (!Enabled || !scene.isLoaded || !IsVegasScene(scene)) return;
+            if (!_doneScenes.Add(scene.name)) return;
             var lib = LoadLibrary();
-            if (lib == null) return;
+            if (lib == null)
+            {
+                _doneScenes.Remove(scene.name);
+                return;
+            }
 
             foreach (var root in scene.GetRootGameObjects())
             {

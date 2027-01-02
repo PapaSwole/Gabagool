@@ -87,20 +87,29 @@ public class CityStartLoader : MonoBehaviour
         }
 
         yield return LoadIfNeeded("Vegas_R00_District");
+        Gabagool.City.CityPerformanceBootstrap.TryInstall();
         // CityCellStreamer owns nearby cell loads. Do not pull every Ring 0 cell,
         // and never enable held Fremont cells on the same downtown ground.
+        float wait = Time.realtimeSinceStartup + 2f;
         Gabagool.City.CityCellStreamer streamer = Gabagool.City.CityCellStreamer.Instance;
+        while (streamer == null && Time.realtimeSinceStartup < wait)
+        {
+            Gabagool.City.CityPerformanceBootstrap.TryInstall();
+            streamer = Gabagool.City.CityCellStreamer.Instance;
+            yield return null;
+        }
+
         if (streamer != null)
         {
             streamer.includeFremont = false;
             streamer.includeVegas = true;
+            if (Gabagool.City.CityStreamingFlags.NoStreaming)
+                streamer.SetStreamingEnabled(false);
         }
-        else
+        else if (Gabagool.City.CityStreamingFlags.NoStreaming)
         {
             foreach (string cell in config.ring0Cells ?? new string[0])
-            {
                 yield return LoadIfNeeded(cell);
-            }
         }
 
         PlaceBootstrapCamera();

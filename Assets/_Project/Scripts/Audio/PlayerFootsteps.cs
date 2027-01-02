@@ -124,6 +124,7 @@ namespace Gabagool.Audio
 
         private void PlayLocalOr3D(SoundId id)
         {
+            if (id == SoundId.FootstepConcrete && GameSoundManager.Active) return;
             AudioManager audio = AudioManager.EnsureExists();
             bool local = IsLocalOwner();
             if (local)

@@ -136,6 +136,11 @@ namespace Gabagool.Core
             EnsureLoaded();
             int width = ResolutionWidth > 0 ? ResolutionWidth : Screen.width;
             int height = ResolutionHeight > 0 ? ResolutionHeight : Screen.height;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-audiocheck") >= 0)
+            {
+                Screen.SetResolution(640, 360, UnityEngine.FullScreenMode.Windowed);
+                return;
+            }
             Screen.SetResolution(width, height, FullScreenMode);
         }
 

@@ -1,0 +1,83 @@
+# Kota diffs — LA interior ownership and city load
+
+Do **not** apply these from the interiors squad. Kota owns `Assets/_Project/Scripts/`. This file is the requested hook list.
+
+Interact key remains **E**. Do not bind F7 or F9. Do not call `GetInstanceID()`; use `GetEntityId()` or `GetHashCode()`.
+
+## 1. City bootstrap — share the registry
+
+`LAStorefrontInteriorSlot` loads `Resources.Load<LAInteriorRegistry>("LAInteriorRegistry")` from `Assets/_Project/Interiors/LA/Core/Resources/`. If a player build strips unused Resources, assign the Core asset once:
+
+```csharp
+// Suggested home: city play bootstrap owned by Kota / Ricky, not Scripts from this PR.
+using Gabagool.Interiors.LA;
+
+void BindLaInteriorRegistry(LAInteriorRegistry registry)
+{
+    LAInteriorRegistry.Active = registry;
+    LAStorefrontInteriorSlot[] slots = FindObjectsByType<LAStorefrontInteriorSlot>(FindObjectsSortMode.None);
+    for (int i = 0; i < slots.Length; i++)
+    {
+        if (slots[i].registry == null)
+            slots[i].registry = registry;
+    }
+}
+```
+
+Keep interiors as `Object.Instantiate` prefabs. Do not add Addressables or additive interior scenes.
+
+## 2. Lease / purchase on E
+
+`LAInteriorOwnershipHook` is data + events only:
+
+- `businessId`, `category`, `leasePerDay`, `purchasePrice`
+- `leasable = true`, `purchasable = true`
+- `NotifyLeased(tenantCompanyId, landlordCompanyId)` fires `OnLeased`
+- `NotifyPurchased(ownerCompanyId)` fires `OnPurchased`
+
+Suggested wiring next to `BusinessInteractor` (E already buys `BusinessProperty`):
+
+```csharp
+// Pseudocode for Kota. Lives under Assets/_Project/Scripts/Economy/.
+LAInteriorOwnershipHook hook = focusedInteriorHook; // ray or overlap, range = GameConfig.BusinessInteractRange
+if (hook != null && Keyboard.current.eKey.wasPressedThisFrame)
+{
+    // Show lease vs buy using hook.leasePerDay / hook.purchasePrice.
+    // On lease confirm:
+    hook.NotifyLeased(companyId, landlordCompanyId);
+    // Debit deposit + start daily rent = hook.leasePerDay.
+    // On buy confirm:
+    hook.NotifyPurchased(companyId);
+    // Debit hook.purchasePrice, set deed owner, rent = 0.
+}
+```
+
+Map markers: Bank kits use `$`, Syndicate backrooms use `!`.
+
+Default prices (also stored on each kit and hook):
+
+| Kit | Lease / day | Purchase |
+| --- | --- | --- |
+| Bank S / M / L | 420 / 780 / 1400 | 28000 / 62000 / 125000 |
+| Syndicate S / M / L | 260 / 510 / 940 | 18000 / 41000 / 88000 |
+
+Banks should feed First LA Bank loan eligibility (3-day profit + deed collateral). Syndicate backrooms should feed hard-loan / vig flow. Neither loop is implemented in this interiors PR.
+
+## 3. BusinessProperty bridge
+
+If a snapped interior sits inside an existing `BusinessProperty` volume, copy `hook.purchasePrice` into `BusinessProperty.purchasePrice` and use `hook.businessId` as the stable save key. Tenant vs landlord split stays on the economy side.
+
+## 4. NPC doors
+
+NavMesh bake should treat kit floors as walkable and leave the 2.4 × 2.8 openings unblocked. Door sockets are the query points for enter/exit links. Hidden syndicate doors stay closed to ambient shoppers; only players / syndicate NPCs path through `DoorSocket_Hidden`.
+
+## 5. Fabio-LA-int-3 Vegas restaurant + retail
+
+Restaurant and retail kit roots carry `LAInteriorOwnershipHook` with `category` `Restaurant` or `Retail`, `mapMarkers = ["B"]`, and default prices:
+
+| Kit | Lease / day | Purchase |
+| --- | --- | --- |
+| Restaurant S / M / L | 160 / 310 / 540 | 72000 / 155000 / 310000 |
+| Retail S / M / L | 140 / 280 / 490 | 64000 / 138000 / 275000 |
+
+Wire E-interact lease/buy through `NotifyLeased` / `NotifyPurchased` the same way as section 2. Persist `businessId` (kit prefab name, e.g. `LA_Restaurant_Diner_S_A`). Restaurant kits expose `DoorSocket_Back` as the kitchen door; retail kits expose `DoorSocket_Back` as the stockroom door. Do not bind F7 or F9.

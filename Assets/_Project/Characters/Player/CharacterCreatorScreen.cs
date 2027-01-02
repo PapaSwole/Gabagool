@@ -62,7 +62,7 @@ namespace Gabagool.Characters
             PollNetworkStart();
 
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.f9Key.wasPressedThisFrame)
+            if (kb != null && kb.f7Key.wasPressedThisFrame)
             {
                 if (_open) Close(save: false);
                 else Open();
@@ -220,7 +220,7 @@ namespace Gabagool.Characters
             Button done = VegasUi.CreateButton(panel, "Done", "Enter the city", () => Close(save: true), VegasUi.GoldDim);
             PlaceButton(done, new Vector2(0.62f, 0.05f), new Vector2(0.80f, 0.13f));
 
-            Button later = VegasUi.CreateButton(panel, "Later", "F9 to reopen", () => Close(save: true));
+            Button later = VegasUi.CreateButton(panel, "Later", "F7 to reopen", () => Close(save: true));
             PlaceButton(later, new Vector2(0.82f, 0.05f), new Vector2(0.96f, 0.13f));
         }
 
@@ -286,7 +286,7 @@ namespace Gabagool.Characters
                 int company = 0;
                 if (PlayerController.LocalPlayer != null && PlayerController.LocalPlayer.IsSpawned)
                     company = PlayerController.LocalPlayer.CompanyId.Value;
-                _summary.text = "Company color stays as an accent.\nDrag to rotate. F9 reopens this screen.";
+                _summary.text = "Company color stays as an accent.\nDrag to rotate. F7 reopens this screen.";
                 _ = company;
             }
         }

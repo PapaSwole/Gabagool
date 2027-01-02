@@ -70,6 +70,12 @@ namespace Gabagool.Economy
             base.OnNetworkDespawn();
         }
 
+        [Rpc(SendTo.Everyone)]
+        private void PurchaseSoundRpc(int buyerCompanyId)
+        {
+            Gabagool.Audio.GameSoundManager.NotifyPurchase(buyerCompanyId);
+        }
+
         private void OnOwnerChanged(int previousValue, int newValue)
         {
             ApplyOwnerVisual(newValue);
@@ -181,6 +187,7 @@ namespace Gabagool.Economy
             }
 
             OwnerCompanyId.Value = buyerCompanyId;
+            PurchaseSoundRpc(buyerCompanyId);
             int remainingCash = economy.GetCash(buyerCompanyId);
             Debug.Log($"[Gabagool][Economy] BusinessPurchased businessIndex={businessIndex} name=\"{businessName}\" companyId={buyerCompanyId} clientId={senderClientId} price={purchasePrice} incomePerTick={incomePerTick} remainingCash={remainingCash}");
             NotifyPurchaseResultRpc(true, $"Purchased {businessName}! (+${incomePerTick}/5s)", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
