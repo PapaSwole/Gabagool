@@ -297,7 +297,7 @@ namespace Gabagool.Characters
             if (_host == null)
                 _host = GetComponent<CharacterVisualHost>();
 
-            GameObject visual = _host != null ? _host.VisualRoot : null;
+            GameObject visual = ResolveVisual();
             if (visual == null)
             {
                 if (_bound)
@@ -323,6 +323,19 @@ namespace Gabagool.Characters
             _renderers = visual.GetComponentsInChildren<Renderer>(true);
             _bound = _head != null;
             CacheSpeakingHooks();
+        }
+
+        private GameObject ResolveVisual()
+        {
+            if (_host != null && _host.VisualRoot != null)
+                return _host.VisualRoot;
+
+            CharacterLocomotionAnimator locomotion = GetComponentInChildren<CharacterLocomotionAnimator>();
+            if (locomotion != null)
+                return locomotion.gameObject;
+
+            Transform named = FaceMeshUtil.FindNamed(transform, "CharacterVisual");
+            return named != null ? named.gameObject : null;
         }
 
         private void RestoreAll()
