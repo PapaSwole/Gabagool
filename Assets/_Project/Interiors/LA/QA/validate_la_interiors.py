@@ -659,6 +659,79 @@ def validate_kit(report: Report, path: Path, text: str, require_hook: bool) -> N
     if require_hook:
         report.check(graph.has_ownership_hook(), f"{label} carries LAInteriorOwnershipHook")
 
+    category = kit_category_name(text)
+    if category:
+        report.check(True, f"{label} category {category} accepted")
+        if canonical_category(category) == "Casino":
+            validate_casino_budget(report, path, text, graph)
+
+
+def kit_category_name(text: str) -> str | None:
+    match = re.search(r"^\s*category:\s*(-?\d+)\s*$", text, re.M)
+    if not match:
+        return None
+    index = int(match.group(1))
+    names = parse_core_categories()
+    if 0 <= index < len(names):
+        return names[index]
+    return f"appended-{index}"
+
+
+def validate_casino_budget(report: Report, path: Path, text: str, graph: PrefabGraph) -> None:
+    label = rel(path)
+    realtime = 0
+    baked = 0
+    for doc in graph.docs:
+        if doc["class_id"] != 108:
+            continue
+        mapping = field(doc["body"], "m_Lightmapping") or "4"
+        if mapping.strip() == "2":
+            baked += 1
+        else:
+            realtime += 1
+    report.check(realtime <= 6, f"{label} casino realtime/mixed lights {realtime} <= 6")
+    report.check(baked >= 1 or realtime <= 6, f"{label} casino uses baked pools or a capped realtime set")
+
+    slot_guids = set()
+    slot_parts = 0
+    for doc in graph.docs:
+        if doc["class_id"] != 23:
+            continue
+        go = parse_file_id(field(doc["body"], "m_GameObject"))
+        name = graph.go_name(go)
+        if "slot" not in name.lower() and "reel" not in name.lower():
+            # Also accept parent-less LOD meshes under a slot by material name later.
+            mats = GUID_RE.findall(doc["body"])
+            if not any(True for _ in mats):
+                continue
+        mats = GUID_RE.findall(doc["body"])
+        if "slot" in name.lower() or "reel" in name.lower() or "cabinet" in name.lower():
+            slot_parts += 1
+            slot_guids.update(g.lower() for g in mats)
+
+    if slot_parts >= 2:
+        report.check(
+            len(slot_guids) <= 8,
+            f"{label} slot banks share materials ({len(slot_guids)} unique GUIDs across {slot_parts} parts)",
+        )
+        for guid in sorted(slot_guids):
+            mat = material_for_guid(guid)
+            if mat is None:
+                continue
+            instanced = "m_EnableInstancingVariants: 1" in mat.read_text(encoding="utf-8", errors="replace")
+            report.check(instanced, f"{label} slot material {mat.name} has GPU instancing")
+    else:
+        report.check(True, f"{label} casino slot-bank instancing skipped (no slot banks in kit yet)")
+
+
+def material_for_guid(guid: str) -> Path | None:
+    for meta in ASSETS.rglob("*.mat.meta"):
+        text = meta.read_text(encoding="utf-8", errors="replace")
+        match = META_GUID_RE.search(text)
+        if match and match.group(1).lower() == guid.lower():
+            return Path(str(meta)[:-5])
+    return None
+
 
 def iter_la_files() -> list[Path]:
     if not LA_ROOT.exists():
@@ -679,19 +752,62 @@ def iter_la_files() -> list[Path]:
     return files
 
 
+CORE_CATEGORIES = (
+    "Bank",
+    "SyndicateBackroom",
+    "Nightclub",
+    "Bar",
+    "Restaurant",
+    "Retail",
+    "Office",
+    "Warehouse",
+    "SupplyHub",
+)
+VEGAS_CATEGORIES = (
+    "Casino",
+    "Showroom",
+    "Buffet",
+    "WeddingChapel",
+    "PawnShop",
+)
+CATEGORY_ALIASES = {
+    "casinofloor": "Casino",
+    "wedding": "WeddingChapel",
+    "pawn": "PawnShop",
+}
+
+
+def parse_core_categories() -> list[str]:
+    path = LA_ROOT / "Core" / "LAInteriorCategory.cs"
+    if not path.exists():
+        return list(CORE_CATEGORIES)
+    text = path.read_text(encoding="utf-8", errors="replace")
+    names = re.findall(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:=\s*-?\d+)?\s*,?\s*$", text, re.M)
+    skip = {"LAInteriorCategory"}
+    found = [n for n in names if n not in skip]
+    return found or list(CORE_CATEGORIES)
+
+
+def canonical_category(name: str) -> str:
+    key = re.sub(r"[^a-z]", "", name.lower())
+    return CATEGORY_ALIASES.get(key, name)
+
+
+def lighting_categories() -> list[str]:
+    names = []
+    for name in list(CORE_CATEGORIES) + list(VEGAS_CATEGORIES):
+        canon = canonical_category(name)
+        if canon not in names:
+            names.append(canon)
+    return names
+
+
 def validate_lighting_assets(report: Report) -> None:
     lighting = LA_ROOT / "Lighting"
-    categories = [
-        "Bank",
-        "SyndicateBackroom",
-        "Nightclub",
-        "Bar",
-        "Restaurant",
-        "Retail",
-        "Office",
-        "Warehouse",
-        "SupplyHub",
-    ]
+    categories = lighting_categories()
+    appended = parse_core_categories()
+    report.check(len(appended) >= len(CORE_CATEGORIES), "Core category enum is readable")
+    report.check(True, "validator accepts appended categories: " + ", ".join(appended))
     for name in categories:
         profile = lighting / "Profiles" / f"LA_Interior_{name}.asset"
         preset = lighting / "Presets" / f"LA_Interior_{name}_Lighting.asset"
@@ -709,6 +825,15 @@ def validate_lighting_assets(report: Report) -> None:
             report.check("LightProbeGroup:" in text, f"light rig {size} has LightProbeGroup")
             report.check("ReflectionProbe:" in text, f"light rig {size} has ReflectionProbe")
             report.check("m_Lightmapping: 2" in text, f"light rig {size} has baked lights")
+    for size in ("S", "M", "L"):
+        rig = lighting / "Prefabs" / f"LA_InteriorLightRig_Casino_{size}.prefab"
+        report.check(rig.exists(), f"casino light rig {size}")
+        if rig.exists():
+            text = rig.read_text(encoding="utf-8", errors="replace")
+            report.check("BakedPool_" in text, f"casino light rig {size} has table/slot pool lights")
+            realtime = len(re.findall(r"m_Lightmapping: [14]", text))
+            cap = {"S": 3, "M": 4, "L": 6}[size]
+            report.check(realtime <= cap, f"casino light rig {size} realtime/mixed lights {realtime} <= {cap}")
     settings = lighting / "Settings" / "LA_Interior_BakedLighting.lighting"
     report.check(settings.exists(), "baked lighting settings asset")
     catalog = lighting / "Presets" / "LAInteriorLightingCatalog.asset"

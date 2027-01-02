@@ -124,4 +124,4 @@ var applier = kitInstance.GetComponentInChildren<Gabagool.Interiors.LA.Lighting.
 if (applier != null) applier.Apply();
 ```
 
-`LAInteriorLightingApplier` reads `LAInteriorOwnershipHook.category` and caps realtime lights. Interiors stay instantiated prefabs.
+`LAInteriorLightingApplier` reads `LAInteriorOwnershipHook.category` and caps realtime lights. Interiors stay instantiated prefabs. Casino floors use the Casino preset and `LA_InteriorLightRig_Casino_*` so table/slot pools stay baked and slot banks stay GPU-instanced.

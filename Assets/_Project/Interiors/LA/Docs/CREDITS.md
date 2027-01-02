@@ -64,4 +64,4 @@ Nightlife PBR materials under `Interiors/LA/Nightlife/Materials` sample the in-r
 
 ## Lighting / QA (Fabio-LA-int-8)
 
-Lighting profiles, probe rigs, and the QA validator reuse the project's existing URP Volume scripts and interior art. No new third-party packs were added.
+Lighting profiles, probe rigs, and the QA validator reuse the project's existing URP Volume scripts, casino slot materials, and interior art. No new third-party packs were added. Vegas category presets cover Casino, Showroom, Buffet, WeddingChapel, and PawnShop.

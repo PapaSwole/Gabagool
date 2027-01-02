@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Gabagool.Interiors.LA.Lighting
 {
     /// <summary>
-    /// Registry of the nine LA interior lighting presets. Kits look up a preset by
-    /// category name so this assembly never duplicates Core enum types.
+    /// Registry of interior lighting presets, including Vegas categories appended
+    /// to LAInteriorCategory. Lookup is by category name so this assembly never
+    /// duplicates Core enum types.
     /// </summary>
     [CreateAssetMenu(
         fileName = "LAInteriorLightingCatalog",
@@ -28,7 +29,22 @@ namespace Gabagool.Interiors.LA.Lighting
                 }
             }
 
-            return presets.Length > 0 ? presets[0] : null;
+            string alias = Alias(categoryName);
+            if (!string.Equals(alias, categoryName, System.StringComparison.OrdinalIgnoreCase))
+                return Find(alias);
+
+            return null;
+        }
+
+        static string Alias(string categoryName)
+        {
+            if (string.Equals(categoryName, "CasinoFloor", System.StringComparison.OrdinalIgnoreCase))
+                return "Casino";
+            if (string.Equals(categoryName, "Wedding", System.StringComparison.OrdinalIgnoreCase))
+                return "WeddingChapel";
+            if (string.Equals(categoryName, "Pawn", System.StringComparison.OrdinalIgnoreCase))
+                return "PawnShop";
+            return categoryName;
         }
     }
 }

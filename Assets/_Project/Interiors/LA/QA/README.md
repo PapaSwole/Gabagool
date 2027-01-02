@@ -1,6 +1,6 @@
-# LA interior QA (Fabio-LA-int-8)
+# Interior QA (Fabio-LA-int-8)
 
-License-free checks for every kit under `Assets/_Project/Interiors/LA`.
+License-free checks for every kit under `Assets/_Project/Interiors/LA`. The validator reads `LAInteriorCategory` and accepts any category int-6 appends, including Casino, Showroom, Buffet, WeddingChapel, and PawnShop.
 
 ## Python validator
 
@@ -17,12 +17,14 @@ Fails on:
 - `GetInstanceID()`
 - F7 / F9 bindings
 - Addressables or additive `LoadSceneAsync` streaming
+- casino kits with more than 6 realtime/mixed lights
+- casino slot banks that do not share instanced materials
 
 GitHub Actions job: `.github/workflows/la-interiors-qa.yml`. No Unity license.
 
 ## Editor
 
 - **Tools > Gabagool > LA Interiors > Run Python QA Validator**
-- **Tools > Gabagool > LA Interiors > Enforce LOD Instancing Static Flags** — static batching / GI / occlusion flags, GPU instancing, LOD groups that keep the full mesh at interior camera distances.
+- **Tools > Gabagool > LA Interiors > Enforce LOD Instancing Static Flags** — static batching / GI / occlusion flags, GPU instancing, LOD groups that keep the full mesh at interior camera distances. Casino slot banks reuse one instanced material set.
 
-Core also owns **Tools > Gabagool > LA Interiors > Validate All** once `LAInteriorValidator` lands.
+Core also owns **Tools > Gabagool > LA Interiors > Validate All**.
