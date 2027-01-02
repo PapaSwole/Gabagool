@@ -4,6 +4,7 @@ using UnityEngine;
 using Gabagool.Core;
 using Gabagool.Networking;
 using Gabagool.Player;
+using Gabagool.UI;
 
 namespace Gabagool.Economy
 {
@@ -136,6 +137,7 @@ namespace Gabagool.Economy
             if (OwnerCompanyId.Value != UnownedCompanyId)
             {
                 Debug.Log($"[Gabagool][Economy] PurchaseRejected reason=AlreadyOwned business={businessName} owner={OwnerCompanyId.Value} clientId={senderClientId}");
+                NotifyPurchaseResultRpc(false, $"Already owned by {GameConfig.GetCompanyName(OwnerCompanyId.Value)}", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
                 return;
             }
 
@@ -162,10 +164,11 @@ namespace Gabagool.Economy
                     ? GabagoolNetworkController.Instance.GetAssignedSlot(senderClientId)
                     : (int)(senderClientId % (ulong)GameConfig.MaxPlayers);
             }
-            else if (!IsPlayerInRange(buyerPos, 1.5f))
+            else if (!IsPlayerInRange(buyerPos, 2.0f))
             {
                 float dist = HorizontalDistanceTo(buyerPos);
                 Debug.Log($"[Gabagool][Economy] PurchaseRejected reason=OutOfRange business={businessName} clientId={senderClientId} dist={dist:F2}");
+                NotifyPurchaseResultRpc(false, $"Move closer to {businessName}", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
                 return;
             }
 
@@ -173,12 +176,20 @@ namespace Gabagool.Economy
             {
                 int currentCash = economy.GetCash(buyerCompanyId);
                 Debug.Log($"[Gabagool][Economy] PurchaseRejected reason=InsufficientFunds business={businessName} companyId={buyerCompanyId} cash={currentCash} price={purchasePrice}");
+                NotifyPurchaseResultRpc(false, $"Need ${purchasePrice - currentCash:N0} more for {businessName}", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
                 return;
             }
 
             OwnerCompanyId.Value = buyerCompanyId;
             int remainingCash = economy.GetCash(buyerCompanyId);
             Debug.Log($"[Gabagool][Economy] BusinessPurchased businessIndex={businessIndex} name=\"{businessName}\" companyId={buyerCompanyId} clientId={senderClientId} price={purchasePrice} incomePerTick={incomePerTick} remainingCash={remainingCash}");
+            NotifyPurchaseResultRpc(true, $"Purchased {businessName}! (+${incomePerTick}/5s)", RpcTarget.Single(senderClientId, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void NotifyPurchaseResultRpc(bool success, string message, RpcParams rpcParams = default)
+        {
+            GameplayFeedbackHud.ShowToast(message, success ? GameplayFeedbackHud.ToastKind.Positive : GameplayFeedbackHud.ToastKind.Warning);
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Gabagool.Casino
     /// </summary>
     public class SlotMachine : NetworkBehaviour
     {
-        public const float DefaultInteractRange = 1.5f;
+        public const float DefaultInteractRange = 2.5f;
         public const int DefaultBet = 10;
 
         [Header("Rules")]

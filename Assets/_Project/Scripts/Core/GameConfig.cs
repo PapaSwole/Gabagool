@@ -22,7 +22,7 @@ namespace Gabagool.Core
         // Economy settings (server-authoritative)
         public const int StartingCash = 10000;
         public const float IncomeTickIntervalSeconds = 5f;
-        public const float BusinessInteractRange = 2.2f;
+        public const float BusinessInteractRange = 4.0f;
 
         public static readonly Color[] CompanyColors =
         {
