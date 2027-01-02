@@ -450,9 +450,14 @@ public static class CityDistrictBuilder
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.55f, 0.58f, 0.62f);
-        RenderSettings.ambientEquatorColor = new Color(0.42f, 0.42f, 0.40f);
-        RenderSettings.ambientGroundColor = new Color(0.22f, 0.21f, 0.19f);
+        RenderSettings.ambientSkyColor = new Color(0.38f, 0.52f, 0.78f);
+        RenderSettings.ambientEquatorColor = new Color(0.55f, 0.48f, 0.42f);
+        RenderSettings.ambientGroundColor = new Color(0.22f, 0.16f, 0.12f);
+        RenderSettings.ambientIntensity = 1.05f;
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = new Color(0.72f, 0.64f, 0.54f);
+        RenderSettings.fogDensity = 0.0024f;
         var lighting = new GameObject("Lighting");
         CreateSun(lighting.transform);
         CreateCamera();
@@ -491,13 +496,17 @@ public static class CityDistrictBuilder
     {
         var lightGo = new GameObject("Directional Light");
         lightGo.transform.SetParent(parent, false);
-        lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+        lightGo.transform.rotation = Quaternion.Euler(14f, -32f, 0f);
         var light = lightGo.AddComponent<Light>();
         light.type = LightType.Directional;
-        light.intensity = 1.6f;
+        light.intensity = 2.05f;
+        light.color = new Color(1f, 0.78f, 0.52f);
         light.shadows = LightShadows.Soft;
+        light.shadowStrength = 0.92f;
+        light.shadowBias = 0.04f;
+        light.shadowNormalBias = 0.32f;
         light.useColorTemperature = true;
-        light.colorTemperature = 5000f;
+        light.colorTemperature = 3400f;
     }
 
     static void CreateGlobalVolume()
@@ -505,7 +514,8 @@ public static class CityDistrictBuilder
         var volumeGo = new GameObject("Global Volume");
         var volume = volumeGo.AddComponent<UnityEngine.Rendering.Volume>();
         volume.isGlobal = true;
-        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/_Project/City/Lighting/City_DayProfile.asset");
+        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/_Project/City/Lighting/FabioBot19/FabioBot19_GoldenHourProfile.asset");
+        if (profile == null) profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/_Project/City/Lighting/City_DayProfile.asset");
         if (profile == null) profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile.asset");
         if (profile != null) volume.sharedProfile = profile;
     }
