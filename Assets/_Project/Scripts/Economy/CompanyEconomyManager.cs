@@ -24,6 +24,16 @@ namespace Gabagool.Economy
         private readonly NetworkList<int> _incomeTickCount = new NetworkList<int>();
         private readonly double[] _incomeCarry = new double[GameConfig.MaxPlayers];
         private float _tickTimer;
+        private int _incomeTickCountTotal;
+
+        /// <summary>Number of economy income ticks processed by the server since the session started.</summary>
+        public int IncomeTickCount => _incomeTickCountTotal;
+
+        /// <summary>Current in-game day index (0-based), derived from income ticks (240 ticks per 24-minute day).</summary>
+        public int DayIndex => _incomeTickCountTotal / EconomyCatalog.TicksPerDay;
+
+        /// <summary>Server-side event fired after each economy income tick, with the tick index (starting at 1).</summary>
+        public static event Action<int> OnIncomeTick;
         private float _milestoneTimer;
         private bool _checkingMilestones;
 
@@ -72,6 +82,7 @@ namespace Gabagool.Economy
                     _incomeCarry[i] = 0.0;
                 }
                 _tickTimer = 0f;
+                _incomeTickCountTotal = 0;
                 // Design: income tick every 6 real seconds (240 ticks per 24-minute day).
                 incomeTickInterval = EconomyCatalog.TickSeconds;
                 CasinoWallet.Bind(this);
@@ -137,6 +148,9 @@ namespace Gabagool.Economy
             {
                 _tickTimer -= incomeTickInterval;
                 PayIncomeTickServer();
+                _incomeTickCountTotal++;
+                try { OnIncomeTick?.Invoke(_incomeTickCountTotal); }
+                catch (Exception ex) { Debug.LogException(ex); }
             }
 
             _milestoneTimer += Time.deltaTime;

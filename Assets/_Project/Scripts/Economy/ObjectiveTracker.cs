@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -329,6 +330,27 @@ namespace Gabagool.Economy
             _toastUntil = Time.unscaledTime + 4f;
         }
 
+        private static FieldInfo _introRunningField;
+        private static bool _introFieldLookedUp;
+
+        /// <summary>
+        /// True while Fabio's Uncle Sal intro tutorial is running for the local player.
+        /// Reads the director's private running flag so his files stay untouched.
+        /// </summary>
+        private static bool IntroTutorialActive()
+        {
+            var director = Gabagool.Story.Intro.IntroTutorialDirector.Instance;
+            if (director == null || !director.isActiveAndEnabled) return false;
+            if (!_introFieldLookedUp)
+            {
+                _introFieldLookedUp = true;
+                _introRunningField = typeof(Gabagool.Story.Intro.IntroTutorialDirector).GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance);
+            }
+            if (_introRunningField == null || _introRunningField.FieldType != typeof(bool)) return false;
+            try { return (bool)_introRunningField.GetValue(director); }
+            catch (Exception) { return false; }
+        }
+
         private void OnGUI()
         {
             if (!_loaded || _defs.Count == 0) return;
@@ -336,10 +358,10 @@ namespace Gabagool.Economy
             if (p == null || !p.IsSpawned) return;
             EnsureStyles();
 
-            if (!_hidden)
+            if (!_hidden && !IntroTutorialActive())
                 DrawPanel();
 
-            if (!string.IsNullOrEmpty(_toastTitle) && Time.unscaledTime <= _toastUntil)
+            if (!string.IsNullOrEmpty(_toastTitle) && Time.unscaledTime <= _toastUntil && !IntroTutorialActive())
             {
                 float w = 520f;
                 float x = (Screen.width - w) * 0.5f;
