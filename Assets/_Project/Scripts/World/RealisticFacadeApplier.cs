@@ -172,7 +172,7 @@ namespace Gabagool.Art
 
     /// <summary>
     /// Feeds the day/night state to the facade shader so windows glow at night.
-    /// Reads the sun: when it is below the horizon or dim, night is 1.
+    /// Reads the game clock, falling back to the directional light when no clock exists.
     /// </summary>
     public class RealisticFacadeNightDriver : MonoBehaviour
     {
@@ -193,6 +193,13 @@ namespace Gabagool.Art
         {
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.5f;
+            // The directional light becomes the moon at night, so use the game clock.
+            Gabagool.World.TimeOfDayManager clock = Gabagool.World.TimeOfDayManager.Instance;
+            if (clock != null)
+            {
+                Shader.SetGlobalFloat(NightId, clock.NightFactor);
+                return;
+            }
             Light sun = RenderSettings.sun;
             if (sun == null)
             {
