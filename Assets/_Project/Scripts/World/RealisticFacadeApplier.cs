@@ -94,6 +94,62 @@ namespace Gabagool.Art
             return null;
         }
 
+        public static bool IsRealisticFacadeMaterial(Material material)
+        {
+            if (material == null) return false;
+            string n = material.name ?? "";
+            if (n.StartsWith("MAT_RF_") || n.Contains("MAT_RF_")) return true;
+            return material.shader != null && material.shader.name == "Gabagool/Realistic Facade";
+        }
+
+        /// <summary>
+        /// Reads the realistic wall material already applied to a building.
+        /// Gabagool/Realistic Facade projects in world space from wall normals and
+        /// height, so dressed meshes keep correctly sized windows without UV work.
+        /// </summary>
+        public static Material CaptureWallMaterial(Transform building)
+        {
+            if (building == null) return null;
+            var renderers = building.GetComponentsInChildren<MeshRenderer>(true);
+            Material wall = null;
+            Material upper = null;
+            Material other = null;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                MeshRenderer r = renderers[i];
+                if (r == null) continue;
+                Material m = r.sharedMaterial;
+                if (!IsRealisticFacadeMaterial(m)) continue;
+                string n = r.name ?? "";
+                if (n == "Wall_Back") return m;
+                if (n.StartsWith("Wall_") && wall == null) wall = m;
+                else if (n == "UpperFacade" && upper == null) upper = m;
+                else if (other == null) other = m;
+            }
+            if (wall != null) return wall;
+            if (upper != null) return upper;
+            if (other != null) return other;
+            var self = building.GetComponent<MeshRenderer>();
+            if (self != null && IsRealisticFacadeMaterial(self.sharedMaterial))
+                return self.sharedMaterial;
+            return null;
+        }
+
+        public static void AssignWallSlot(Renderer renderer, Material wall, int slot)
+        {
+            if (renderer == null || wall == null) return;
+            var mats = renderer.sharedMaterials;
+            if (mats == null || mats.Length == 0)
+            {
+                renderer.sharedMaterial = wall;
+                return;
+            }
+            if (slot < 0 || slot >= mats.Length) slot = 0;
+            if (mats[slot] == wall) return;
+            mats[slot] = wall;
+            renderer.sharedMaterials = mats;
+        }
+
         public static void ApplyToBuilding(Transform building, RealisticFacadeLibrary lib)
         {
             if (building == null || lib == null) return;

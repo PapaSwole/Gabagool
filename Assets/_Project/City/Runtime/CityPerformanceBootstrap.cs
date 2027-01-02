@@ -37,7 +37,9 @@ namespace Gabagool.City
             {
                 var go = new GameObject("CityPerformance");
                 Object.DontDestroyOnLoad(go);
-                go.AddComponent<CityCellStreamer>();
+                CityCellStreamer streamer = go.AddComponent<CityCellStreamer>();
+                streamer.includeFremont = false;
+                streamer.includeVegas = true;
                 go.AddComponent<CityRenderBudget>();
                 go.AddComponent<CityCellViewCuller>();
             }

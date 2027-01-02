@@ -662,6 +662,10 @@ def pack_all() -> dict:
 
     (ROOT / "Assets/_Project/City/Materials/material_guids.json").write_text(json.dumps(guids, indent=2) + "\n")
     print(f"Packed {len(sets)} texture sets and {len(guids)} materials")
+    weathered = ROOT / "Tools/CityPipeline/fabio_pbr_weathered/generate_library.py"
+    if weathered.exists():
+        import runpy
+        runpy.run_path(str(weathered), run_name="__fabio_pbr_weathered__")
     return guids
 
 

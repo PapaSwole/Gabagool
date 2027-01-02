@@ -636,21 +636,16 @@ namespace Gabagool.Phone
             }
 
             sb.AppendLine();
-            sb.AppendLine("Contacts");
-            sb.AppendLine("NPC roster hook for later quests:");
-            NpcRoster.EnsureLoaded();
-            var archetypes = NpcRoster.Archetypes;
-            int shown = 0;
-            for (int i = 0; i < archetypes.Count && shown < 8; i++)
+            if (Gabagool.NpcLife.NpcLifeRuntime.Instance != null)
             {
-                if (archetypes[i] == null)
-                    continue;
-                sb.AppendLine("  " + archetypes[i].name + "  ·  " + archetypes[i].category);
-                shown++;
+                Gabagool.NpcLife.NpcLifeRuntime.Instance.AppendPhoneMessages(sb);
+            }
+            else
+            {
+                sb.AppendLine("Contacts");
+                sb.AppendLine("NPC life systems are still starting.");
             }
 
-            if (shown == 0)
-                sb.AppendLine("  Roster not loaded.");
             return sb.ToString();
         }
 

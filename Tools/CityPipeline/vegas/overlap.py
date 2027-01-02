@@ -117,12 +117,37 @@ def obb_along_yaw_poly(poly: Polygon, yaw_deg: float) -> tuple[float, float, flo
     return cx, cz, width, depth
 
 
+def _area_road(road: dict, pts: list[tuple[float, float]]) -> bool:
+    if road.get("area"):
+        return True
+    highway = road.get("highway") or ""
+    if highway not in {"pedestrian", "service", "footway", "path"} or len(pts) < 4:
+        return False
+    closed = math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) <= 0.35
+    if not closed:
+        return False
+    poly = Polygon(pts)
+    return poly.is_valid and poly.area >= 80.0
+
+
 def road_polygons(layout: dict) -> tuple[list[Polygon], list[Polygon]]:
     roads: list[Polygon] = []
     walks: list[Polygon] = []
     for road in layout.get("roads") or []:
         pts = [(float(p["x"]), float(p["z"])) for p in road.get("points") or []]
         if len(pts) < 2:
+            continue
+        # OSM area=yes highways are plazas. Fill the polygon instead of stroking
+        # a wide ribbon along the building fronts.
+        if _area_road(road, pts):
+            ring = pts if pts[0] == pts[-1] else pts + [pts[0]]
+            plaza = Polygon(ring)
+            if not plaza.is_valid:
+                plaza = plaza.buffer(0)
+            if plaza.geom_type == "MultiPolygon":
+                plaza = max(plaza.geoms, key=lambda g: g.area)
+            if plaza.geom_type == "Polygon" and plaza.area > 1.0:
+                walks.append(plaza)
             continue
         width = float(road.get("width") or 8.0)
         sidewalk = float(road.get("sidewalkWidth") or 3.0)
@@ -252,6 +277,29 @@ def assemble_ring01_layout() -> dict:
     return recovered
 
 
+def _emit_fields(building: dict) -> dict:
+    """Scene recovery only stores pose and size. Emit still needs archetype fields."""
+    filled = dict(building)
+    height = float(filled.get("height") or 4.0)
+    enterable = bool(filled.get("enterable"))
+    if not filled.get("archetype"):
+        if enterable and height >= 28.0:
+            filled["archetype"] = "tower"
+        elif enterable:
+            filled["archetype"] = "commercial"
+        else:
+            filled["archetype"] = "solid"
+    filled.setdefault("name", "")
+    filled.setdefault("sourceId", str(filled.get("id") or "").replace("_", "/", 1))
+    filled.setdefault("seed", abs(hash(str(filled.get("id")))) % 1_000_000_007)
+    filled.setdefault("stories", max(1, int(round(height / 3.2))))
+    filled.setdefault("heightEstimated", True)
+    filled.setdefault("heightSource", "scene")
+    filled.setdefault("lucode", -1)
+    filled.setdefault("streetFacing", enterable)
+    return filled
+
+
 def recover_missing_from_cells(layout: dict, cap: str) -> dict:
     """Fill buildings/roads that a sector fragment omitted, using emitted cell YAML."""
     cell_folder = ROOT / f"Assets/_Project/City/Vegas/{cap}/Cells"
@@ -272,7 +320,7 @@ def recover_missing_from_cells(layout: dict, cap: str) -> dict:
             if b["id"] in have_b:
                 continue
             have_b.add(b["id"])
-            buildings.append(b)
+            buildings.append(_emit_fields(b))
         if cell not in have_road_cells:
             scene_roads = parse_scene_roads(text, cell)
             if scene_roads:

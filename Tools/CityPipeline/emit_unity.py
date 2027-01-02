@@ -539,7 +539,7 @@ def attach_lods(pb: PrefabBuilder, visual, building: dict, meshes: dict):
     pb.add_lod_group(visual, renderers, size)
 
 
-def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, door_h):
+def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, door_h, wall_mat="concrete", baked_facade=False):
     half_w, half_d = width * 0.5, depth * 0.5
     wall_h = GROUND_FLOOR_H if archetype in ("tower", "resort") else max(GROUND_FLOOR_H, min(height, 8.0))
     if archetype == "commercial":
@@ -547,18 +547,19 @@ def build_enterable_visual(pb, visual, width, depth, height, archetype, door_w, 
     interior_h = wall_h - ROOF_T
     pb.box("Floor", visual, (0, -FLOOR_T * 0.5, 0), (width, FLOOR_T, depth), "interior", WALKABLE)
     pb.box("Roof", visual, (0, interior_h + ROOF_T * 0.5, 0), (width, ROOF_T, depth), "roof", OBSTACLE)
-    pb.box("Wall_Back", visual, (0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL), "interior", OBSTACLE)
-    pb.box("Wall_Left", visual, (-half_w + WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "interior", OBSTACLE)
-    pb.box("Wall_Right", visual, (half_w - WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), "interior", OBSTACLE)
+    pb.box("Wall_Back", visual, (0, interior_h * 0.5, half_d - WALL * 0.5), (width, interior_h, WALL), wall_mat, OBSTACLE)
+    pb.box("Wall_Left", visual, (-half_w + WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), wall_mat, OBSTACLE)
+    pb.box("Wall_Right", visual, (half_w - WALL * 0.5, interior_h * 0.5, 0), (WALL, interior_h, max(0.2, depth - WALL * 2)), wall_mat, OBSTACLE)
     side = max(0.2, half_w - door_w * 0.5)
     front_z = -half_d + WALL * 0.5
-    pb.box("Wall_Front_Left", visual, (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "interior", OBSTACLE)
-    pb.box("Wall_Front_Right", visual, (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), "interior", OBSTACLE)
+    pb.box("Wall_Front_Left", visual, (-half_w + side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), wall_mat, OBSTACLE)
+    pb.box("Wall_Front_Right", visual, (half_w - side * 0.5, interior_h * 0.5, front_z), (side, interior_h, WALL), wall_mat, OBSTACLE)
     header_h = max(0.2, interior_h - door_h)
-    pb.box("Wall_Front_Header", visual, (0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL), "interior", OBSTACLE)
+    pb.box("Wall_Front_Header", visual, (0, door_h + header_h * 0.5, front_z), (door_w, header_h, WALL), wall_mat, OBSTACLE)
     if archetype in ("tower", "resort") and height > wall_h + 0.5:
         upper_h = height - wall_h
-        pb.box("UpperFacade", visual, (0, wall_h + upper_h * 0.5, 0), (width, upper_h, depth), "building", OBSTACLE, render=False)
+        # Keep the upper mass visible unless a baked facade mesh already covers it.
+        pb.box("UpperFacade", visual, (0, wall_h + upper_h * 0.5, 0), (width, upper_h, depth), wall_mat, OBSTACLE, render=not baked_facade)
     return interior_h
 
 
@@ -577,7 +578,8 @@ def build_building_prefab(building: dict, door_w: float, door_h: float, meshes: 
     arch = building["archetype"]
     half_d = d * 0.5
     if building["enterable"]:
-        build_enterable_visual(pb, visual, w, d, h, arch, door_w, door_h)
+        wall_mat = WALL_MAT.get(wall_material_key(building), "stucco")
+        build_enterable_visual(pb, visual, w, d, h, arch, door_w, door_h, wall_mat=wall_mat, baked_facade=bool(meshes))
         pb.empty("Doorway", root, (0, door_h * 0.5, -half_d))
         if arch == "resort":
             slots = [
@@ -1019,8 +1021,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {{r: 1, g: 0.94, b: 0.82, a: 1}}
-  m_Intensity: 2.15
+  m_Color: {{r: 1, g: 0.78, b: 0.52, a: 1}}
+  m_Intensity: 2.05
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1030,8 +1032,8 @@ Light:
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
+    m_Bias: 0.04
+    m_NormalBias: 0.32
     m_NearPlane: 0.2
     m_CullingMatrixOverride:
       e00: 1
@@ -1063,7 +1065,7 @@ Light:
   m_LightShadowCasterMode: 0
   m_AreaSize: {{x: 1, y: 1}}
   m_BounceIntensity: 1
-  m_ColorTemperature: 5400
+  m_ColorTemperature: 3400
   m_UseColorTemperature: 1
   m_BoundingSphereOverride: {{x: 0, y: 0, z: 0, w: 0}}
   m_UseBoundingSphereOverride: 0
@@ -1097,7 +1099,7 @@ MonoBehaviour:
   m_ShadowRenderingLayers: 1
   m_LightCookieSize: {{x: 1, y: 1}}
   m_LightCookieOffset: {{x: 0, y: 0}}
-  m_SoftShadowQuality: 1
+  m_SoftShadowQuality: 3
 """
 
 
@@ -1233,7 +1235,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {{fileID: 11400000, guid: {guid_for("Assets/_Project/City/Lighting/City_DayProfile.asset")}, type: 2}}
+  sharedProfile: {{fileID: 11400000, guid: {guid_for("Assets/_Project/City/Lighting/FabioBot19/FabioBot19_GoldenHourProfile.asset")}, type: 2}}
 """
 
 
@@ -1700,8 +1702,8 @@ def write_bootstrap(rel: str, look_x: float, look_z: float) -> None:
     scene = SceneBuilder()
     lighting = scene.empty("Lighting", 0)
     sun = scene.empty("Directional Light", lighting)
-    scene.nodes[sun]["rot"] = (0.408218, -0.23457, 0.109382, 0.875426)
-    scene.nodes[sun]["euler"] = (50, -30, 0)
+    scene.nodes[sun]["rot"] = (0.117148, -0.273583, 0.033592, 0.954097)
+    scene.nodes[sun]["euler"] = (14, -32, 0)
     light_id = scene.ids.next()
     urp_id = scene.ids.next()
     scene.nodes[sun]["comps"] = [sun, light_id, urp_id]
@@ -1757,7 +1759,15 @@ def write_bootstrap(rel: str, look_x: float, look_z: float) -> None:
     scene.nodes[vol]["comps"] = [vol, vol_id]
     scene.nodes[vol]["volume"] = True
     scene.nodes[vol]["vol_id"] = vol_id
-    write_scene(rel, scene.dump())
+    yaml = scene.dump()
+    yaml = yaml.replace("  m_Fog: 0\n", "  m_Fog: 1\n", 1)
+    yaml = yaml.replace("  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}\n", "  m_FogColor: {r: 0.72, g: 0.64, b: 0.54, a: 1}\n", 1)
+    yaml = yaml.replace("  m_FogDensity: 0.01\n", "  m_FogDensity: 0.0024\n", 1)
+    yaml = yaml.replace("  m_AmbientSkyColor: {r: 0.55, g: 0.58, b: 0.62, a: 1}\n", "  m_AmbientSkyColor: {r: 0.38, g: 0.52, b: 0.78, a: 1}\n", 1)
+    yaml = yaml.replace("  m_AmbientEquatorColor: {r: 0.42, g: 0.42, b: 0.4, a: 1}\n", "  m_AmbientEquatorColor: {r: 0.55, g: 0.48, b: 0.42, a: 1}\n", 1)
+    yaml = yaml.replace("  m_AmbientGroundColor: {r: 0.22, g: 0.21, b: 0.19, a: 1}\n", "  m_AmbientGroundColor: {r: 0.22, g: 0.16, b: 0.12, a: 1}\n", 1)
+    yaml = yaml.replace("  m_AmbientIntensity: 1\n", "  m_AmbientIntensity: 1.05\n", 1)
+    write_scene(rel, yaml)
 
 
 def write_manifest(cfg: dict, layout: dict, cells: list, ox: float, oy: float, oz: float) -> None:
