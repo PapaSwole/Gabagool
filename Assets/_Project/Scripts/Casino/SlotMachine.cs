@@ -411,7 +411,7 @@ namespace Gabagool.Casino
 
         private void PlayClip(AudioClip clip)
         {
-            if (clip == null) return;
+            if (clip == null || Gabagool.Audio.GameSoundManager.Active) return;
             if (_audio == null) _audio = GetComponent<AudioSource>();
             if (_audio == null) return;
             _audio.PlayOneShot(clip);
