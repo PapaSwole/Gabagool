@@ -42,10 +42,10 @@ namespace Gabagool.Audio
         private bool _musicFading;
         private float _volumePollTimer;
         private float _master = 1f;
-        private float _music = 0.7f;
-        private float _sfx = 1f;
-        private float _ambienceVol = 0.55f;
-        private float _ui = 1f;
+        private float _music = 0.10f;
+        private float _sfx = 0.20f;
+        private float _ambienceVol = 0.20f;
+        private float _ui = 0.20f;
         private float _lastMaster, _lastMusic, _lastSfx, _lastAmbience, _lastUi;
         private bool _startedBeds;
 
@@ -106,6 +106,15 @@ namespace Gabagool.Audio
 
             ReloadVolumesFromPrefs();
             ApplyBedVolumes();
+            Gabagool.Core.GameSettings.Changed -= ReloadVolumesFromPrefs;
+            Gabagool.Core.GameSettings.Changed += ReloadVolumesFromPrefs;
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged += OnActiveSceneChanged;
+        }
+
+        private void OnActiveSceneChanged(UnityEngine.SceneManagement.Scene previous, UnityEngine.SceneManagement.Scene next)
+        {
+            ReloadVolumesFromPrefs();
         }
 
         private void Start()
@@ -128,6 +137,8 @@ namespace Gabagool.Audio
 
         private void OnDestroy()
         {
+            Gabagool.Core.GameSettings.Changed -= ReloadVolumesFromPrefs;
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= OnActiveSceneChanged;
             if (Instance == this)
                 Instance = null;
         }
@@ -204,17 +215,16 @@ namespace Gabagool.Audio
 
         public void ReloadVolumesFromPrefs()
         {
-            _master = AudioVolumeKeys.Read(AudioVolumeKeys.Master, AudioVolumeKeys.DefaultMaster);
-            _music = AudioVolumeKeys.Read(AudioVolumeKeys.Music, AudioVolumeKeys.DefaultMusic);
-            _sfx = AudioVolumeKeys.Read(AudioVolumeKeys.Sfx, AudioVolumeKeys.DefaultSfx);
-
-            float ambienceFallback = PlayerPrefs.HasKey(AudioVolumeKeys.Music)
-                ? _music * 0.8f
-                : AudioVolumeKeys.DefaultAmbience;
-            _ambienceVol = AudioVolumeKeys.Read(AudioVolumeKeys.Ambience, ambienceFallback);
-
-            float uiFallback = PlayerPrefs.HasKey(AudioVolumeKeys.Sfx) ? _sfx : AudioVolumeKeys.DefaultUi;
-            _ui = AudioVolumeKeys.Read(AudioVolumeKeys.Ui, uiFallback);
+            // Use the same saved settings as the main menu and phone sliders.
+            // GameSettings applies master volume (and -mute) through AudioListener.
+            Gabagool.Core.GameSettings.EnsureLoaded();
+            _master = 1f;
+            _music = Gabagool.Core.GameSettings.MusicVolume;
+            if (Gabagool.Core.GameFlow.IsMainMenuScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene()))
+                _music *= 0.6f;
+            _sfx = Gabagool.Core.GameSettings.SfxVolume;
+            _ambienceVol = _sfx * 0.8f;
+            _ui = _sfx;
 
             if (Mathf.Approximately(_master, _lastMaster) &&
                 Mathf.Approximately(_music, _lastMusic) &&
