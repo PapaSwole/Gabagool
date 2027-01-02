@@ -308,6 +308,10 @@ namespace Gabagool.Characters.Editor
                 root.AddComponent<PlayerCharacterAppearance>();
             if (root.GetComponent<CharacterVisualHost>() == null)
                 root.AddComponent<CharacterVisualHost>();
+            if (root.GetComponent<PlayerPoseDriver>() == null)
+                root.AddComponent<PlayerPoseDriver>();
+            if (root.GetComponent<PlayerEmoteInput>() == null)
+                root.AddComponent<PlayerEmoteInput>();
             PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             PrefabUtility.UnloadPrefabContents(root);
         }

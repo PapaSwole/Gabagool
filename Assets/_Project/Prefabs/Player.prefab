@@ -137,6 +137,8 @@ GameObject:
   - component: {fileID: 1381175430385283643}
   - component: {fileID: 1381175430385283644}
   - component: {fileID: 1381175430385283645}
+  - component: {fileID: 1381175430385283646}
+  - component: {fileID: 1381175430385283647}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -353,6 +355,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71dcabc164cdada892ddf43d70acd916, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gabagool.Characters.PlayerCharacterAppearance
+  SyncedLook:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue:
+      Version: 0
+      Gender: 0
+      BodyType: 0
+      Skin: 0
+      Face: 0
+      HairStyle: 0
+      HairColor: 0
+      FacialHair: 0
+      Top: 0
+      Bottom: 0
+      Shoes: 0
+      Hat: 0
+      Eyewear: 0
+      Accessory: 0
+      TopColor: 0
+      BottomColor: 0
+      ShoeColor: 0
+      Flags: 0
+  SyncedEmote:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  SyncedPose:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+--- !u!114 &1381175430385283646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2294780697746935177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7507095c0e1e45148dcd6ab1acc6f23e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gabagool.Characters.PlayerPoseDriver
+--- !u!114 &1381175430385283647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2294780697746935177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fd235f19f7d4139a90fcce7136e2249, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gabagool.Characters.PlayerEmoteInput
 --- !u!1 &6126906306651824321
 GameObject:
   m_ObjectHideFlags: 0

@@ -65,6 +65,10 @@ namespace Gabagool.Characters
                     continue;
                 if (players[i].GetComponent<PlayerCharacterAppearance>() == null)
                     players[i].gameObject.AddComponent<PlayerCharacterAppearance>();
+                if (players[i].GetComponent<PlayerPoseDriver>() == null)
+                    players[i].gameObject.AddComponent<PlayerPoseDriver>();
+                if (players[i].GetComponent<PlayerEmoteInput>() == null)
+                    players[i].gameObject.AddComponent<PlayerEmoteInput>();
             }
         }
     }

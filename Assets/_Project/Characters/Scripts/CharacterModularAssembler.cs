@@ -11,8 +11,14 @@ namespace Gabagool.Characters
     {
         public static GameObject Build(CharacterAppearance look, CharacterCatalog catalog, Transform parent)
         {
-            if (look == null || catalog == null)
+            if (look == null)
                 return null;
+            if (catalog == null)
+            {
+                if (look.PlayerDetailed)
+                    return PlayerProceduralHuman.Build(look, parent);
+                return null;
+            }
 
             GameObject root;
             if (look.UseCompleteOutfit)
@@ -20,6 +26,8 @@ namespace Gabagool.Characters
             else
                 root = BuildModular(look, catalog);
 
+            if (root == null && look.PlayerDetailed)
+                return PlayerProceduralHuman.Build(look, parent);
             if (root == null)
                 return null;
 
@@ -29,7 +37,8 @@ namespace Gabagool.Characters
             root.transform.localRotation = Quaternion.identity;
             FitHeight(root, catalog.targetHeight * look.HeightScale, look.WidthScale);
             ApplyColors(root, look);
-            AttachAccessories(root, look);
+            if (!look.PlayerDetailed)
+                AttachAccessories(root, look);
             EnsureAnimator(root, catalog);
             return root;
         }
