@@ -114,3 +114,14 @@ Every nightlife kit root carries `LAInteriorOwnershipHook`. Map marker `N`.
 | `businessId` | `LA_Nightclub_{S\|M\|L}_{Strip\|Mega}` | `LA_Bar_{S\|M\|L}_{Fremont\|Lounge\|Sports}` |
 
 Same E-key lease/purchase path as section 2. Nightlife kits do not reference `BusinessProperty`, `CompanyEconomyManager`, or NGO types. Casino floors, showrooms, chapels, and pawn shops are out of this squad's scope.
+
+## 8. Interior lighting apply (Fabio-LA-int-8)
+
+No `Assets/_Project/Scripts/` change is required. After a kit is snapped, Kota or the city slot can refresh the local volume:
+
+```csharp
+var applier = kitInstance.GetComponentInChildren<Gabagool.Interiors.LA.Lighting.LAInteriorLightingApplier>();
+if (applier != null) applier.Apply();
+```
+
+`LAInteriorLightingApplier` reads `LAInteriorOwnershipHook.category` and caps realtime lights. Interiors stay instantiated prefabs. Casino floors use the Casino preset and `LA_InteriorLightRig_Casino_*` so table/slot pools stay baked and slot banks stay GPU-instanced.
