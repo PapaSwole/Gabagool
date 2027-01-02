@@ -23,10 +23,14 @@ from emit_unity import (  # noqa: E402
     ensure_folder,
     guid_for,
     load_city_materials,
+    lod_group_block,
     write_meta,
     write_scene,
 )
 from geom import MeshBuf, write_model_meta  # noqa: E402
+
+sys.path.insert(0, str(HERE))
+from facade_kit import SLOTS, build_building, build_impostor, build_red_rock  # noqa: E402
 
 CELL = 128.0
 LAYOUT = HERE / "west_layout.json"
@@ -88,8 +92,16 @@ def add_road(buf, road, origin, y, extra, mat):
 
 
 def write_mesh(buf, rel):
-    buf.write_obj_compact(rel, ["stucco", "plaster", "brick", "concrete", "glass", "roof", "street", "sidewalk", "ground", "foliage"])
+    buf.write_obj_compact(rel, SLOTS)
     return write_model_meta(rel)
+
+
+def present_slots(buf):
+    order = [s for s in SLOTS if s in buf.groups and buf.groups[s]["f"]]
+    for extra in buf.groups:
+        if extra not in order and buf.groups[extra]["f"]:
+            order.append(extra)
+    return order
 
 
 def slot_yaml(fid, go, category, footprint, seed, registry_guid):
@@ -119,6 +131,8 @@ def slot_yaml(fid, go, category, footprint, seed, registry_guid):
 
 def emit():
     load_city_materials()
+    west_guids = json.loads((ROOT / "Assets/_Project/City/Vegas/West/Materials/west_material_guids.json").read_text())
+    MAT.update(west_guids)
     registry_meta = ROOT / "Assets/_Project/Interiors/LA/Core/Resources/LAInteriorRegistry.asset.meta"
     registry_guid = registry_meta.read_text().split("guid: ")[1].splitlines()[0].strip()
     layout = json.loads(LAYOUT.read_text())
@@ -140,21 +154,36 @@ def emit():
     occupied = sorted(set(by_cell) | set(roads_by_cell))
     stats = {"cells": 0, "tris": 0, "doors": 0, "meshBytes": 0, "drawCalls": 0}
     mats = lambda slots: [MAT.get(s, MAT.get("stucco")) for s in slots]
-    slots_order = ["stucco", "plaster", "brick", "concrete", "glass", "roof", "street", "sidewalk", "ground", "foliage"]
+    MAT.setdefault("travertine", MAT.get("concrete"))
+    MAT.setdefault("tile", MAT.get("roof"))
+    MAT.setdefault("stucco", MAT.get("stucco"))
+    slots_order = ["stucco", "plaster", "brick", "concrete", "travertine", "glass", "roof", "tile", "street", "sidewalk", "ground", "foliage", "trim", "metal"]
+    MAT.setdefault("trim", MAT.get("trim") or MAT.get("concrete"))
+    MAT.setdefault("metal", MAT.get("metal") or MAT.get("concrete"))
 
     for cx, cz in occupied:
         origin = (cx * CELL, cz * CELL)
         buildings = MeshBuf()
+        lod1 = MeshBuf()
+        lod2 = MeshBuf()
+        impostor = MeshBuf()
         roads = MeshBuf()
         walks = MeshBuf()
         palms = MeshBuf()
         ground = MeshBuf()
         ground.add_quad("ground", (0, -0.05, 0), (CELL, -0.05, 0), (CELL, -0.05, CELL), (0, -0.05, CELL), (0, 1, 0))
         for b in by_cell.get((cx, cz), []):
-            wall = "stucco" if b["category"] == "home" else "concrete"
-            if b["category"] == "nightlife":
-                wall = "plaster"
-            add_extrusion(buildings, b["footprint"], b["height"], wall, origin)
+            if b.get("hero") == "red_rock":
+                local = (b["centerX"] - origin[0], b["centerZ"] - origin[1])
+                build_red_rock(buildings, local, 0)
+                build_red_rock(lod1, local, 1)
+                build_red_rock(lod2, local, 2)
+                build_red_rock(impostor, local, 2)
+            else:
+                build_building(buildings, b, origin, 0)
+                build_building(lod1, b, origin, 1)
+                build_building(lod2, b, origin, 2)
+                build_impostor(impostor, b, origin)
         palm_i = 0
         for road in roads_by_cell.get((cx, cz), []):
             add_road(roads, road, origin, 0.0, 0.0, "street")
@@ -170,23 +199,35 @@ def emit():
                         palm_i += 1
         guids = {}
         if buildings.tri_count():
-            rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_bld.obj"
-            guids["bld"] = (write_mesh(buildings, rel), [s for s in slots_order if s in buildings.groups])
+            rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_lod0.obj"
+            guids["bld"] = (write_mesh(buildings, rel), present_slots(buildings))
             stats["tris"] += buildings.tri_count()
+            stats["meshBytes"] += (ROOT / rel).stat().st_size
+        if lod1.tri_count():
+            rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_lod1.obj"
+            guids["lod1"] = (write_mesh(lod1, rel), present_slots(lod1))
+            stats["meshBytes"] += (ROOT / rel).stat().st_size
+        if lod2.tri_count():
+            rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_lod2.obj"
+            guids["lod2"] = (write_mesh(lod2, rel), present_slots(lod2))
+            stats["meshBytes"] += (ROOT / rel).stat().st_size
+        if impostor.tri_count():
+            rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_imp.obj"
+            guids["imp"] = (write_mesh(impostor, rel), present_slots(impostor))
             stats["meshBytes"] += (ROOT / rel).stat().st_size
         if roads.tri_count():
             rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_road.obj"
-            guids["road"] = (write_mesh(roads, rel), [s for s in slots_order if s in roads.groups])
+            guids["road"] = (write_mesh(roads, rel), present_slots(roads))
             stats["tris"] += roads.tri_count()
             stats["meshBytes"] += (ROOT / rel).stat().st_size
         if walks.tri_count():
             rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_walk.obj"
-            guids["walk"] = (write_mesh(walks, rel), [s for s in slots_order if s in walks.groups])
+            guids["walk"] = (write_mesh(walks, rel), present_slots(walks))
             stats["tris"] += walks.tri_count()
             stats["meshBytes"] += (ROOT / rel).stat().st_size
         if palms.tri_count():
             rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_palm.obj"
-            guids["palm"] = (write_mesh(palms, rel), [s for s in slots_order if s in palms.groups])
+            guids["palm"] = (write_mesh(palms, rel), present_slots(palms))
             stats["tris"] += palms.tri_count()
             stats["meshBytes"] += (ROOT / rel).stat().st_size
         rel = f"{MESH_DIR}/west_cell_{cx}_{cz}_ground.obj"
@@ -195,10 +236,20 @@ def emit():
 
         scene = SceneBuilder()
         root = scene.empty(f"Vegas_West_Cell_{cx}_{cz}", 0)
+        lod_trs = []
         if "bld" in guids:
             guid, sl = guids["bld"]
-            scene.mesh_node("Buildings", root, (origin[0], 0, origin[1]), guid, mats(sl), OBSTACLE_BATCHED, collider=False)
+            lod_trs.append(scene.mesh_node("Buildings_LOD0", root, (origin[0], 0, origin[1]), guid, mats(sl), OBSTACLE_BATCHED, collider=False))
             stats["drawCalls"] += 1
+        if "lod1" in guids:
+            guid, sl = guids["lod1"]
+            lod_trs.append(scene.mesh_node("Buildings_LOD1", root, (origin[0], 0, origin[1]), guid, mats(sl), OBSTACLE_BATCHED, collider=False))
+        if "lod2" in guids:
+            guid, sl = guids["lod2"]
+            lod_trs.append(scene.mesh_node("Buildings_LOD2", root, (origin[0], 0, origin[1]), guid, mats(sl), OBSTACLE_BATCHED, collider=False))
+        if "imp" in guids:
+            guid, sl = guids["imp"]
+            lod_trs.append(scene.mesh_node("Buildings_Impostor", root, (origin[0], 0, origin[1]), guid, mats(sl), OBSTACLE_BATCHED, collider=False))
         if "road" in guids:
             guid, sl = guids["road"]
             scene.mesh_node("Roads", root, (origin[0], 0, origin[1]), guid, mats(sl), WALKABLE, collider=True, collider_size=(CELL, 0.2, CELL), collider_center=(CELL * 0.5, 0, CELL * 0.5))
@@ -214,6 +265,12 @@ def emit():
         guid, sl = guids["ground"]
         scene.mesh_node("Ground", root, (origin[0], 0, origin[1]), guid, mats(sl), WALKABLE, collider=True, collider_size=(CELL, 0.1, CELL), collider_center=(CELL * 0.5, -0.05, CELL * 0.5))
         stats["drawCalls"] += 1
+        probe = scene.empty("GlassProbe", root, pos=(origin[0] + CELL * 0.5, 8.0, origin[1] + CELL * 0.5))
+        probe_id = scene.ids.next()
+        scene.nodes[probe]["comps"] = [probe, probe_id]
+        scene.nodes[probe]["probe"] = True
+        scene.nodes[probe]["probe_id"] = probe_id
+        scene.nodes[probe]["probe_size"] = (CELL, 28.0, CELL)
 
         doors = scene.empty("DoorAnchors", root)
         extra = []
@@ -252,6 +309,19 @@ def emit():
                 )
         rel_scene = f"{CELL_DIR}/Vegas_West_Cell_{cx}_{cz}.unity"
         write_scene(rel_scene, yaml)
+        lod_renderers = [scene.nodes[tr]["mesh"]["mr"] for tr in lod_trs if scene.nodes[tr].get("mesh")]
+        if lod_renderers:
+            lod_id = scene.ids.next()
+            root_go = scene.nodes[root]["go"]
+            text = (ROOT / rel_scene).read_text()
+            block = lod_group_block(lod_id, root_go, lod_renderers, 90.0)
+            marker = f"--- !u!1 &{root_go}\nGameObject:\n"
+            idx = text.find(marker)
+            comp = text.find("  m_Component:\n", idx)
+            end = text.find("  m_Layer:", comp)
+            text = text[:end] + f"  - component: {{fileID: {lod_id}}}\n" + text[end:]
+            text = text.replace("--- !u!1660057539", block + "--- !u!1660057539")
+            (ROOT / rel_scene).write_text(text)
         # Patch GameObject component lists so the slot is actually referenced.
         if extra:
             text = (ROOT / rel_scene).read_text()

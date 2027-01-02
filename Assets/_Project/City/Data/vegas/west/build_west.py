@@ -287,7 +287,7 @@ def ownership(category):
     return {"ownable": False, "buy": False, "rent": False, "lease": False, "deed": False}
 
 
-def height_for(tags, area, seed):
+def height_for(tags, area, seed, lucode=None):
     if tags.get("height"):
         raw = str(tags["height"]).lower().replace("m", "").strip()
         try:
@@ -303,10 +303,13 @@ def height_for(tags, area, seed):
             return max(3.2, float(str(tags["building:levels"]).split(";")[0]) * 3.4)
         except ValueError:
             pass
+    residential = isinstance(lucode, int) and 100 <= lucode < 200
+    if residential:
+        return 5.6 + (seed % 4) * 0.55
     if area >= 2500:
-        return 18.0 + (seed % 12)
+        return 12.0 + (seed % 8)
     if area >= 800:
-        return 10.0 + (seed % 6)
+        return 8.0 + (seed % 5)
     return 5.4 + (seed % 3) * 0.4
 
 
@@ -379,13 +382,15 @@ def build():
         except (TypeError, ValueError):
             lucode = None
         seed = int(props.get("OBJECTID") or 0)
-        height = height_for(tags, poly.area, seed)
+        height = height_for(tags, poly.area, seed, lucode)
         cat = category_for(tags, lucode, poly.area, height)
+        if cat == "business" and (seed % 90) == 0:
+            cat = "syndicate"
         own = ownership(cat)
         stable = f"vegas.west.{props.get('OBJECTID') or seed}"
         rec = {
             "id": stable,
-            "businessIndex": next_index if own["ownable"] and cat != "home" else None,
+            "businessIndex": next_index if own["ownable"] and cat != "home" and next_index <= 1023 else None,
             "category": cat,
             "interiorCategory": interior_for(cat, tags) if cat != "home" else None,
             "ownership": own,
@@ -401,6 +406,7 @@ def build():
             "lon": round(lon, 7),
             "footprint": [[round(x, 3), round(z, 3)] for x, z in poly.exterior.coords],
             "name": tags.get("name") or "",
+            "hero": None,
             "lucode": lucode,
             "door": {
                 "width": 2.4,
@@ -411,7 +417,30 @@ def build():
         }
         if rec["businessIndex"] is not None:
             next_index += 1
+            rec["rivalAddressable"] = True
+        elif own["ownable"] and cat != "home":
+            rec["rivalAddressable"] = False
         records.append(rec)
+
+    # Red Rock Casino Resort Spa, 11011 W Charleston Blvd.
+    hero_x, hero_z = proj.to_local(36.15635, -115.33255)
+    named = [rec for rec in records if "red rock" in (rec.get("name") or "").lower()]
+    nearby = [
+        rec for rec in records
+        if math.hypot(rec["centerX"] - hero_x, rec["centerZ"] - hero_z) < 220 and rec["area"] > 800
+    ]
+    hero = max(named, key=lambda r: r["area"]) if named else (max(nearby, key=lambda r: r["area"]) if nearby else None)
+    if hero is not None:
+        hero["hero"] = "red_rock"
+        hero["name"] = hero.get("name") or "Red Rock Casino Resort Spa"
+        hero["category"] = "nightlife"
+        hero["interiorCategory"] = "Nightclub"
+        hero["height"] = max(float(hero["height"]), 68.0)
+        hero["ownership"] = ownership("nightlife")
+        if hero.get("businessIndex") is None and next_index <= 1023:
+            hero["businessIndex"] = next_index
+            hero["rivalAddressable"] = True
+            next_index += 1
 
     cells = sorted({(r["cell"][0], r["cell"][1]) for r in records})
     counts = defaultdict(int)
