@@ -1,0 +1,54 @@
+{
+  "id": "r7_southbay",
+  "displayName": "R7 Culver City / Marina del Rey / Playa Vista / Inglewood / LAX / El Segundo",
+  "owner": "Ricky-bot-10",
+  "status": "wip_waiting_for_coordinator_polygon",
+  "anchor": {
+    "name": "Downtown LA",
+    "lat": 34.0483,
+    "lon": -118.2517,
+    "plusX": "east",
+    "plusZ": "north",
+    "units": "meters",
+    "cellSizeMeters": 128
+  },
+  "provisionalBboxWgs84": {
+    "south": 33.905,
+    "west": -118.480,
+    "north": 34.045,
+    "east": -118.300
+  },
+  "districts": [
+    "culver_city",
+    "mar_vista_palms",
+    "marina_del_rey",
+    "playa_vista",
+    "westchester",
+    "lax",
+    "el_segundo",
+    "inglewood",
+    "westmont_edge"
+  ],
+  "writeRoots": [
+    "Assets/_Project/City/LA/SouthBay/",
+    "Assets/_Project/City/Data/la/r7_southbay/"
+  ],
+  "neighbors": {
+    "north": "r6_westside",
+    "east": "south_la_and_view_park",
+    "south": "south_bay_coast",
+    "west": "pacific_ocean"
+  },
+  "lariac": {
+    "heightUnits": "feet",
+    "elevUnits": "feet",
+    "areaUnits": "square_feet",
+    "note": "Convert HEIGHT feet to meters (* 0.3048) before extrusion."
+  },
+  "sandbox": {
+    "everyStorefront": "lease_or_buy_deed",
+    "everyHome": "buy_or_rent"
+  },
+  "freewayOwner": "Ricky-bot-12",
+  "surfaceRoads": "connect to freeway ramp endpoints; do not emit motorway decks"
+}

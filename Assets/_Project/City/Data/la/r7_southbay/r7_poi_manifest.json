@@ -1,0 +1,171 @@
+{
+  "regionId": "r7_southbay",
+  "regionName": "Culver City / Marina del Rey / Playa Vista / Inglewood / LAX / El Segundo",
+  "map": "la_tycoon_map.png",
+  "mapSizePx": [5440, 3060],
+  "sandboxRule": "Every storefront is leasable or purchasable; every home can be bought or rented.",
+  "anchorNote": "Pixel positions are approximate on the 5440x3060 design map. World coordinates wait for the coordinator georeference.",
+  "pins": [
+    {
+      "id": "r7_culver_city",
+      "key": "B",
+      "category": "business",
+      "title": "CULVER CITY",
+      "subtitle": "Film Studios, Tech & Dining",
+      "approxPx": [1680, 1680],
+      "inRegion": true,
+      "ownable": true,
+      "leaseOrBuy": true
+    },
+    {
+      "id": "r7_marina_harbor",
+      "key": "P",
+      "category": "park",
+      "title": "MARINA DEL REY",
+      "subtitle": "Harbor & Yacht Slips",
+      "approxPx": [1180, 1980],
+      "inRegion": true,
+      "ownable": false,
+      "venue": true
+    },
+    {
+      "id": "r7_harbor_vip",
+      "key": "!",
+      "category": "syndicate",
+      "title": "HARBOR VIP LOUNGE",
+      "subtitle": "Syndicate Backroom Loans",
+      "approxPx": [1120, 2140],
+      "inRegion": true,
+      "ownable": true,
+      "notes": "No-check hard loans. Placed on the Marina del Rey harbor mole."
+    },
+    {
+      "id": "r7_lax_cargo",
+      "key": "W",
+      "category": "warehouse",
+      "title": "LAX CARGO HUB",
+      "subtitle": "Air Freight & Logistics",
+      "approxPx": [1680, 2680],
+      "inRegion": true,
+      "ownable": true,
+      "leaseOrBuy": true
+    },
+    {
+      "id": "r7_mar_vista_palms",
+      "key": "H",
+      "category": "home",
+      "title": "MAR VISTA / PALMS",
+      "subtitle": "Buy/Rent Houses & Duplexes",
+      "approxPx": [1480, 1520],
+      "inRegion": true,
+      "ownable": true,
+      "buyOrRent": true,
+      "notes": "Northern edge of R7; Palms may straddle the Westside border once the coordinator polygon lands."
+    },
+    {
+      "id": "r7_inglewood_south_bay",
+      "key": "H",
+      "category": "home",
+      "title": "INGLEWOOD / SOUTH BAY",
+      "subtitle": "Buy/Rent Homes & Rentals",
+      "approxPx": [2140, 2780],
+      "inRegion": true,
+      "ownable": true,
+      "buyOrRent": true
+    }
+  ],
+  "neighborPinsObserved": [
+    {
+      "key": "B",
+      "title": "VENICE BEACH",
+      "subtitle": "Boardwalk Shops & Cafes",
+      "ownerHint": "Westside / Ricky-bot-9",
+      "inRegion": false
+    },
+    {
+      "key": "B",
+      "title": "SANTA MONICA",
+      "subtitle": "Promenade, Pier & Shops",
+      "ownerHint": "Westside / Ricky-bot-9",
+      "inRegion": false
+    },
+    {
+      "key": "H",
+      "title": "VIEW PARK / BALDWIN",
+      "subtitle": "Buy/Rent Suburban Homes",
+      "ownerHint": "Likely east of R7; confirm against coordinator polygon",
+      "inRegion": false
+    },
+    {
+      "key": "H",
+      "title": "MID-CITY",
+      "subtitle": "Buy/Rent Apartments & Homes",
+      "ownerHint": "North/east neighbor",
+      "inRegion": false
+    },
+    {
+      "key": "B",
+      "title": "SOUTH LA",
+      "subtitle": "Corner Stores & Strip Malls",
+      "ownerHint": "Ricky-bot-8",
+      "inRegion": false
+    }
+  ],
+  "requiredLandmarksWithoutMapPins": [
+    {
+      "id": "r7_sofi",
+      "name": "SoFi Stadium / Hollywood Park",
+      "category": "park",
+      "reason": "Named in the R7 brief. Not labeled as its own pin on the zooms read so far; place from real geography inside Inglewood."
+    },
+    {
+      "id": "r7_forum",
+      "name": "Kia Forum",
+      "category": "nightlife",
+      "reason": "Named in the R7 brief. No dedicated pin found on the design-map zooms."
+    },
+    {
+      "id": "r7_lax_theme",
+      "name": "LAX Theme Building",
+      "category": "park",
+      "reason": "Named in the R7 brief. Airport is drawn; Theme Building pin not found on zooms."
+    },
+    {
+      "id": "r7_playa_vista",
+      "name": "Playa Vista",
+      "category": "business",
+      "reason": "Named in the R7 brief. District is drawn between Marina and the 405; no dedicated pin found."
+    },
+    {
+      "id": "r7_el_segundo",
+      "name": "El Segundo",
+      "category": "business",
+      "reason": "Named in the R7 brief. South of LAX on the map; no dedicated pin found on zooms."
+    }
+  ],
+  "streetLabels": [
+    "405",
+    "10",
+    "105",
+    "110",
+    "LINCOLN BLVD",
+    "SEPULVEDA BLVD",
+    "VENICE BLVD",
+    "JEFFERSON BLVD",
+    "CRENSHAW BLVD",
+    "MANCHESTER AVE",
+    "SLAUSON AVE",
+    "WASHINGTON BLVD",
+    "EXPOSITION BLVD",
+    "FIGUEROA"
+  ],
+  "districtPalette": {
+    "culverCity": "studio lots, low brick and stucco downtown, palms, warm beige",
+    "marinaDelRey": "harbor basins, white condo slabs, boardwalk retail, teal water",
+    "playaVista": "mid-rise tech campus, pale concrete, landscaped courts",
+    "inglewood": "small-lot homes, commercial strips, stadium bowl",
+    "lax": "runways, cargo sheds, Theme Building, hotel slabs",
+    "elSegundo": "aerospace offices, low industrial, beach-adjacent grid"
+  },
+  "transcriptionStatus": "partial — pin hunt still running; SoFi/Forum/Theme Building pins not confirmed on map"
+}
