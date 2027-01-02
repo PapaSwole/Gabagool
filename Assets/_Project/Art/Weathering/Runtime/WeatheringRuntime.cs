@@ -16,6 +16,7 @@ namespace Gabagool.Art.Weathering
     {
         public const string LitShaderName = "Gabagool/Lit Weathering";
         public const string FacadeShaderName = "Gabagool/Realistic Facade";
+        public const string WeatheredPbrShaderName = "Gabagool/Weathered PBR";
         public const string UrpLitShaderName = "Universal Render Pipeline/Lit";
         public const float DefaultGroundY = 0.15f;
 
@@ -53,7 +54,7 @@ namespace Gabagool.Art.Weathering
         {
             if (shader == null) return false;
             string n = shader.name;
-            return n == LitShaderName || n == FacadeShaderName;
+            return n == LitShaderName || n == FacadeShaderName || n == WeatheredPbrShaderName;
         }
 
         public static bool IsBuildingWall(Renderer renderer)

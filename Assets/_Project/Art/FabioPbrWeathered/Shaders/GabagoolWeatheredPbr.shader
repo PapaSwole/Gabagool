@@ -13,6 +13,8 @@ Shader "Gabagool/Weathered PBR"
         _Smoothness("Smoothness Scale", Range(0, 2)) = 1
         _TileMeters("Tile Size (m)", Float) = 2.4
         _Cull("Cull", Float) = 2
+        [HideInInspector] _WeatheringUseBounds("Weathering Use Bounds", Float) = 0
+        [HideInInspector] _WeatheringMeshRoofY("Weathering Mesh Roof Y", Float) = 0
     }
 
     SubShader
@@ -22,6 +24,7 @@ Shader "Gabagool/Weathered PBR"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "../../Weathering/Shaders/GabagoolWeathering.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -31,6 +34,8 @@ Shader "Gabagool/Weathered PBR"
             half _Smoothness;
             float _TileMeters;
             half _Cull;
+            half _WeatheringUseBounds;
+            float _WeatheringMeshRoofY;
         CBUFFER_END
         ENDHLSL
 
@@ -134,15 +139,18 @@ Shader "Gabagool/Weathered PBR"
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, uv);
                 float3 normalWS = normalize(t * nTS.x + b * nTS.y + n * nTS.z);
+                half smoothness = saturate(mask.a * _Smoothness);
+                half occlusion = 1;
+                GabagoolApplyWeathering(i.positionWS, n, _WeatheringUseBounds, _WeatheringMeshRoofY, albedo, occlusion, smoothness);
 
                 SurfaceData surf = (SurfaceData)0;
                 surf.albedo = albedo;
                 surf.metallic = saturate(mask.r * _Metallic);
                 surf.specular = 0;
-                surf.smoothness = saturate(mask.a * _Smoothness);
+                surf.smoothness = smoothness;
                 surf.normalTS = half3(0, 0, 1);
                 surf.emission = 0;
-                surf.occlusion = 1;
+                surf.occlusion = occlusion;
                 surf.alpha = 1;
                 surf.clearCoatMask = 0;
                 surf.clearCoatSmoothness = 1;

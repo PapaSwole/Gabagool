@@ -29,6 +29,7 @@ def main() -> int:
     editor = ROOT / "Assets/_Project/Art/Weathering/Editor/WeatheringSetup.cs"
     keeper = ROOT / "Assets/_Project/Art/Weathering/Resources/M_WeatheringLit.mat"
     facade = ROOT / "Assets/_Project/Art/Realistic/Shaders/GabagoolRealisticFacade.shader"
+    weathered_pbr = ROOT / "Assets/_Project/Art/FabioPbrWeathered/Shaders/GabagoolWeatheredPbr.shader"
     pc = ROOT / "Assets/Settings/PC_Renderer.asset"
     day = ROOT / "Assets/_Project/City/Lighting/City_DayProfile.asset"
     night = ROOT / "Assets/_Project/City/Lighting/City_NightProfile.asset"
@@ -56,6 +57,9 @@ def main() -> int:
     facade_text = facade.read_text() if facade.exists() else ""
     check("GabagoolWeathering.hlsl" in facade_text, "facade shader includes the weathering layer")
     check(facade_text.count("GabagoolApplyWeathering") >= 2, "facade forward and GBuffer passes apply weathering")
+    pbr_text = weathered_pbr.read_text() if weathered_pbr.exists() else ""
+    check("GabagoolWeathering.hlsl" in pbr_text, "weathered PBR shader includes the weathering layer")
+    check("GabagoolApplyWeathering" in pbr_text, "weathered PBR shader applies sidewalk AO and grime")
 
     runtime_text = runtime.read_text() if runtime.exists() else ""
     check("Gabagool/Lit Weathering" in runtime_text, "runtime swaps Lit materials onto the weathering shader")
