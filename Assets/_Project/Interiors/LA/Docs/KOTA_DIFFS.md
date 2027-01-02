@@ -100,3 +100,17 @@ Lease / purchase stays on E. Do not bind F7 or F9.
 | Wedding chapel S / M / L | WeddingChapel | B | |
 | Pawn S / M / L | PawnShop | ! | Hidden backroom door |
 | Fremont bar S / M / L | Bar | N | Interior canopy neon |
+
+## 7. Fabio-LA-int-2 — Vegas nightclub + bar
+
+Every nightlife kit root carries `LAInteriorOwnershipHook`. Map marker `N`.
+
+| Field | Nightclub S / M / L | Bar S / M / L |
+| --- | --- | --- |
+| `category` | `Nightclub` | `Bar` |
+| `leasePerDay` | 220 / 410 / 860 | 140 / 260 / 490 |
+| `purchasePrice` | 32000 / 68000 / 145000 | 20000 / 42000 / 90000 |
+| `leasable` / `purchasable` | true / true | true / true |
+| `businessId` | `LA_Nightclub_{S\|M\|L}_{Strip\|Mega}` | `LA_Bar_{S\|M\|L}_{Fremont\|Lounge\|Sports}` |
+
+Same E-key lease/purchase path as section 2. Nightlife kits do not reference `BusinessProperty`, `CompanyEconomyManager`, or NGO types. Casino floors, showrooms, chapels, and pawn shops are out of this squad's scope.
