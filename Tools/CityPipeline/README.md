@@ -31,7 +31,7 @@ python3 Tools/CityPipeline/vegas/validate_ring.py --ring ring01 --layout Assets/
 python3 Tools/CityPipeline/vegas/merge_rings.py
 ```
 
-`fetch_ring.py` downloads OSM plus City of Las Vegas landuse footprints, downtown heights, and Microsoft footprints, with ArcGIS pagination. `emit_ring.py` reuses shared dressing and building prefabs. Partial emits should pass `--cells` and `--no-manifest`.
+`fetch_ring.py` downloads OSM plus City of Las Vegas landuse footprints, downtown heights, and Microsoft footprints, with ArcGIS pagination. `emit_ring.py` reuses shared dressing and building prefabs. Partial emits should pass `--cells` and `--no-manifest`. Microsoft CSV row ids can repeat across rings, so a later ring writes those colliding enterable prefabs under `Assets/_Project/City/Prefabs/Vegas/{ringId}/` instead of replacing the Ring 0 Floor scale.
 
 Road / building clearance:
 

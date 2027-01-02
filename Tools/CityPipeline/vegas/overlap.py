@@ -315,7 +315,7 @@ def recover_missing_from_cells(layout: dict, cap: str) -> dict:
     for scene in sorted(cell_folder.glob(f"{cap}_Cell_*.unity")):
         text = scene.read_text()
         cell = _scene_cell(scene, cap)
-        scene_buildings = parse_scene_buildings(text)
+        scene_buildings = parse_scene_buildings(text, cap)
         for b in scene_buildings:
             if b["id"] in have_b:
                 continue
@@ -367,7 +367,7 @@ def parse_scene_roads(text: str, cell: tuple[int, int]) -> list[dict]:
     return roads
 
 
-def parse_scene_buildings(text: str) -> list[dict]:
+def parse_scene_buildings(text: str, cap: str = "") -> list[dict]:
     buildings = []
     for match in CUBE_BLD_RE.finditer(text):
         name = match.group(1)
@@ -405,7 +405,7 @@ def parse_scene_buildings(text: str) -> list[dict]:
             continue
         cx, cz = xs[0], zs[0]
         yaw = yaws[0] if yaws else 0.0
-        width, depth, height = _prefab_size(bid)
+        width, depth, height = _prefab_size(bid, cap)
         buildings.append(
             {
                 "id": bid,
@@ -425,8 +425,14 @@ def parse_scene_buildings(text: str) -> list[dict]:
     return buildings
 
 
-def _prefab_size(building_id: str) -> tuple[float, float, float]:
-    path = ROOT / "Assets/_Project/City/Prefabs/Vegas" / f"Bld_{building_id}.prefab"
+def _prefab_size(building_id: str, cap: str = "") -> tuple[float, float, float]:
+    candidates = []
+    if cap == "Vegas_R01":
+        candidates.append(ROOT / "Assets/_Project/City/Prefabs/Vegas/ring01" / f"Bld_{building_id}.prefab")
+    elif cap == "Vegas_R02":
+        candidates.append(ROOT / "Assets/_Project/City/Prefabs/Vegas/ring02" / f"Bld_{building_id}.prefab")
+    candidates.append(ROOT / "Assets/_Project/City/Prefabs/Vegas" / f"Bld_{building_id}.prefab")
+    path = next((candidate for candidate in candidates if candidate.exists()), candidates[-1])
     if not path.exists():
         matches = list((ROOT / "Assets/_Project/City").rglob(f"Bld_{building_id}.prefab"))
         path = matches[0] if matches else path
