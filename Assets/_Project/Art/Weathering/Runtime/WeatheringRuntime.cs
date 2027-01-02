@@ -153,14 +153,18 @@ namespace Gabagool.Art.Weathering
             _instance = go.AddComponent<WeatheringRuntime>();
         }
 
+        readonly HashSet<string> _appliedScenes = new HashSet<string>();
+
         void OnEnable()
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
         }
 
         void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneUnloaded -= OnSceneUnloaded;
         }
 
         void Start()
@@ -174,12 +178,26 @@ namespace Gabagool.Art.Weathering
             WeatheringLayer.PushGlobals();
             ApplyScene(scene);
             EnsureSsaoVolume();
-            // Facade applier also runs on scene load; wrap whatever material it left.
-            CancelInvoke(nameof(ApplyAllLoaded));
-            // Other dressers swap PBR materials on the same load; wrap whatever they leave.
-            Invoke(nameof(ApplyAllLoaded), 0.05f);
-            Invoke(nameof(ApplyAllLoaded), 0.35f);
-            Invoke(nameof(ApplyAllLoaded), 1.25f);
+            // Dressers swap materials on the same cell; wrap that cell only.
+            StartCoroutine(ReapplySceneSoon(scene.name));
+        }
+
+        void OnSceneUnloaded(Scene scene)
+        {
+            if (scene.IsValid())
+                _appliedScenes.Remove(scene.name);
+        }
+
+        System.Collections.IEnumerator ReapplySceneSoon(string sceneName)
+        {
+            yield return null;
+            yield return null;
+            Scene scene = SceneManager.GetSceneByName(sceneName);
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                _appliedScenes.Remove(sceneName);
+                ApplyScene(scene);
+            }
         }
 
         void ApplyAllLoaded()
@@ -192,6 +210,8 @@ namespace Gabagool.Art.Weathering
         public static int ApplyScene(Scene scene)
         {
             if (!WeatheringLayer.Enabled || !scene.IsValid() || !scene.isLoaded)
+                return 0;
+            if (_instance != null && !_instance._appliedScenes.Add(scene.name))
                 return 0;
             EnsureShader();
             int touched = 0;
