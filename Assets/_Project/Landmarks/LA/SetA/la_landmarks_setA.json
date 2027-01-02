@@ -1,0 +1,305 @@
+{
+  "format": "gabagool.la.landmarks.v1",
+  "version": 1,
+  "set": "A",
+  "georef": {
+    "source": "Tools/CityPipeline/city/la.json when present, else fallback equirectangular",
+    "anchor_lat": 34.0483,
+    "anchor_lon": -118.2517,
+    "axis_x": "east",
+    "axis_z": "north",
+    "meters_per_unit": 1.0,
+    "projection": "equirectangular",
+    "heading_convention": "heading_deg is Unity yaw and the compass heading of prefab local +Z (0=north, 90=east). facade_heading_deg is the compass direction the primary facade faces.",
+    "coordinator_la_json": "Tools/CityPipeline/city/la.json"
+  },
+  "landmarks": [
+    {
+      "id": "hollywood_sign",
+      "name": "Hollywood Sign",
+      "prefab": "Assets/_Project/Landmarks/LA/SetA/Prefabs/LA_HollywoodSign.prefab",
+      "lat": 34.13406,
+      "lon": -118.3216595,
+      "heading_deg": 176.8,
+      "facade_heading_deg": 176.8,
+      "footprint_m": [
+        107.0,
+        3.2
+      ],
+      "height_m": 14.1,
+      "clear_footprint_xz": [
+        {
+          "x": -54.0,
+          "z": -2.2
+        },
+        {
+          "x": 54.0,
+          "z": -2.2
+        },
+        {
+          "x": 54.0,
+          "z": 1.4
+        },
+        {
+          "x": -54.0,
+          "z": 1.4
+        }
+      ],
+      "road_clearance_note": "Hillside letters only. Mount Lee Drive is ~40 m north of the letter line; the clear polygon stays on the sign pad and does not cover the service road.",
+      "lod0_tris": 1752,
+      "lod1_tris": 120,
+      "lod2_tris": 108,
+      "heading": 176.8,
+      "headingDeg": 176.8,
+      "heightMeters": 14.1,
+      "footprintMeters": {
+        "width": 107.0,
+        "depth": 3.2
+      }
+    },
+    {
+      "id": "griffith_observatory",
+      "name": "Griffith Observatory",
+      "prefab": "Assets/_Project/Landmarks/LA/SetA/Prefabs/LA_GriffithObservatory.prefab",
+      "lat": 34.1182471,
+      "lon": -118.3003659,
+      "heading_deg": 180.0,
+      "facade_heading_deg": 180.0,
+      "footprint_m": [
+        72.0,
+        53.6
+      ],
+      "height_m": 23.5,
+      "clear_footprint_xz": [
+        {
+          "x": -36.0,
+          "z": -26.8
+        },
+        {
+          "x": 36.0,
+          "z": -26.8
+        },
+        {
+          "x": 36.0,
+          "z": 26.8
+        },
+        {
+          "x": -36.0,
+          "z": 26.8
+        }
+      ],
+      "road_clearance_note": "Building mass only, matching the 236 ft by 176 ft above-ground plan. Public Observatory Road stays outside this polygon; on-site paths and the loading drive are not treated as city streets.",
+      "lod0_tris": 712,
+      "lod1_tris": 276,
+      "lod2_tris": 76,
+      "heading": 180.0,
+      "headingDeg": 180.0,
+      "heightMeters": 23.5,
+      "footprintMeters": {
+        "width": 72.0,
+        "depth": 53.6
+      }
+    },
+    {
+      "id": "capitol_records",
+      "name": "Capitol Records Building",
+      "prefab": "Assets/_Project/Landmarks/LA/SetA/Prefabs/LA_CapitolRecords.prefab",
+      "lat": 34.1031682,
+      "lon": -118.3262672,
+      "heading_deg": 270.0,
+      "facade_heading_deg": 270.0,
+      "footprint_m": [
+        36.1,
+        55.3
+      ],
+      "height_m": 67.0,
+      "clear_footprint_xz": [
+        {
+          "x": -17.2,
+          "z": -26.2
+        },
+        {
+          "x": 17.2,
+          "z": -26.2
+        },
+        {
+          "x": 17.2,
+          "z": 26.2
+        },
+        {
+          "x": -17.2,
+          "z": 26.2
+        }
+      ],
+      "road_clearance_note": "OSM building footprint. Vine Street centerline is ~16 m west of the parcel edge; the Walk of Fame sidewalk is not a vehicle road. Clear polygon stays inside the building and off Vine.",
+      "lod0_tris": 1376,
+      "lod1_tris": 138,
+      "lod2_tris": 58,
+      "heading": 270.0,
+      "headingDeg": 270.0,
+      "heightMeters": 67.0,
+      "footprintMeters": {
+        "width": 36.1,
+        "depth": 55.3
+      }
+    },
+    {
+      "id": "walt_disney_concert_hall",
+      "name": "Walt Disney Concert Hall",
+      "prefab": "Assets/_Project/Landmarks/LA/SetA/Prefabs/LA_WaltDisneyConcertHall.prefab",
+      "lat": 34.0556342,
+      "lon": -118.2495996,
+      "heading_deg": 128.0,
+      "facade_heading_deg": 128.0,
+      "footprint_m": [
+        110.0,
+        88.0
+      ],
+      "height_m": 36.7,
+      "clear_footprint_xz": [
+        {
+          "x": -52.0,
+          "z": -40.0
+        },
+        {
+          "x": 50.0,
+          "z": -40.0
+        },
+        {
+          "x": 54.0,
+          "z": 8.0
+        },
+        {
+          "x": 28.0,
+          "z": 42.0
+        },
+        {
+          "x": -30.0,
+          "z": 40.0
+        },
+        {
+          "x": -54.0,
+          "z": 6.0
+        }
+      ],
+      "road_clearance_note": "Hall mass inset from the 3.6-acre block. OSM site outline comes within ~7 m of Hope Street; this clear polygon stays inside the hall and gardens and off Grand, Hope, 1st, and 2nd.",
+      "lod0_tris": 288,
+      "lod1_tris": 66,
+      "lod2_tris": 36,
+      "heading": 128.0,
+      "headingDeg": 128.0,
+      "heightMeters": 36.7,
+      "footprintMeters": {
+        "width": 110.0,
+        "depth": 88.0
+      }
+    },
+    {
+      "id": "us_bank_tower",
+      "name": "U.S. Bank Tower",
+      "prefab": "Assets/_Project/Landmarks/LA/SetA/Prefabs/LA_USBankTower.prefab",
+      "lat": 34.0510601,
+      "lon": -118.2544347,
+      "heading_deg": 218.0,
+      "facade_heading_deg": 218.0,
+      "footprint_m": [
+        58.1,
+        58.8
+      ],
+      "height_m": 310.3,
+      "clear_footprint_xz": [
+        {
+          "x": -27.0,
+          "z": -27.0
+        },
+        {
+          "x": 27.0,
+          "z": -27.0
+        },
+        {
+          "x": 29.0,
+          "z": 0.0
+        },
+        {
+          "x": 27.0,
+          "z": 27.0
+        },
+        {
+          "x": -27.0,
+          "z": 27.0
+        },
+        {
+          "x": -29.0,
+          "z": 0.0
+        }
+      ],
+      "road_clearance_note": "Tower footprint from OSM way 23973401. West 5th Street is ~19 m from the tower edge; Hope Place is ~19 m away. Clear polygon is the tower shaft only, not the library plaza.",
+      "lod0_tris": 904,
+      "lod1_tris": 130,
+      "lod2_tris": 22,
+      "heading": 218.0,
+      "headingDeg": 218.0,
+      "heightMeters": 310.3,
+      "footprintMeters": {
+        "width": 58.1,
+        "depth": 58.8
+      }
+    },
+    {
+      "id": "crypto_com_arena",
+      "name": "Crypto.com Arena",
+      "prefab": "Assets/_Project/Landmarks/LA/SetA/Prefabs/LA_CryptoComArena.prefab",
+      "lat": 34.0431406,
+      "lon": -118.2670552,
+      "heading_deg": 127.3,
+      "facade_heading_deg": 127.3,
+      "footprint_m": [
+        168.0,
+        128.0
+      ],
+      "height_m": 45.7,
+      "clear_footprint_xz": [
+        {
+          "x": -78.0,
+          "z": -58.0
+        },
+        {
+          "x": 70.0,
+          "z": -58.0
+        },
+        {
+          "x": 84.0,
+          "z": -10.0
+        },
+        {
+          "x": 78.0,
+          "z": 52.0
+        },
+        {
+          "x": 10.0,
+          "z": 64.0
+        },
+        {
+          "x": -70.0,
+          "z": 50.0
+        },
+        {
+          "x": -84.0,
+          "z": 0.0
+        }
+      ],
+      "road_clearance_note": "Arena bowl plus Figueroa lobby, inset from the full OSM stadium outline. South Figueroa Street is ~22 m from the OSM edge; Chick Hearn Court and 12th Street stay outside this polygon.",
+      "lod0_tris": 520,
+      "lod1_tris": 170,
+      "lod2_tris": 102,
+      "heading": 127.3,
+      "headingDeg": 127.3,
+      "heightMeters": 45.7,
+      "footprintMeters": {
+        "width": 168.0,
+        "depth": 128.0
+      }
+    }
+  ],
+  "landmarkManifestGlob": "Assets/_Project/Landmarks/LA/SetA/**/*.json"
+}
