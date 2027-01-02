@@ -136,7 +136,9 @@ namespace Gabagool.City
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
             LightProbeGroup group = go.AddComponent<LightProbeGroup>();
+            #if UNITY_EDITOR
             group.probePositions = positions;
+            #endif
             return group;
         }
 

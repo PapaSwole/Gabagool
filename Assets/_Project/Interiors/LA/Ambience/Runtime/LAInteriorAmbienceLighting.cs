@@ -39,7 +39,9 @@ namespace Gabagool.Interiors.LA
                 var probesGo = new GameObject("LightProbes");
                 probesGo.transform.SetParent(ambience, false);
                 var group = probesGo.AddComponent<LightProbeGroup>();
+                #if UNITY_EDITOR
                 group.probePositions = BuildProbeGrid(floor, ambience);
+                #endif
             }
 
             if (ambience.Find("WarmPractical") == null)
