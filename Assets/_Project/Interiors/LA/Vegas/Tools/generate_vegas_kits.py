@@ -21,11 +21,19 @@ MESH_CUBE = 10202
 MESH_CYL = 10206
 
 MAT = {
-    "carpet": "7a3ef26721fdb5b4382621de0fcb8ae9",
+    "carpet": "9e5ba149d40b51adb28dfa698b0835b2",
     "felt": "c1fd775eb207fe3488e6b9101c18fb62",
-    "gold": "f51040a47ca924f46b2637ced6c4f72e",
-    "casino_wall": "e0471f15096ca7844a510b64402ea2ab",
-    "casino_wood": "35203d54b7e1f92419f6746f805b9a0e",
+    "gold": "90fb9ac10c52a9d5ace4f21494ee82c1",
+    "casino_wall": "ea694be93fba44241ef0e58b94912796",
+    "casino_wood": "d7ab18ea25f37ce29e3f10d0f5d18cc3",
+    "marble": "a0b94641bf744782b968624495047884",
+    "wood_floor": "5754bb76d7cc1618b4b657504fbd06ff",
+    "fabric": "83b6c7a861e854f3b3ec4cbefdfb98d3",
+    "leather": "4c4bf21c5914fcf6480b89d5e8f31984",
+    "tile": "c0c2100ca65f3bab67d9a100f02a0b11",
+    "metal": "90fb9ac10c52a9d5ace4f21494ee82c1",
+    "plaster": "ea694be93fba44241ef0e58b94912796",
+    "millwork": "d7ab18ea25f37ce29e3f10d0f5d18cc3",
     "slot_body": "a1ae80b3c9570394194f3d673b42866d",
     "slot_screen": "ab5e31588be76484b914e1198adc5801",
     "slot_cabinet": "a53286d67159674478bf00c75467cc79",
@@ -38,23 +46,23 @@ MAT = {
     "lounge_bar": "4ba55fa5b07978d4aa237b0114217fe8",
     "lounge_bartop": "8d8d7b876b157d54eb43245a6d2d997a",
     "lounge_stage": "60132f79224eff14da7a175d1a2060be",
-    "lounge_velvet": "cdb2c0d80126a0a43ba3320f45568111",
+    "lounge_velvet": "83b6c7a861e854f3b3ec4cbefdfb98d3",
     "lounge_floor": "821415fe96825b74f815e0f1d99bc2ee",
-    "diner_floor": "cd0d898d898c9e84bb57bc26f37ab012",
-    "diner_booth": "4a1c2d88849681c4f863769e8944744d",
-    "diner_wall": "02511007b87a45f4b9cb820610365f7c",
+    "diner_floor": "c0c2100ca65f3bab67d9a100f02a0b11",
+    "diner_booth": "4c4bf21c5914fcf6480b89d5e8f31984",
+    "diner_wall": "ea694be93fba44241ef0e58b94912796",
     "diner_cream": "a63a36c40735e4b43a9e8b5696c3c0ab",
-    "pawn_floor": "9d4d267a7e558b84f8fb26a5e3adc23d",
-    "pawn_wall": "dffb7be081494074abb942a5b8f8bcd6",
-    "pawn_rack": "a1b2c3d4e5f6478899aabbccddeeff01",
+    "pawn_floor": "5754bb76d7cc1618b4b657504fbd06ff",
+    "pawn_wall": "ea694be93fba44241ef0e58b94912796",
+    "pawn_rack": "90fb9ac10c52a9d5ace4f21494ee82c1",
     "pawn_glass": "443cfea28ab5ee7478f17cdf32c188e5",
     "pawn_trim": "656400519e9610b43a9c7a9fdf1d8588",
     "pawn_office": "5a35f0c2d21112d4999aa7916d29759b",
-    "ceiling": "b2681d24ea6ec8a478493d1f167da73d",
-    "chrome": "9560b870c32c975428781104bdcb62e9",
-    "steel": "3d22717291cd4a04ba49910e9d95ae69",
-    "interior_lit": "3590d35e9f4c584c95f74dbe568d940a",
-    "stucco": "4f10be5d4c7899fc012f29c8a5361840",
+    "ceiling": "ea694be93fba44241ef0e58b94912796",
+    "chrome": "90fb9ac10c52a9d5ace4f21494ee82c1",
+    "steel": "90fb9ac10c52a9d5ace4f21494ee82c1",
+    "interior_lit": "a0b94641bf744782b968624495047884",
+    "stucco": "ea694be93fba44241ef0e58b94912796",
     "bottle": "96aed9228bb6f074e94a09620389f14d",
 }
 
@@ -217,6 +225,9 @@ class Prefab:
         _, _, lod1 = self.add_mesh(
             name + "_LOD1", tr, (0, 0, 0), (scale[0] * 0.98, scale[1] * 0.98, scale[2] * 0.98), mat, collider=False
         )
+        _, _, lod2 = self.add_mesh(
+            name + "_LOD2", tr, (0, 0, 0), (scale[0] * 0.9, max(0.08, scale[1] * 0.55), scale[2] * 0.9), mat, collider=False
+        )
         lod = self.nid()
         self._append(go, lod)
         self.chunks.append(
@@ -224,9 +235,40 @@ class Prefab:
             f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {go}}}\n"
             f"  serializedVersion: 2\n  m_LocalReferencePoint: {{x: 0, y: 0, z: 0}}\n  m_Size: {fmt(max(scale))}\n"
             f"  m_FadeMode: 0\n  m_AnimateCrossFading: 0\n  m_LastLODIsBillboard: 0\n  m_LODs:\n"
-            f"  - screenRelativeHeight: 0.18\n    fadeTransitionWidth: 0\n    renderers:\n    - renderer: {{fileID: {lod0}}}\n"
-            f"  - screenRelativeHeight: 0.04\n    fadeTransitionWidth: 0\n    renderers:\n    - renderer: {{fileID: {lod1}}}\n"
+            f"  - screenRelativeHeight: 0.22\n    fadeTransitionWidth: 0\n    renderers:\n    - renderer: {{fileID: {lod0}}}\n"
+            f"  - screenRelativeHeight: 0.08\n    fadeTransitionWidth: 0\n    renderers:\n    - renderer: {{fileID: {lod1}}}\n"
+            f"  - screenRelativeHeight: 0.02\n    fadeTransitionWidth: 0\n    renderers:\n    - renderer: {{fileID: {lod2}}}\n"
             f"  m_Enabled: 1\n"
+        )
+
+    def add_reflection_probe(self, parent_tr, pos, box):
+        go, tr, pr = self.nid(), self.nid(), self.nid()
+        self._go(go, "ReflectionProbe", [tr, pr], 0)
+        self._tr(tr, go, parent_tr, pos, (0, 0, 0, 1), (1, 1, 1))
+        self._attach(parent_tr, tr)
+        bx, by, bz = box
+        self.chunks.append(
+            f"--- !u!215 &{pr}\nReflectionProbe:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {go}}}\n"
+            f"  m_Enabled: 1\n  serializedVersion: 2\n  m_Type: 0\n  m_Mode: 0\n  m_RefreshMode: 2\n  m_TimeSlicingMode: 0\n"
+            f"  m_Resolution: 128\n  m_UpdateFrequency: 0\n  m_BoxSize: {{x: {fmt(bx)}, y: {fmt(by)}, z: {fmt(bz)}}}\n"
+            f"  m_BoxOffset: {{x: 0, y: 0, z: 0}}\n  m_NearClip: 0.3\n  m_FarClip: 80\n  m_ShadowDistance: 20\n"
+            f"  m_ClearFlags: 1\n  m_BackGroundColor: {{r: 0.12, g: 0.08, b: 0.05, a: 0}}\n"
+            f"  m_CullingMask:\n    serializedVersion: 2\n    m_Bits: 4294967295\n  m_IntensityMultiplier: 1\n"
+            f"  m_BlendDistance: 1\n  m_HDR: 1\n  m_BoxProjection: 1\n  m_RenderDynamicObjects: 0\n"
+            f"  m_UseOcclusionCulling: 1\n  m_Importance: 1\n  m_CustomBakedTexture: {{fileID: 0}}\n"
+        )
+
+    def add_light_probes(self, parent_tr, positions):
+        go, tr, lp = self.nid(), self.nid(), self.nid()
+        self._go(go, "LightProbeGroup", [tr, lp], 0)
+        self._tr(tr, go, parent_tr, (0, 0, 0), (0, 0, 0, 1), (1, 1, 1))
+        self._attach(parent_tr, tr)
+        lines = "\n".join(f"  - {{x: {fmt(x)}, y: {fmt(y)}, z: {fmt(z)}}}" for x, y, z in positions)
+        self.chunks.append(
+            f"--- !u!220 &{lp}\nLightProbeGroup:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            f"  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {go}}}\n"
+            f"  m_Enabled: 1\n  m_ProbePositions:\n{lines}\n"
         )
 
     def add_light(self, name, parent_tr, pos, color, intensity, range_, baked=True):
@@ -460,9 +502,33 @@ def build_shell(p: Prefab, w, d, h, floor, wall, trim, back_door: bool, loft: bo
         if header > 0.05:
             p.add_mesh("Wall_Back_Header", p.root_tr, (0, 2.8 + header * 0.5, d + 0.08), (2.4, header, 0.16), wall, static=127)
         p.add_socket(p.root_tr, (0, 0, d), 180, False, "DoorSocket_Back")
+    # Millwork: base, chair rail, crown, coffered soffit. Keep the door clear zone empty.
+    mill = MAT["millwork"]
+    p.add_mesh("Baseboard_L", p.root_tr, (-hw + 0.06, 0.09, d * 0.5), (0.08, 0.18, d - 0.2), mill, collider=False)
+    p.add_mesh("Baseboard_R", p.root_tr, (hw - 0.06, 0.09, d * 0.5), (0.08, 0.18, d - 0.2), mill, collider=False)
+    p.add_mesh("ChairRail_L", p.root_tr, (-hw + 0.05, 0.95, d * 0.5), (0.05, 0.08, d - 0.3), mill, collider=False)
+    p.add_mesh("ChairRail_R", p.root_tr, (hw - 0.05, 0.95, d * 0.5), (0.05, 0.08, d - 0.3), mill, collider=False)
+    p.add_mesh("Crown_L", p.root_tr, (-hw + 0.08, h - 0.08, d * 0.5), (0.12, 0.14, d - 0.2), mill, collider=False)
+    p.add_mesh("Crown_R", p.root_tr, (hw - 0.08, h - 0.08, d * 0.5), (0.12, 0.14, d - 0.2), mill, collider=False)
+    p.add_mesh("Soffit", p.root_tr, (0, h - 0.18, d * 0.5), (w - 0.5, 0.08, d - 0.6), MAT["plaster"], collider=False)
+    coffers = max(2, int(d / 3.2))
+    for i in range(coffers):
+        z = 1.6 + i * ((d - 3.2) / max(1, coffers - 1))
+        p.add_mesh(f"Coffer_{i}", p.root_tr, (0, h - 0.28, z), (min(2.4, w - 1.6), 0.06, 1.4), mill, collider=False)
+        p.add_mesh(f"CofferGlow_{i}", p.root_tr, (0, h - 0.32, z), (min(2.0, w - 2.0), 0.02, 1.1), MAT["neon_gold"], collider=False)
+    p.add_mesh("DoorJamb_L", p.root_tr, (-1.28, 1.4, 0.08), (0.14, 2.86, 0.22), mill, collider=False)
+    p.add_mesh("DoorJamb_R", p.root_tr, (1.28, 1.4, 0.08), (0.14, 2.86, 0.22), mill, collider=False)
+    p.add_mesh("DoorHead", p.root_tr, (0, 2.9, 0.08), (2.7, 0.16, 0.22), mill, collider=False)
     p.add_mesh("DoorFrame_L", p.root_tr, (-1.22, 1.4, 0.02), (0.08, 2.8, 0.12), trim, collider=False)
     p.add_mesh("DoorFrame_R", p.root_tr, (1.22, 1.4, 0.02), (0.08, 2.8, 0.12), trim, collider=False)
     p.add_mesh("DoorFrame_Top", p.root_tr, (0, 2.82, 0.02), (2.52, 0.08, 0.12), trim, collider=False)
+    p.add_mesh("WearDecal_Entry", p.root_tr, (0, 0.012, 1.1), (1.6, 0.01, 1.2), MAT["carpet"], collider=False)
+    p.add_reflection_probe(p.root_tr, (0, 1.8, d * 0.5), (w, h, d))
+    probes = []
+    for zi in range(3):
+        for xi in (-0.28, 0.0, 0.28):
+            probes.append((w * xi, 1.4, 1.2 + zi * (d - 2.4) / 2))
+    p.add_light_probes(p.root_tr, probes)
     p.add_empty("ClearZone_Main", p.root_tr, (0, 0, 0.75))
     p.add_empty("CounterAnchor", p.root_tr, (0, 0, 2.5))
     p.add_socket(p.root_tr, (0, 0, 0), 0, True, "DoorSocket")
@@ -476,7 +542,7 @@ def lights(p, w, d, h, color, size_key):
     for i in range(n):
         z = 1.8 + i * ((d - 3.4) / max(1, n - 1))
         p.add_fbx(f"CeilingLamp_{i}", p.root_tr, (0, h - 0.15, z), 0, "ceiling_light")
-        p.add_light(f"BakedFill_{i}", p.root_tr, (0, h - 0.35, z), color, 1.5, 7.0, True)
+        p.add_light(f"BakedFill_{i}", p.root_tr, (0, h - 0.35, z), color, 1.8, 7.5, True)
     rt = {"S": 2, "M": 3, "L": 4, "XL": 4}[size_key]
     for i in range(rt):
         x = -w * 0.28 if i % 2 == 0 else w * 0.28
@@ -725,12 +791,12 @@ DRESS = {
 }
 
 PALETTE = {
-    "casino": (MAT["carpet"], MAT["casino_wall"], MAT["gold"], (1.0, 0.85, 0.45)),
-    "showroom": (MAT["lounge_floor"], MAT["casino_wall"], MAT["gold"], (1.0, 0.4, 0.75)),
-    "buffet": (MAT["diner_floor"], MAT["diner_wall"], MAT["gold"], (1.0, 0.9, 0.7)),
-    "chapel": (MAT["interior_lit"], MAT["stucco"], MAT["gold"], (1.0, 0.95, 0.85)),
-    "pawn": (MAT["pawn_floor"], MAT["pawn_wall"], MAT["pawn_trim"], (1.0, 0.8, 0.45)),
-    "fremont_bar": (MAT["pawn_floor"], MAT["pawn_wall"], MAT["neon_cyan"], (0.4, 0.9, 1.0)),
+    "casino": (MAT["marble"], MAT["plaster"], MAT["millwork"], (1.0, 0.82, 0.55)),
+    "showroom": (MAT["carpet"], MAT["plaster"], MAT["millwork"], (1.0, 0.72, 0.48)),
+    "buffet": (MAT["tile"], MAT["plaster"], MAT["millwork"], (1.0, 0.86, 0.62)),
+    "chapel": (MAT["marble"], MAT["plaster"], MAT["millwork"], (1.0, 0.9, 0.72)),
+    "pawn": (MAT["wood_floor"], MAT["plaster"], MAT["millwork"], (1.0, 0.78, 0.5)),
+    "fremont_bar": (MAT["wood_floor"], MAT["plaster"], MAT["millwork"], (1.0, 0.7, 0.42)),
 }
 
 
