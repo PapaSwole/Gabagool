@@ -60,6 +60,33 @@ def wrapper_ids(kind: str) -> tuple[str, int, int]:
     return guid, go, tr
 
 
+_RING00_IDS: set[str] | None = None
+
+
+def ring00_building_ids() -> set[str]:
+    """Ring 0 owns the shared Vegas prefab folder. Later rings must not overwrite those files."""
+    global _RING00_IDS
+    if _RING00_IDS is None:
+        path = ROOT / "Assets/_Project/City/Data/ring00_layout.json"
+        if path.exists():
+            payload = json.loads(path.read_text())
+            _RING00_IDS = {str(b["id"]) for b in payload.get("buildings") or []}
+        else:
+            _RING00_IDS = set()
+    return _RING00_IDS
+
+
+def enterable_prefab_rel(ring_id: str, building_id: str) -> str:
+    # Microsoft CSV row ids such as ms_ms_023013100.csv_127 are reused across rings.
+    # Ring 1 used to emit into Prefabs/Vegas/Bld_{id}.prefab and replace the Ring 0
+    # Floor scale, which is what made way_864027291 overlap csv_127.
+    if ring_id != "ring00" and building_id in ring00_building_ids():
+        folder = f"Assets/_Project/City/Prefabs/Vegas/{ring_id}"
+        ensure_folder(folder)
+        return f"{folder}/Bld_{building_id}.prefab"
+    return f"Assets/_Project/City/Prefabs/Vegas/Bld_{building_id}.prefab"
+
+
 def prefab_ids(rel: str) -> tuple[str, int, int]:
     path = ROOT / rel
     guid = (ROOT / (rel + ".meta")).read_text().split("guid: ")[1].splitlines()[0].strip()
@@ -295,13 +322,12 @@ def emit_ring(
     for b in layout["buildings"]:
         if not b["enterable"]:
             continue
+        rel = enterable_prefab_rel(ring_id, b["id"])
         if wanted and (int(b["cellX"]), int(b["cellZ"])) not in wanted:
-            rel = f"Assets/_Project/City/Prefabs/Vegas/Bld_{b['id']}.prefab"
             if (ROOT / rel).exists():
                 enterable_prefabs[b["id"]] = prefab_ids(rel)
             continue
         yaml, go, tr = build_building_prefab(b, layout["doorWidth"], layout["doorHeight"])
-        rel = f"Assets/_Project/City/Prefabs/Vegas/Bld_{b['id']}.prefab"
         guid = write_prefab(rel, yaml)
         enterable_prefabs[b["id"]] = (guid, go, tr)
 

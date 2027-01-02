@@ -154,6 +154,7 @@ def find_prefab(building_id: str, ring: str = "ring00") -> Path | None:
         roots = [ROOT / "Assets/_Project/City/Prefabs/Vegas"]
     else:
         roots = [
+            ROOT / "Assets/_Project/City/Prefabs/Vegas" / ring,
             ROOT / "Assets/_Project/City/Vegas/Vegas_R01/Sectors",
             ROOT / "Assets/_Project/City/Prefabs/Vegas",
         ]

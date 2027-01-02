@@ -158,7 +158,7 @@ def load_ms_gap(proj: LocalTangentPlane, ring: dict, allowed: set[tuple[int, int
                     continue
                 props = feat.get("properties") or {}
                 out.append({
-                    "id": f"ms/{path.stem}/{round(cx, 2)}_{round(cz, 2)}_{round(area, 1)}",
+                    "id": f"ms/{ring.get('id') or 'ring'}/{path.stem}/{round(cx, 2)}_{round(cz, 2)}_{round(area, 1)}",
                     "points": pts,
                     "centroid": (cx, cz),
                     "area": area,
