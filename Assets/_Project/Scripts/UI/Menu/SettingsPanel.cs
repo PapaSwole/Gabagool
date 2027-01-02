@@ -14,6 +14,8 @@ namespace Gabagool.UI
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
         private int _resolutionIndex;
         private int _fullscreenIndex;
+        private Text _vsyncLabel;
+        private Text _frameCapLabel;
         private readonly FullScreenMode[] _fullscreenModes =
         {
             FullScreenMode.FullScreenWindow,
@@ -56,6 +58,10 @@ namespace Gabagool.UI
             AddCycleRow(card, "Display", out _fullscreenLabel, () => CycleFullscreen(-1), () => CycleFullscreen(1));
             RefreshResolutionLabel();
             RefreshFullscreenLabel();
+
+            AddCycleRow(card, "VSync", out _vsyncLabel, ToggleVSync, ToggleVSync);
+            AddCycleRow(card, "Frame Rate Cap", out _frameCapLabel, () => CycleFrameCap(-1), () => CycleFrameCap(1));
+            RefreshDisplayOptionsLabels();
 
             var close = VegasUi.CreateButton(card, "Close", "BACK", Hide);
             VegasUi.SetHeight(close, 50f);
@@ -138,6 +144,35 @@ namespace Gabagool.UI
             valueRect.anchorMax = Vector2.one;
             valueRect.offsetMin = new Vector2(64f, 0f);
             valueRect.offsetMax = new Vector2(-64f, 0f);
+        }
+
+        private void ToggleVSync()
+        {
+            Gabagool.Performance.DisplayOptions.SetVSync(Gabagool.Performance.DisplayOptions.VSync == 0);
+            RefreshDisplayOptionsLabels();
+        }
+
+        private void CycleFrameCap(int delta)
+        {
+            int[] caps = Gabagool.Performance.DisplayOptions.FrameCaps;
+            int current = Gabagool.Performance.DisplayOptions.FrameCap;
+            int idx = System.Array.IndexOf(caps, current);
+            if (idx < 0)
+                idx = caps.Length - 1;
+            idx = (idx + delta + caps.Length) % caps.Length;
+            Gabagool.Performance.DisplayOptions.SetFrameCap(caps[idx]);
+            RefreshDisplayOptionsLabels();
+        }
+
+        private void RefreshDisplayOptionsLabels()
+        {
+            if (_vsyncLabel != null)
+                _vsyncLabel.text = Gabagool.Performance.DisplayOptions.VSync > 0 ? "On" : "Off";
+            if (_frameCapLabel != null)
+            {
+                int cap = Gabagool.Performance.DisplayOptions.FrameCap;
+                _frameCapLabel.text = cap <= 0 ? "Unlimited" : cap + " FPS";
+            }
         }
 
         private void CycleResolution(int delta)
