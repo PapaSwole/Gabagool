@@ -52,6 +52,8 @@ def main() -> int:
         "lightProbes": lighting["lightBudget"]["lightProbeCount"],
         "budget": perf["fullValleyBudget"],
         "withinBudgetFullValley": perf["withinBudgetFullValley"],
+        "ownables": perf.get("ownables"),
+        "upFrontLoader": "CityCellStreamer.SetStreamingEnabled(false) queues the catalog; VegasValleyLoader does not start a second load",
     }
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "vegas_lighting_config.json").write_text(json.dumps(config, indent=2))

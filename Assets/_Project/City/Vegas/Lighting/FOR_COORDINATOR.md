@@ -12,8 +12,8 @@ Call this after region emit so LOD, combine, occlusion, and the memory report se
 
 ## Integration
 
-1. Keep every `Vegas_R*` district and cell scene in Build Settings so `VegasValleyLoader` can additive-load the valley up front.
-2. Leave `CityCellStreamer` in the project, but city start should keep streaming off. This layer calls `SetStreamingEnabled(false)`.
+1. Keep every `Vegas_R*` district and cell scene in Build Settings. All 2044 committed cells and the three district shells are already listed.
+2. `CityCellStreamer` owns the up-front load. This layer calls `SetStreamingEnabled(false)` and does not start a second loader when the streamer is present. See `FOR_FABIO.md`.
 3. PC renderer already has SSAO. Add the URP Screen Space Shadows renderer feature on `Assets/Settings/PC_Renderer.asset` if you want contact shadows on top of the 4-cascade sun.
 4. Bake reflection probes with **Tools > Gabagool > Lighting > Bake Vegas Reflection Probes** after the Strip glass is in.
 5. Bake light probes and per-cell occlusion after the full valley is loaded.

@@ -6,6 +6,7 @@ Load mode: full valley up front. Runtime cell streaming is off.
 
 - Cells: 2044
 - Buildings: 9113
+- Ownable records: 7255 (2174 businesses, 5081 homes)
 - Scene YAML: 1064.0 MB
 - Scene renderers: 316992
 - Drawn triangles (typical camera, LOD + impostors): 3,893,679

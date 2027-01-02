@@ -2,12 +2,12 @@
   "loadMode": "upFront",
   "streaming": false,
   "georeference": {
-    "configSource": "Tools/CityPipeline/vegas/config.json",
-    "georefSource": null,
+    "configSource": "Assets/_Project/City/Data/vegas/signage/inputs/vegas.json",
+    "georefSource": "Assets/_Project/City/Data/vegas/signage/inputs/vegas_georeference.json",
     "originLat": 36.17005,
     "originLon": -115.14155,
     "originName": "Fremont Street / Downtown Las Vegas geographic anchor",
-    "projection": "WGS84 local tangent plane, east = +X meters, north = +Z meters, up = +Y",
+    "projection": null,
     "mode": "tangent",
     "south": 36.0,
     "west": -115.38,
@@ -26,6 +26,12 @@
       "lat": 110962.15608951056,
       "lon": 89969.72124091304
     }
+  },
+  "ownables": {
+    "source": "coordinator cursor/la-city-pipeline vegas_ownable_registry.json",
+    "records": 7255,
+    "businesses": 2174,
+    "homes": 5081
   },
   "committed": {
     "cells": 2044,
