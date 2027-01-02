@@ -26,6 +26,11 @@ namespace Gabagool.UI
                 Destroy(_swatchTex);
         }
         private bool _visible;
+        private BusinessProperty _textPromptBusiness;
+        private string _textPromptName;
+        private int _textPromptIndex = -1;
+        private string _textPromptDescription = string.Empty;
+        private GUIStyle _textDescriptionStyle;
 
         private void EnsureStyles()
         {
@@ -57,6 +62,12 @@ namespace Gabagool.UI
             {
                 fontSize = 12,
                 normal = { textColor = new Color(0.92f, 0.92f, 0.92f) }
+            };
+            _textDescriptionStyle = new GUIStyle(_smallStyle)
+            {
+                fontSize = 16,
+                wordWrap = true,
+                alignment = TextAnchor.UpperCenter
             };
             _swatchTex = new Texture2D(1, 1);
             _swatchTex.SetPixel(0, 0, Color.white);
@@ -309,13 +320,27 @@ namespace Gabagool.UI
                 text = feedback;
             }
 
+            if (focused != _textPromptBusiness ||
+                (focused != null && (focused.businessName != _textPromptName || focused.businessIndex != _textPromptIndex)))
+            {
+                _textPromptBusiness = focused;
+                _textPromptName = focused != null ? focused.businessName : null;
+                _textPromptIndex = focused != null ? focused.businessIndex : -1;
+                _textPromptDescription = focused != null
+                    ? Gabagool.Writing.TextDB.BusinessDescription(focused, string.Empty)
+                    : string.Empty;
+            }
+            string description = focused != null ? _textPromptDescription : string.Empty;
             float width = 560f;
             float height = string.IsNullOrEmpty(feedback) || focused == null ? 50f : 74f;
+            if (!string.IsNullOrEmpty(description)) height += 48f;
             float x = (Screen.width - width) * 0.5f;
             float y = Screen.height - height - 32f;
 
             GUILayout.BeginArea(new Rect(x, y, width, height), _boxStyle);
             GUILayout.Label(text, _promptStyle);
+            if (!string.IsNullOrEmpty(description))
+                GUILayout.Label(description, _textDescriptionStyle);
             if (focused != null && !string.IsNullOrEmpty(feedback))
             {
                 GUILayout.Label(feedback, _smallStyle);

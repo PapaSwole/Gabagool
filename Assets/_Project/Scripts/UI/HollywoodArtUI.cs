@@ -289,6 +289,20 @@ namespace Gabagool.UI
             bar.GetComponent<Image>().raycastTarget = false;
             _loadingText = VegasUi.CreateText(bar, "Progress", "Connecting...", 30, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
 
+            string tip = Gabagool.Writing.TextDB.RandomTip(string.Empty);
+            if (!string.IsNullOrEmpty(tip))
+            {
+                RectTransform tipPanel = VegasUi.CreatePanel(_loadingCanvas.transform, "LoadingTipPanel",
+                    new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(-520f, 136f), new Vector2(520f, 196f), new Color(0.04f, 0.02f, 0.09f, 0.88f));
+                tipPanel.GetComponent<Image>().raycastTarget = false;
+                Text tipText = VegasUi.CreateText(tipPanel, "LoadingTip", "Tip: " + tip, 24, Color.white,
+                    TextAnchor.MiddleCenter, FontStyle.Normal);
+                tipText.resizeTextForBestFit = true;
+                tipText.resizeTextMinSize = 16;
+                tipText.resizeTextMaxSize = 24;
+                tipText.raycastTarget = false;
+            }
             _loading = true;
             _started = Time.realtimeSinceStartup;
             _readyFrames = 0;
