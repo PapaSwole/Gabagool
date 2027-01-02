@@ -27,6 +27,8 @@ namespace Gabagool.Characters
                    (look.Headwear ?? "") + ":" +
                    (look.Eyewear ?? "") + ":" +
                    (look.Accessory ?? "") + ":" +
+                   (look.HairStyle ?? "") + ":" +
+                   (look.FacialHair ?? "") + ":" +
                    look.HeightScale.ToString("0.00") + ":" +
                    look.WidthScale.ToString("0.00");
         }

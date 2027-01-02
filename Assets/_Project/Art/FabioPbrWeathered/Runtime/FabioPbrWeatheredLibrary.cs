@@ -16,5 +16,7 @@ namespace Gabagool.Art.FabioPbrWeathered
         public Material curtainGlass;
         public Material barrelTile;
         public Material weatheredRoof;
+        public Material sidewalkConcrete;
+        public Material brick;
     }
 }

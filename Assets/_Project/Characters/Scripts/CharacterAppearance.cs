@@ -34,5 +34,11 @@ namespace Gabagool.Characters
         public string[] Barks;
         public float HeightScale = 1f;
         public float WidthScale = 1f;
+        public int FaceIndex;
+        public int TopIndex;
+        public int BottomIndex;
+        public int ShoesIndex;
+        public Color ShoeColor = Color.black;
+        public bool PlayerDetailed;
     }
 }
