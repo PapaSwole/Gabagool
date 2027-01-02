@@ -90,6 +90,11 @@ namespace Gabagool.Characters
         public string DisplayName;
         public string Tagline;
         public string[] Barks;
+        public string NpcId;
+        public string Job;
+        public string HomeDistrict;
+        public string[] Traits;
+        public byte WalkerId;
 
         public void Apply(CharacterAppearance look)
         {
@@ -99,6 +104,21 @@ namespace Gabagool.Characters
             DisplayName = look.DisplayName;
             Tagline = look.Tagline;
             Barks = look.Barks;
+        }
+
+        public void ApplyPersona(Gabagool.NpcLife.NpcPersona persona, byte walkerId)
+        {
+            if (persona == null)
+                return;
+            WalkerId = walkerId;
+            NpcId = persona.NpcId;
+            ArchetypeId = persona.ArchetypeId;
+            DisplayName = persona.DisplayName;
+            Tagline = persona.Tagline;
+            Barks = persona.Catchphrases;
+            Job = persona.Job;
+            HomeDistrict = persona.HomeDistrict;
+            Traits = persona.Traits;
         }
     }
 }

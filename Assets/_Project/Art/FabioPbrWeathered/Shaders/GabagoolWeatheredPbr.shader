@@ -9,6 +9,10 @@ Shader "Gabagool/Weathered PBR"
         [Normal] _BumpMap("Normal", 2D) = "bump" {}
         _BumpScale("Normal Scale", Range(0, 2)) = 1.15
         _MaskMap("Mask (R metal, A smoothness)", 2D) = "white" {}
+        _Cc0Albedo("CC0 Albedo", 2D) = "white" {}
+        [Normal] _Cc0BumpMap("CC0 Normal", 2D) = "bump" {}
+        _Cc0MaskMap("CC0 Mask (R metal, G AO, A smoothness)", 2D) = "white" {}
+        _Cc0Blend("CC0 Blend", Range(0, 1)) = 0
         _Metallic("Metallic Scale", Range(0, 1)) = 0
         _Smoothness("Smoothness Scale", Range(0, 2)) = 1
         _TileMeters("Tile Size (m)", Float) = 2.4
@@ -32,6 +36,7 @@ Shader "Gabagool/Weathered PBR"
             half _BumpScale;
             half _Metallic;
             half _Smoothness;
+            half _Cc0Blend;
             float _TileMeters;
             half _Cull;
             half _WeatheringUseBounds;
@@ -69,6 +74,9 @@ Shader "Gabagool/Weathered PBR"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
             TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
+            TEXTURE2D(_Cc0Albedo); SAMPLER(sampler_Cc0Albedo);
+            TEXTURE2D(_Cc0BumpMap); SAMPLER(sampler_Cc0BumpMap);
+            TEXTURE2D(_Cc0MaskMap); SAMPLER(sampler_Cc0MaskMap);
 
             struct Attributes
             {
@@ -138,9 +146,20 @@ Shader "Gabagool/Weathered PBR"
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb * _BaseColor.rgb;
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, uv);
+                half occlusion = 1;
+                half cc0 = saturate(_Cc0Blend);
+                if (cc0 > 0.001h)
+                {
+                    half3 cc0Albedo = SAMPLE_TEXTURE2D(_Cc0Albedo, sampler_Cc0Albedo, uv).rgb * _BaseColor.rgb;
+                    half3 cc0Normal = UnpackNormalScale(SAMPLE_TEXTURE2D(_Cc0BumpMap, sampler_Cc0BumpMap, uv), _BumpScale);
+                    half4 cc0Mask = SAMPLE_TEXTURE2D(_Cc0MaskMap, sampler_Cc0MaskMap, uv);
+                    albedo = lerp(albedo, cc0Albedo, cc0);
+                    nTS = normalize(lerp(nTS, cc0Normal, cc0));
+                    mask = lerp(mask, cc0Mask, cc0);
+                    occlusion = lerp(1, cc0Mask.g, cc0);
+                }
                 float3 normalWS = normalize(t * nTS.x + b * nTS.y + n * nTS.z);
                 half smoothness = saturate(mask.a * _Smoothness);
-                half occlusion = 1;
                 GabagoolApplyWeathering(i.positionWS, n, _WeatheringUseBounds, _WeatheringMeshRoofY, albedo, occlusion, smoothness);
 
                 SurfaceData surf = (SurfaceData)0;

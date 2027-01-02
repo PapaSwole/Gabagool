@@ -229,12 +229,9 @@ def audit() -> dict:
             r2_buildings.extend(layout.get("buildings") or [])
     hall = next((b for b in r0.get("buildings") or [] if b.get("id") == "relation_18772105"), None)
     raw_r1_ids = []
-    for frag in r1.get("fragments") or []:
+    from overlap import ring01_fragments
+    for frag in ring01_fragments():
         raw_r1_ids.extend(b.get("id") for b in frag.get("buildings") or [])
-    if not raw_r1_ids:
-        from overlap import ring01_fragments
-        for frag in ring01_fragments():
-            raw_r1_ids.extend(b.get("id") for b in frag.get("buildings") or [])
     fremont = load_json(ROOT / "Assets/_Project/City/Data/fremont_layout.json")
     r0_cells = {(int(c["x"]), int(c["z"])) for c in r0.get("cells") or []}
     r1_cells = {(int(c["x"]), int(c["z"])) for c in r1.get("cells") or []}
