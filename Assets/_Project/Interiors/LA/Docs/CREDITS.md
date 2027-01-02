@@ -83,3 +83,7 @@ Additional CC0 photoscanned materials from ambientCG (https://ambientcg.com), 2K
 | PaintedPlaster017 | walls, ceilings, soffits |
 
 Packed masks store metalness, AO, and smoothness. Wear overlay `T_Vegas_WearDecal.jpg` is derived from the Carpet016 AO map.
+
+## Vegas valley home kits
+
+Home kits under `Interiors/LA/Homes` reuse the same CC0 Quaternius Ultimate House Interior props, `M_Ceiling`, and Fabio PBR stucco (`M_Pbr_Stucco_Sand`, `M_Pbr_Stucco_Cream`, `M_Pbr_Stucco_White`), concrete, and curtain glass. Local `M_LAHome_*` materials are URP Lit tints with GPU instancing. No new third-party packs were downloaded.

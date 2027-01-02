@@ -118,3 +118,11 @@ Same E-key lease/purchase path as section 2. Nightlife kits do not reference `Bu
 ## 8. Interior ambience staff (Fabio-LA-int-7)
 
 Cosmetic staff and patrons spawn locally from `LAInteriorStaffPoint`. They are not `NetworkObject`s. When a company hires named employees, Kota may set `spawnBody = false` on matching non-patron points so the hired NPC replaces the cosmetic body. Register sale SFX can call `LAInteriorAmbientEmitter.PlayRegister()`. Full notes: `Interiors/LA/Ambience/Docs/KOTA_DIFFS.md`.
+
+## Vegas valley homes — lease / purchase
+
+Home kits use `LAInteriorCategory.Home` (appended after `SupplyHub`) and map marker `H`. Each root hook has `leasable = true` (rent) and `purchasable = true`.
+
+`LAHomeSetAOwnershipBridge` attaches the same hook to existing `Homes/LA` Set A houses at load, copying `suggestedBuyPrice` and monthly rent / 30 into `leasePerDay`. Set A doors stay on the house-library contract and are not snapped with `LAInteriorSnapper`.
+
+Wire E-key rent/buy the same way as section 2, using `hook.category == LAInteriorCategory.Home`.
