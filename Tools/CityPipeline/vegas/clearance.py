@@ -27,6 +27,8 @@ from overlap import (
 )
 from ring_cells import cell_of
 
+PROTECTED_IDS = {"relation_18772105"}  # downtown business hall east of the plaza
+
 
 def _valid(poly: Polygon) -> Polygon:
     if poly.is_empty:
@@ -50,7 +52,7 @@ def dedup_buildings(buildings: list[dict]) -> tuple[list[dict], int]:
     dropped = 0
     for building in _priority_sorted(buildings):
         poly = _valid(source_polygon(building))
-        if poly.is_empty or poly.area < 8.0:
+        if (poly.is_empty or poly.area < 8.0) and building.get("id") not in PROTECTED_IDS:
             dropped += 1
             continue
         duplicate = False
@@ -63,7 +65,7 @@ def dedup_buildings(buildings: list[dict]) -> tuple[list[dict], int]:
             if inter / smaller >= 0.28 or inter / union >= 0.18:
                 duplicate = True
                 break
-        if duplicate:
+        if duplicate and building.get("id") not in PROTECTED_IDS:
             dropped += 1
             continue
         kept.append(building)
@@ -169,6 +171,9 @@ def clear_roads(buildings: list[dict], layout: dict) -> tuple[list[dict], int, i
         if obstacle is not None and poly.intersects(obstacle) and poly.intersection(obstacle).area > 0.05:
             remain = trim_against(poly, obstacle)
             if remain is None:
+                if building.get("id") in PROTECTED_IDS:
+                    kept.append(building)
+                    continue
                 dropped += 1
                 continue
             building = _apply_obb(building, remain)
@@ -358,6 +363,17 @@ def apply_clearance(layout: dict, extra_obstacles: list[dict] | None = None) -> 
                     stats["gapDropped"] += 1
                     continue
                 building = _apply_obb(building, remain)
+                poly = obb_polygon(building["centerX"], building["centerZ"], building["width"], building["depth"], building.get("yawDeg") or 0.0)
+                if polygons_intersect(poly, obstacle):
+                    shrunk = _shrink_clear(building, obstacle)
+                    if shrunk is None:
+                        stats["gapDropped"] += 1
+                        continue
+                    building = shrunk
+                    poly = obb_polygon(building["centerX"], building["centerZ"], building["width"], building["depth"], building.get("yawDeg") or 0.0)
+                    if polygons_intersect(poly, obstacle):
+                        stats["gapDropped"] += 1
+                        continue
                 stats["gapTrimmed"] += 1
             kept.append(building)
         buildings = kept

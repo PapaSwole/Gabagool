@@ -119,6 +119,7 @@ def layer_report() -> dict:
             "fremont": [p for p in enabled if "/Fremont/" in p],
             "vegasR00": [p for p in enabled if "/Vegas_R00/" in p],
             "vegasR01": [p for p in enabled if "/Vegas_R01/" in p],
+            "vegasR02": [p for p in enabled if "/Vegas_R02/" in p],
             "firstScene": enabled[0] if enabled else None,
         },
         "catalogDistricts": [
@@ -218,6 +219,15 @@ def scene_instance_report() -> dict:
 def audit() -> dict:
     r0 = ring00_layout()
     r1 = assemble_ring01_layout()
+    r2_buildings = []
+    r2_reports = {}
+    r2_dir = ROOT / "Assets/_Project/City/Data/ring02"
+    if r2_dir.exists():
+        for path in sorted(r2_dir.glob("*_layout.json")):
+            layout = load_json(path)
+            r2_reports[path.stem] = ring_overlap_report(layout, path.stem)
+            r2_buildings.extend(layout.get("buildings") or [])
+    hall = next((b for b in r0.get("buildings") or [] if b.get("id") == "relation_18772105"), None)
     raw_r1_ids = []
     for frag in r1.get("fragments") or []:
         raw_r1_ids.extend(b.get("id") for b in frag.get("buildings") or [])
@@ -233,7 +243,17 @@ def audit() -> dict:
         "layers": layer_report(),
         "ring00": ring_overlap_report(r0, "ring00"),
         "ring01": ring_overlap_report(r1, "ring01"),
+        "ring02": r2_reports,
+        "businessHall": None if hall is None else {
+            "id": hall.get("id"),
+            "centerX": hall.get("centerX"),
+            "centerZ": hall.get("centerZ"),
+            "width": hall.get("width"),
+            "depth": hall.get("depth"),
+            "present": True,
+        },
         "crossRingBuildingPairs": cross_ring_pairs(r0.get("buildings") or [], r1.get("buildings") or []),
+        "ring02VsRing1Pairs": cross_ring_pairs(r2_buildings, r1.get("buildings") or []),
         "fremontVsRing0Pairs": cross_ring_pairs(fremont.get("buildings") or [], r0.get("buildings") or []),
         "ringCellOverlap": sorted(r0_cells & r1_cells),
         "scenes": scene_instance_report(),
@@ -250,8 +270,8 @@ def audit() -> dict:
         "intersectingPairs": report["ring00"]["intersectingBuildingPairs"]
         + report["ring01"]["intersectingBuildingPairs"]
         + report["crossRingBuildingPairs"],
-        "roadBuildingHits": report["ring00"]["roadHitBuildings"] + report["ring01"]["roadHitBuildings"],
-        "sidewalkBuildingHits": report["ring00"]["sidewalkHitBuildings"] + report["ring01"]["sidewalkHitBuildings"],
+        "roadBuildingHits": report["ring00"]["roadHitBuildings"] + report["ring01"]["roadHitBuildings"] + sum(r["roadHitBuildings"] for r in r2_reports.values()),
+        "sidewalkBuildingHits": report["ring00"]["sidewalkHitBuildings"] + report["ring01"]["sidewalkHitBuildings"] + sum(r["sidewalkHitBuildings"] for r in r2_reports.values()),
         "overlappingScenes": overlapping_scenes,
         "fremontScenesEnabled": len(layers["fremont"]),
     }
@@ -280,6 +300,10 @@ def main() -> int:
         print(f"  Fremont scenes enabled in Build Settings: {s['fremontScenesEnabled']}")
         print(f"  ring00 pairs {report['ring00']['intersectingBuildingPairs']} road {report['ring00']['roadHitBuildings']} sidewalk {report['ring00']['sidewalkHitBuildings']}")
         print(f"  ring01 pairs {report['ring01']['intersectingBuildingPairs']} road {report['ring01']['roadHitBuildings']} sidewalk {report['ring01']['sidewalkHitBuildings']}")
+        for name, rep in (report.get("ring02") or {}).items():
+            print(f"  ring02 {name} pairs {rep['intersectingBuildingPairs']} road {rep['roadHitBuildings']} sidewalk {rep['sidewalkHitBuildings']}")
+        hall = report.get("businessHall") or {}
+        print(f"  business hall present: {bool(hall.get('present'))} id {hall.get('id')}")
         print(f"  dressing r0 in building/lane/offwalk {report['ring00']['dressingInBuilding']}/{report['ring00']['dressingInLane']}/{report['ring00']['dressingOffSidewalk']}")
         print(f"  dressing r1 in building/lane/offwalk {report['ring01']['dressingInBuilding']}/{report['ring01']['dressingInLane']}/{report['ring01']['dressingOffSidewalk']}")
         print(f"  projection same anchor: {report['projection']['sameAnchor']} webMercatorLike: {report['projection']['webMercatorLikeCoords']}")

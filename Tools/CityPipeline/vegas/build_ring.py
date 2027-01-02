@@ -576,6 +576,11 @@ def build_ring(ring_id: str, cells: list[tuple[int, int]] | None = None) -> Path
         layout["dressing"] = [d for d in layout["dressing"] if (int(d.get("cellX", 0)), int(d.get("cellZ", 0))) in allowed_cells]
         from clearance import refresh_counts
         layout = refresh_counts(layout)
+        # Cell filtering can drop a neighbor that was holding a trimmed volume off the sidewalk.
+        layout = apply_clearance(layout, extra_obstacles=extra)
+        layout["buildings"] = [b for b in layout["buildings"] if (int(b["cellX"]), int(b["cellZ"])) in allowed_cells]
+        layout["dressing"] = [d for d in layout["dressing"] if (int(d.get("cellX", 0)), int(d.get("cellZ", 0))) in allowed_cells]
+        layout = refresh_counts(layout)
     buildings = layout["buildings"]
     dressing = layout["dressing"]
     counts = layout["buildingCounts"]
