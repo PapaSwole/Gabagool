@@ -131,7 +131,7 @@ namespace Gabagool.Core
         public static void ApplyDisplay()
         {
             string[] cliArgs = Environment.GetCommandLineArgs();
-            if (HasCliFlag(cliArgs, "-screen-fullscreen") || HasCliFlag(cliArgs, "-screen-width") || HasCliFlag(cliArgs, "-playtest") || HasCliFlag(cliArgs, "-autoplay"))
+            if (HasCliFlag(cliArgs, "-screen-fullscreen") || HasCliFlag(cliArgs, "-screen-width") || HasCliFlag(cliArgs, "-playtest") || HasCliFlag(cliArgs, "-autoplay") || HasCliFlag(cliArgs, "-pelicantest"))
                 return;
             EnsureLoaded();
             int width = ResolutionWidth > 0 ? ResolutionWidth : Screen.width;
