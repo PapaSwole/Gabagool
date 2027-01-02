@@ -31,9 +31,16 @@ namespace Gabagool.City
             for (int i = 0; i < Faces.Length; i++)
                 EmitFace(buf, spec, Faces[i], lod, p, wallH);
             buf.AddBox(SlotRoof, new Vector3(0f, wallH + 0.04f, 0f), new Vector3(Mathf.Max(0.4f, spec.width - 0.08f), 0.08f, Mathf.Max(0.4f, spec.depth - 0.08f)));
-            if (lod == 0)
-                EmitInterior(buf, spec, wallH);
-            return buf.ToMesh("FacadeLOD" + lod);
+            return buf.ToMesh("LOD" + lod);
+        }
+
+        public static Mesh BuildInterior(FacadeBuildingSpec spec)
+        {
+            if (!spec.enterable)
+                return null;
+            var buf = new MeshBuf();
+            EmitInterior(buf, spec, WallHeight(spec));
+            return buf.ToMesh("InteriorLining");
         }
 
         public static float WallHeight(FacadeBuildingSpec spec)

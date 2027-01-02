@@ -40,20 +40,30 @@ namespace Gabagool.City
             Transform holder = CreateHolder(building, spec, solidCube);
             Material[] mats = ResolveMaterials(sourceWall);
             var lodRenderers = new Renderer[3];
-            var meshes = new Mesh[3];
+            Mesh interiorMesh = FacadeMeshBuilder.BuildInterior(spec);
+            var meshes = interiorMesh != null ? new Mesh[4] : new Mesh[3];
             for (int lod = 0; lod < 3; lod++)
             {
                 meshes[lod] = FacadeMeshBuilder.Build(spec, parameters, lod);
                 lodRenderers[lod] = CreateLodNode(holder, meshes[lod], mats, lod);
+            }
+            Renderer interiorRenderer = null;
+            if (interiorMesh != null)
+            {
+                meshes[3] = interiorMesh;
+                interiorRenderer = CreateInteriorNode(holder, interiorMesh, mats[FacadeMeshBuilder.SlotInterior]);
             }
             var owner = holder.gameObject.AddComponent<FacadeMeshOwner>();
             owner.meshes = meshes;
 
             var lodGroup = holder.gameObject.AddComponent<LODGroup>();
             float size = Mathf.Max(spec.width, spec.depth, spec.height);
+            Renderer[] lod0 = interiorRenderer != null
+                ? new[] { lodRenderers[0], interiorRenderer }
+                : new[] { lodRenderers[0] };
             lodGroup.SetLODs(new[]
             {
-                new LOD(ScreenRelative(size, 0.28f), new[] { lodRenderers[0] }),
+                new LOD(ScreenRelative(size, 0.28f), lod0),
                 new LOD(ScreenRelative(size, 0.10f), new[] { lodRenderers[1] }),
                 new LOD(ScreenRelative(size, 0.02f), new[] { lodRenderers[2] })
             });
@@ -158,7 +168,7 @@ namespace Gabagool.City
 
         static Renderer CreateLodNode(Transform holder, Mesh mesh, Material[] mats, int lod)
         {
-            var go = new GameObject("FacadeLOD" + lod);
+            var go = new GameObject("LOD" + lod);
             go.transform.SetParent(holder, false);
             go.isStatic = true;
             var filter = go.AddComponent<MeshFilter>();
@@ -168,6 +178,20 @@ namespace Gabagool.City
             renderer.shadowCastingMode = ShadowCastingMode.On;
             renderer.receiveShadows = true;
             renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+            return renderer;
+        }
+
+        static Renderer CreateInteriorNode(Transform holder, Mesh mesh, Material interior)
+        {
+            var go = new GameObject("InteriorLining");
+            go.transform.SetParent(holder, false);
+            go.isStatic = true;
+            var filter = go.AddComponent<MeshFilter>();
+            filter.sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = interior;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = true;
             return renderer;
         }
 
