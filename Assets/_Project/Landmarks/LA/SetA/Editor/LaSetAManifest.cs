@@ -10,12 +10,12 @@ namespace Gabagool.Landmarks.LA.SetA.Editor
         public string format;
         public int version;
         public string set;
-        public LaSetAGeoref georef;
+        public LaSetAManifestGeoref georef;
         public LaSetALandmarkRecord[] landmarks;
     }
 
     [Serializable]
-    public class LaSetAGeoref
+    public class LaSetAManifestGeoref
     {
         public string source;
         public double anchor_lat;
