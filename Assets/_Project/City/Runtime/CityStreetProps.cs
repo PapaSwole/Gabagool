@@ -623,7 +623,7 @@ namespace Gabagool.City
             Light sun = RenderSettings.sun;
             if (sun == null)
             {
-                Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+                Light[] lights = FindObjectsByType<Light>();
                 for (int i = 0; i < lights.Length; i++)
                 {
                     if (lights[i] != null && lights[i].type == LightType.Directional)
@@ -655,7 +655,7 @@ namespace Gabagool.City
             if (mat.HasProperty("_EmissionColor"))
                 mat.SetColor("_EmissionColor", emission);
             mat.globalIlluminationFlags = lit
-                ? MaterialGlobalIlluminationFlags.RealtimeEmissive
+                ? MaterialGlobalIlluminationFlags.RealtimeIndirectEmission
                 : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
         }
 
