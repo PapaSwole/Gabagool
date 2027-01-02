@@ -434,6 +434,13 @@ def validate_prefab(path: str, guids: Dict[str, str], core_required: bool) -> Li
         errors.append(f"{name}: missing LightProbeGroup")
     if "Baseboard_L" not in names or "Crown_L" not in names:
         errors.append(f"{name}: missing architectural trim")
+    for req in ("Look_0", "Look_1", "Look_2", "WindowCard", "StreetMarquee", "HostStand", "StreetSignText"):
+        if req not in names:
+            errors.append(f"{name}: missing quality-pass node {req}")
+    if "LANightlifeLookRandomizer" not in text:
+        errors.append(f"{name}: missing LANightlifeLookRandomizer")
+    if "TextMesh:" not in text:
+        errors.append(f"{name}: missing street signage TextMesh")
     if "m_StaticEditorFlags: 23" not in text:
         errors.append(f"{name}: static batching flags missing")
     return errors

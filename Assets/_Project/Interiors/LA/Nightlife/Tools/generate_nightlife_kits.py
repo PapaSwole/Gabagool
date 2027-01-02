@@ -392,6 +392,8 @@ class Node:
     socket: Optional[dict] = None
     hook: Optional[dict] = None
     lod: bool = False
+    active: bool = True
+    text: Optional[str] = None
     children: List["Node"] = field(default_factory=list)
     path: str = ""
 
@@ -402,6 +404,7 @@ class Kit:
         self.root = Node(name)
         self.realtime = 0
         self.max_realtime = 4
+        self.randomizer_guid = None
 
     def add(self, parent: Node, node: Node) -> Node:
         parent.children.append(node)
@@ -466,7 +469,7 @@ def assign_paths(node: Node, prefix: str) -> None:
         assign_paths(ch, prefix + "/" + suffix)
 
 
-def emit_go_header(fid_go: int, name: str, comps: List[int], static: int) -> str:
+def emit_go_header(fid_go: int, name: str, comps: List[int], static: int, active: bool = True) -> str:
     lines = [
         f"--- !u!1 &{fid_go}",
         "GameObject:",
@@ -486,7 +489,7 @@ def emit_go_header(fid_go: int, name: str, comps: List[int], static: int) -> str
         "  m_Icon: {fileID: 0}",
         "  m_NavMeshLayer: 0",
         f"  m_StaticEditorFlags: {static}",
-        "  m_IsActive: 1",
+        f"  m_IsActive: {1 if active else 0}",
     ]
     return "\n".join(lines)
 
@@ -759,6 +762,80 @@ def emit_light_probes(fid_p, fid_go, points) -> str:
     return "\n".join(lines)
 
 
+def emit_textmesh(fid_tm, fid_go, text: str) -> str:
+    safe = text.replace('"', "")
+    return "\n".join(
+        [
+            f"--- !u!102 &{fid_tm}",
+            "TextMesh:",
+            "  serializedVersion: 3",
+            "  m_ObjectHideFlags: 0",
+            "  m_CorrespondingSourceObject: {fileID: 0}",
+            "  m_PrefabInstance: {fileID: 0}",
+            "  m_PrefabAsset: {fileID: 0}",
+            f"  m_GameObject: {{fileID: {fid_go}}}",
+            f'  m_Text: "{safe}"',
+            "  m_OffsetZ: 0",
+            "  m_CharacterSize: 0.08",
+            "  m_LineSpacing: 1",
+            "  m_Anchor: 4",
+            "  m_Alignment: 1",
+            "  m_TabSize: 4",
+            "  m_FontSize: 48",
+            "  m_FontStyle: 1",
+            "  m_RichText: 1",
+            "  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}",
+            "  m_Color: {r: 1, g: 0.86, b: 0.55, a: 1}",
+        ]
+    )
+
+
+def emit_text_renderer(fid_mr, fid_go) -> str:
+    return "\n".join(
+        [
+            f"--- !u!23 &{fid_mr}",
+            "MeshRenderer:",
+            "  m_ObjectHideFlags: 0",
+            "  m_CorrespondingSourceObject: {fileID: 0}",
+            "  m_PrefabInstance: {fileID: 0}",
+            "  m_PrefabAsset: {fileID: 0}",
+            f"  m_GameObject: {{fileID: {fid_go}}}",
+            "  m_Enabled: 1",
+            "  m_CastShadows: 0",
+            "  m_ReceiveShadows: 0",
+            "  m_DynamicOccludee: 1",
+            "  m_StaticShadowCaster: 0",
+            "  m_MotionVectors: 1",
+            "  m_LightProbeUsage: 1",
+            "  m_ReflectionProbeUsage: 1",
+            "  m_RayTracingMode: 2",
+            "  m_Materials:",
+            "  - {fileID: 10100, guid: 0000000000000000e000000000000000, type: 0}",
+            "  m_StaticBatchInfo:",
+            "    firstSubMesh: 0",
+            "    subMeshCount: 0",
+            "  m_StaticBatchRoot: {fileID: 0}",
+            "  m_ProbeAnchor: {fileID: 0}",
+            "  m_LightProbeVolumeOverride: {fileID: 0}",
+            "  m_ScaleInLightmap: 1",
+            "  m_ReceiveGI: 1",
+            "  m_PreserveUVs: 0",
+            "  m_IgnoreNormalsForChartDetection: 0",
+            "  m_ImportantGI: 0",
+            "  m_StitchLightmapSeams: 1",
+            "  m_SelectedEditorRenderState: 3",
+            "  m_MinimumChartSize: 4",
+            "  m_AutoUVMaxDistance: 0.5",
+            "  m_AutoUVMaxAngle: 89",
+            "  m_LightmapParameters: {fileID: 0}",
+            "  m_SortingLayerID: 0",
+            "  m_SortingLayer: 0",
+            "  m_SortingOrder: 0",
+            "  m_AdditionalVertexStreams: {fileID: 0}",
+        ]
+    )
+
+
 def emit_monobehaviour(fid_mb, fid_go, script_guid: str, class_id: str, fields: List[str]) -> str:
     body = [
         f"--- !u!114 &{fid_mb}",
@@ -897,6 +974,12 @@ class Emitter:
             li = fid(self.kit.name, node.path, "light")
             comps.append(li)
             extra.append(emit_light(li, go, node.light))
+        if node.text:
+            tm = fid(self.kit.name, node.path, "tm")
+            mr = fid(self.kit.name, node.path, "tmr")
+            comps += [tm, mr]
+            extra.append(emit_textmesh(tm, go, node.text))
+            extra.append(emit_text_renderer(mr, go))
         if node.socket and self.socket_guid:
             mb = fid(self.kit.name, node.path, "socket")
             comps.append(mb)
@@ -941,6 +1024,23 @@ class Emitter:
                     ],
                 )
             )
+        if father == 0 and self.kit.randomizer_guid:
+            mb = fid(self.kit.name, node.path, "look")
+            comps.append(mb)
+            extra.append(
+                emit_monobehaviour(
+                    mb,
+                    go,
+                    self.kit.randomizer_guid,
+                    "Assembly-CSharp::Gabagool.Interiors.LA.Nightlife.LANightlifeLookRandomizer",
+                    [
+                        "  lookCount: 3",
+                        "  windowCardDistance: 28",
+                        "  appliedSeed: 0",
+                        "  appliedLook: 0",
+                    ],
+                )
+            )
 
         lod_children_extra: List[Node] = []
         if node.lod and node.mesh:
@@ -977,7 +1077,7 @@ class Emitter:
             extra.append(emit_lod(lod_id, go, lod0_r, lod1_r, size))
 
         static = 0 if (node.light or node.socket or node.hook or node.fbx) else STATIC_FLAGS
-        self.chunks.append(emit_go_header(go, node.name, comps, static))
+        self.chunks.append(emit_go_header(go, node.name, comps, static, node.active))
         self.chunks.append(emit_transform(tr, go, node, child_ids, father))
         self.chunks.extend(extra)
         return tr
@@ -1310,6 +1410,8 @@ def dress_nightclub(kit: Kit, size: str, variant: str) -> dict:
     }
     add_probes(kit, w, d, height)
     add_sockets(kit, d, back_x, hook)
+    import quality_pass
+    quality_pass.apply(kit, "Nightclub", size, variant, pal, w, d, height)
     return {
         "name": kit.name,
         "category": "Nightclub",
@@ -1414,6 +1516,8 @@ def dress_bar(kit: Kit, size: str, variant: str) -> dict:
     }
     add_probes(kit, w, d, height)
     add_sockets(kit, d, back_x, hook)
+    import quality_pass
+    quality_pass.apply(kit, "Bar", size, variant, pal, w, d, height)
     return {
         "name": kit.name,
         "category": "Bar",
@@ -1486,6 +1590,8 @@ def ensure_tree() -> None:
         os.path.join(NIGHTLIFE, "Materials"),
         os.path.join(NIGHTLIFE, "Tools"),
         os.path.join(NIGHTLIFE, "Docs"),
+        os.path.join(NIGHTLIFE, "Runtime"),
+        os.path.join(NIGHTLIFE, "Textures"),
     ]:
         os.makedirs(folder, exist_ok=True)
         # Do not clobber Core-owned LA.meta if it already exists.
@@ -1502,12 +1608,20 @@ def main() -> None:
     socket_guid = read_meta_guid(os.path.join(CORE, "LAInteriorDoorSocket.cs.meta"))
     hook_guid = read_meta_guid(os.path.join(CORE, "LAInteriorOwnershipHook.cs.meta"))
     kit_guid = read_meta_guid(os.path.join(CORE, "LAInteriorKit.cs.meta"))
+    runtime_cs = os.path.join(NIGHTLIFE, "Runtime", "LANightlifeLookRandomizer.cs")
+    write_script_meta(runtime_cs)
+    randomizer_guid = read_meta_guid(runtime_cs + ".meta")
+    import sys
+    import quality_pass
+    quality_pass.bind(sys.modules[__name__])
+    quality_pass.emit_window_assets()
     print(f"[nightlife] Core socket={socket_guid} hook={hook_guid} kit={kit_guid}")
 
     prefab_dir = os.path.join(NIGHTLIFE, "Prefabs")
     written = []
     for name, cat, size, variant, dresser in KITS:
         kit = Kit(name)
+        kit.randomizer_guid = randomizer_guid
         info = dresser(kit, size, variant)
         emitter = Emitter(kit, socket_guid, hook_guid)
         yaml = emitter.emit()

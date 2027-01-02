@@ -1,5 +1,6 @@
 using System.IO;
 using Gabagool.Interiors.LA;
+using Gabagool.Interiors.LA.Nightlife;
 using UnityEditor;
 using UnityEngine;
 
@@ -74,6 +75,7 @@ namespace Gabagool.Interiors.LA.Nightlife.Editor
                 hook.purchasePrice = Price(club, size);
                 hook.leasable = true;
                 hook.purchasable = true;
+                root.AddComponent<LANightlifeLookRandomizer>();
 
                 SetStatic(root);
                 string prefabPath = PrefabFolder + "/" + name + ".prefab";
